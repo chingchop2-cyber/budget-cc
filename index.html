@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0c0a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -92,26 +92,28 @@
   <style>
     :root {
       --bg: #0a0c0a;
-      --card: #111512;
-      --card-2: #171c18;
+      --card: #121512;
+      --card-2: #191d19;
       --line: #263029;
       --ink: #f1f5f1;
       --sub: #9aa79c;
       --sage: #6d8558;
-      --sage-bright: #89a36f;
+      --sage-bright: #9bb07a;
       --sage-dark: #495b3a;
-      --sage-soft: rgba(109, 133, 88, 0.16);
+      --sage-soft: rgba(155, 176, 122, 0.16);
       --ok: #78a866;
-      --warn: #d4944a;
+      --warn: #d8a35d;
       --bad: #d45b5b;
       --radius: 14px;
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 16px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
     }
 
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      max-width: 100%;
       min-width: 0;
       touch-action: pan-y;
     }
@@ -120,19 +122,20 @@
     body {
       max-width: 100%;
       width: 100%;
+      margin: 0;
+      padding: 0;
       overflow-x: clip;
       overscroll-behavior-x: none;
       touch-action: pan-y;
+      background: var(--bg);
     }
 
     body {
       font-family: "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
       color: var(--ink);
-      font-size: 0.96rem;
-      line-height: 1.55;
+      font-size: 0.94rem;
+      line-height: 1.5;
       letter-spacing: 0.01em;
-      padding: 12px 12px calc(92px + var(--safe-bottom));
       min-height: 100dvh;
       -webkit-tap-highlight-color: transparent;
     }
@@ -142,10 +145,15 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .app-shell,
     .wrap {
       max-width: 960px;
       width: 100%;
       margin: 0 auto;
+      padding-left: 12px;
+      padding-right: 12px;
+      padding-top: calc(env(safe-area-inset-top, 16px) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 78px);
       overflow-x: clip;
       touch-action: pan-y;
     }
@@ -153,19 +161,19 @@
     /* Auto-dismissing top toast banner */
     .top-toast {
       position: sticky;
-      top: 10px;
+      top: calc(env(safe-area-inset-top, 12px) + 8px);
       z-index: 80;
       background: var(--card-2);
       color: var(--ink);
       border: 1.5px solid var(--sage-bright);
       border-radius: 999px;
-      padding: 9px 14px;
-      margin-bottom: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      font-size: 0.85rem;
+      gap: 8px;
+      font-size: 0.82rem;
       max-width: 100%;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
       opacity: 1;
@@ -381,125 +389,150 @@
       -webkit-mask-composite: xor;
       mask-composite: exclude;
       pointer-events: none;
-    }
-
-    .btn-rainbow-tactile:active,
-    .btn-rainbow-tactile.is-pressing {
-      transform: scale(0.95);
-      filter: brightness(0.92);
-    }
-
-    @keyframes rainbowShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .btn-sage {
-      background: var(--sage);
-      color: #0a0c0a;
-      border-color: var(--sage);
-      font-weight: 700;
-    }
-
-    .btn-sage:active,
-    .btn-sage.is-pressing {
-      transform: scale(0.955);
-      background: var(--sage-bright);
-    }
-
-    .btn-danger-soft {
-      background: rgba(212, 91, 91, 0.14);
-      color: #f4a4a4;
-      border-color: rgba(212, 91, 91, 0.38);
-      font-weight: 600;
-    }
-
-    /* Month selector strip */
-    .months {
+    /* Compact iOS Safe-Area Header */
+    .topbar,
+    .head {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      max-width: 100%;
-      margin-bottom: 12px;
+      flex-wrap: nowrap;
       align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      width: 100%;
+      max-width: 100%;
     }
 
-    .m-chip {
+    .brand-lockup {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      background: var(--card);
-      color: var(--sub);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 2px 6px 2px 12px;
-      font-size: 0.88rem;
-      white-space: nowrap;
-      min-height: 42px;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
-    .m-chip.active {
-      background: var(--sage-soft);
-      color: var(--ink);
-      border-color: var(--sage-bright);
-      font-weight: 700;
-    }
-
-    .m-select-btn {
-      background: transparent;
-      border: none;
-      color: inherit;
-      font-weight: inherit;
-      font-size: 0.88rem;
-      min-height: 36px;
-      padding: 6px 6px;
-      border-radius: 999px;
-    }
-
-    .m-del-btn {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--sub);
-      font-size: 0.78rem;
-      min-width: 34px;
-      min-height: 34px;
-      padding: 4px 8px;
-      border-radius: 999px;
-    }
-
-    .m-del-btn:hover {
-      color: #f4a4a4;
-      border-color: rgba(212, 91, 91, 0.45);
-      background: rgba(212, 91, 91, 0.14);
-    }
-
-    .m-del-btn.confirming {
-      background: var(--bad);
-      color: #ffffff;
-      border-color: var(--bad);
-      font-weight: 700;
-      padding: 4px 10px;
-    }
-
-    .m-add-pill {
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
       background: var(--card-2);
       color: var(--sage-bright);
-      border: 1px dashed var(--sage);
-      border-radius: 999px;
-      min-height: 42px;
-      padding: 8px 14px;
-      font-size: 0.86rem;
+      border: 1.5px solid var(--sage);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
       font-weight: 700;
-      white-space: nowrap;
+      flex-shrink: 0;
     }
 
+    .brand-text-wrap {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .head h1 {
+      font-size: clamp(0.98rem, 4.1vw, 1.2rem);
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .head h1 span.sage-accent {
+      color: var(--sage-bright);
+    }
+
+    .brand-sub {
+      font-size: clamp(0.68rem, 2.7vw, 0.76rem);
+      color: var(--sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .head-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      max-width: 48%;
+    }
+
+    @media (min-width: 560px) {
+      .head-actions {
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        max-width: none;
+      }
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 0.68rem;
+      color: var(--sub);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot-offline {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ok);
+      flex-shrink: 0;
+    }
+
+    .dot-online {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--sage-bright);
+      flex-shrink: 0;
+    }
+
+    .dot-syncing {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+
+    .room-chip-btn {
+      min-height: 34px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--sage-bright);
+      color: var(--ink);
+      font-size: 0.74rem;
+      font-weight: 700;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     /* Compact 3-metric top summary strip: รายรับรวม / รายจ่ายรวม / คงเหลือสุทธิ */
     .overview-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 6px;
+      margin-bottom: 10px;
       width: 100%;
     }
 
@@ -507,12 +540,12 @@
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 11px 10px;
+      padding: 9px 7px;
       min-width: 0;
     }
 
     .overview-label {
-      font-size: 0.74rem;
+      font-size: clamp(0.68rem, 2.7vw, 0.75rem);
       color: var(--sub);
       font-weight: 500;
       white-space: nowrap;
@@ -521,11 +554,13 @@
     }
 
     .overview-val {
-      font-size: 1.04rem;
+      font-size: clamp(0.86rem, 3.8vw, 1.12rem);
       font-weight: 700;
-      margin-top: 3px;
-      line-height: 1.25;
-      overflow-wrap: anywhere;
+      margin-top: 2px;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     @media (min-width: 640px) {
@@ -1120,10 +1155,10 @@
       right: 0;
       bottom: 0;
       z-index: 60;
-      background: rgba(17, 21, 18, 0.96);
+      background: rgba(18, 21, 18, 0.96);
       backdrop-filter: blur(12px);
       border-top: 1px solid var(--line);
-      padding: 6px 10px calc(6px + var(--safe-bottom));
+      padding: 6px 12px calc(env(safe-area-inset-bottom, 0px) + 6px);
       max-width: 100%;
     }
 
@@ -1137,12 +1172,12 @@
     }
 
     .nav-item-btn {
-      min-height: 48px;
+      min-height: 44px;
       border-radius: 12px;
       background: transparent;
       border: 1px solid transparent;
       color: var(--sub);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
       padding: 6px 8px;
       width: 100%;
@@ -1161,7 +1196,7 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="wrap app-shell">
     <!-- Auto-dismissing top toast banner -->
     <div id="topToast" class="top-toast hide" role="status" aria-live="polite">
       <div class="top-toast-left">
@@ -1172,10 +1207,10 @@
     </div>
 
     <!-- Header -->
-    <header class="head">
+    <header class="head topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">฿CC</div>
-        <div>
+        <div class="brand-text-wrap">
           <h1>BUDGET <span class="sage-accent">CC</span></h1>
           <div class="brand-sub">งบประมาณประจำเดือน</div>
         </div>
@@ -1429,6 +1464,7 @@
     import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const WORKSPACE_STORAGE_KEY = "budget_cc_room_workspace_v2";
+    const ROOM_ITEM_PREFIX = "budget_cc_room_";
     const FIREBASE_CFG_STORAGE_KEY = "budget_cc_firebase_cfg_v1";
 
     const EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
@@ -1699,6 +1735,7 @@
       room.updatedAt = Date.now();
       try {
         localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
+        localStorage.setItem(`${ROOM_ITEM_PREFIX}${room.code}`, JSON.stringify(room));
       } catch (err) {
         // Ignore storage quota issues
       }
