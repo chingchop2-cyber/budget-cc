@@ -273,7 +273,6 @@
     .val-net { color: var(--text-primary); }
     .val-neg { color: var(--danger-accent); }
 
-    /* Segmented Tabs — Brighter Active States */
     .seg-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -960,8 +959,8 @@
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
       const ROOM_DATA_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
+      const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v1";
       const FB_CFG_KEY = "budget_cc_fb_cfg_v1";
-      const LEGACY_KEYS = ["budget_cc_room_workspace_v3", "budget_cc_room_workspace_v2", "budget_cc_data_v1", "budget_cc_data", "budget_cc_v1"];
 
       const DEFAULT_ROOM = "CHOP27";
       const PARTNER_ROOM = "BELL23";
@@ -1029,45 +1028,111 @@
         };
       }
 
-      function migrateLegacyIfNeeded() {
-        const chopKey = ROOM_DATA_PREFIX + DEFAULT_ROOM;
-        if (localStorage.getItem(chopKey)) return;
-        for (let i = 0; i < LEGACY_KEYS.length; i++) {
-          const raw = localStorage.getItem(LEGACY_KEYS[i]);
-          if (!raw) continue;
+      function sanitizeRoomPayload(rawObj, fallbackRoom) {
+        if (!rawObj || typeof rawObj !== "object") return null;
+        const monthsSrc = rawObj.months && typeof rawObj.months === "object" ? rawObj.months : null;
+        if (!monthsSrc) return null;
+
+        const cleanMonths = {};
+        Object.keys(monthsSrc).forEach((mk) => {
+          const mVal = monthsSrc[mk];
+          if (!mVal || typeof mVal !== "object") return;
+          const expArr = Array.isArray(mVal.expense)
+            ? mVal.expense.map((it, idx) => ({
+                id: String((it && it.id) || ("e_" + mk + "_" + idx)),
+                title: String((it && it.title) || "อื่นๆ"),
+                amount: Math.max(0, Number(it && it.amount) || 0),
+                note: String((it && it.note) || "")
+              }))
+            : [];
+          const incArr = Array.isArray(mVal.income)
+            ? mVal.income.map((it, idx) => ({
+                id: String((it && it.id) || ("i_" + mk + "_" + idx)),
+                title: String((it && it.title) || "เงินเดือน"),
+                amount: Math.max(0, Number(it && it.amount) || 0),
+                note: String((it && it.note) || "")
+              }))
+            : [];
+          cleanMonths[String(mk)] = { expense: expArr, income: incArr };
+        });
+
+        const keys = Object.keys(cleanMonths);
+        if (keys.length === 0) {
+          cleanMonths["Dec2026"] = { expense: [], income: [] };
+        }
+        const finalKeys = Object.keys(cleanMonths);
+        const cur = rawObj.currentMonth && cleanMonths[rawObj.currentMonth]
+          ? rawObj.currentMonth
+          : finalKeys[0];
+
+        return {
+          currentMonth: cur,
+          months: cleanMonths,
+          room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
+        };
+      }
+
+      function recoverAnySavedDataForRoom(roomCode) {
+        const targetRoom = normalizeRoom(roomCode);
+        const primaryKey = ROOM_DATA_PREFIX + targetRoom;
+
+        try {
+          const directRaw = localStorage.getItem(primaryKey);
+          if (directRaw) {
+            const parsed = JSON.parse(directRaw);
+            const clean = sanitizeRoomPayload(parsed, targetRoom);
+            if (clean) return clean;
+          }
+        } catch (_) {}
+
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k === primaryKey) continue;
+          if (!k.includes("budget") && !k.includes("BUDGET") && !k.includes("cc")) continue;
           try {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.rooms && parsed.rooms["MAIN-CC"]) {
-              localStorage.setItem(chopKey, JSON.stringify(parsed.rooms["MAIN-CC"]));
-              return;
+            const parsed = JSON.parse(localStorage.getItem(k) || "null");
+            if (!parsed || typeof parsed !== "object") continue;
+
+            if (parsed.rooms && typeof parsed.rooms === "object") {
+              const roomCand = parsed.rooms[targetRoom] || parsed.rooms["MAIN-CC"] || parsed.rooms[DEFAULT_ROOM];
+              const clean = sanitizeRoomPayload(roomCand, targetRoom);
+              if (clean) return clean;
             }
-            if (parsed && parsed.months && typeof parsed.months === "object") {
-              localStorage.setItem(chopKey, JSON.stringify({
-                currentMonth: parsed.currentMonth || Object.keys(parsed.months)[0] || "Dec2026",
-                months: parsed.months
-              }));
-              return;
+
+            if (parsed.data && parsed.data.months) {
+              const clean = sanitizeRoomPayload(parsed.data, targetRoom);
+              if (clean) return clean;
+            }
+
+            if (parsed.months && typeof parsed.months === "object") {
+              const clean = sanitizeRoomPayload(parsed, targetRoom);
+              if (clean) return clean;
             }
           } catch (_) {}
         }
+
+        try {
+          const snapRaw = localStorage.getItem(BACKUP_SNAPSHOT_KEY);
+          if (snapRaw) {
+            const snap = JSON.parse(snapRaw);
+            if (snap && snap.rooms && snap.rooms[targetRoom]) {
+              const clean = sanitizeRoomPayload(snap.rooms[targetRoom], targetRoom);
+              if (clean) return clean;
+            }
+          }
+        } catch (_) {}
+
+        return null;
       }
 
       function loadRoomData(roomCode) {
         const code = normalizeRoom(roomCode);
         const key = ROOM_DATA_PREFIX + code;
-        try {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.months && typeof parsed.months === "object") {
-              if (Object.keys(parsed.months).length === 0) {
-                parsed.months["Dec2026"] = { expense: [], income: [] };
-                parsed.currentMonth = "Dec2026";
-              }
-              return parsed;
-            }
-          }
-        } catch (_) {}
+        const recovered = recoverAnySavedDataForRoom(code);
+        if (recovered) {
+          localStorage.setItem(key, JSON.stringify(recovered));
+          return recovered;
+        }
         const fresh = getDefaultRoomPayload(code);
         localStorage.setItem(key, JSON.stringify(fresh));
         return fresh;
@@ -1075,7 +1140,18 @@
 
       function saveRoomData(roomCode, data) {
         const code = normalizeRoom(roomCode);
-        localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(data));
+        const clean = sanitizeRoomPayload(data, code) || getDefaultRoomPayload(code);
+        localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(clean));
+        localStorage.setItem(ROOM_ACTIVE_KEY, code);
+
+        try {
+          const snapRaw = localStorage.getItem(BACKUP_SNAPSHOT_KEY);
+          const snap = snapRaw ? JSON.parse(snapRaw) : { rooms: {} };
+          snap.rooms = snap.rooms || {};
+          snap.rooms[code] = clean;
+          snap.updatedAt = new Date().toISOString();
+          localStorage.setItem(BACKUP_SNAPSHOT_KEY, JSON.stringify(snap));
+        } catch (_) {}
       }
 
       function loadRoomTopics(roomCode) {
@@ -1450,7 +1526,8 @@
       function renderOverview(roomData) {
         const wrap = document.getElementById("overviewList");
         wrap.innerHTML = "";
-        Object.keys(roomData.months).forEach((mKey) => {
+        const newestFirstKeys = Object.keys(roomData.months).reverse();
+        newestFirstKeys.forEach((mKey) => {
           const m = roomData.months[mKey];
           const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -1724,7 +1801,6 @@
         showToast("ตัดการเชื่อมต่อแล้ว");
       };
 
-      migrateLegacyIfNeeded();
       renderPiggyIcon();
       renderApp();
     })();
