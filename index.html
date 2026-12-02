@@ -13,8 +13,8 @@
   <title>BUDGET CC — งบประมาณประจำเดือน</title>
   <script>
     /**
-     * Generate a self-contained dark canvas icon and dynamic PWA manifest
-     * with an olive-sage palette so standalone install works offline.
+     * Generate a self-contained dark olive-sage canvas icon and dynamic PWA manifest
+     * so standalone Home Screen installation works offline without external asset URLs.
      */
     (function setupDarkPwaAssets() {
       try {
@@ -84,7 +84,7 @@
         const manifestEl = document.getElementById("pwaManifestLink");
         if (manifestEl) manifestEl.href = manifestUrl;
       } catch (err) {
-        // Ignore restricted canvas/blob errors in sandboxed frames
+        // Ignore canvas/blob errors inside restricted frames
       }
     })();
   </script>
@@ -225,7 +225,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       max-width: 100%;
     }
 
@@ -269,6 +269,14 @@
       color: var(--sub);
     }
 
+    .head-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
     .mode-pill {
       display: inline-flex;
       align-items: center;
@@ -277,7 +285,7 @@
       border-radius: 999px;
       background: var(--card);
       border: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--sub);
       max-width: 100%;
     }
@@ -288,6 +296,35 @@
       border-radius: 999px;
       background: var(--ok);
       flex-shrink: 0;
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--sage-bright);
+      flex-shrink: 0;
+    }
+
+    .dot-syncing {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--warn);
+      flex-shrink: 0;
+    }
+
+    .room-chip-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--sage);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      max-width: 100%;
+      white-space: nowrap;
     }
 
     button, input, select, textarea {
@@ -962,12 +999,12 @@
       flex-shrink: 0;
     }
 
-    /* Add item modal/drawer */
+    /* Modals / Drawers */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
       z-index: 90;
-      background: rgba(5, 7, 5, 0.78);
+      background: rgba(5, 7, 5, 0.82);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: flex-end;
@@ -983,7 +1020,7 @@
 
     .drawer-panel {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       background: var(--card);
       border: 1.5px solid var(--sage-bright);
       border-radius: 18px;
@@ -1004,8 +1041,9 @@
     }
 
     .drawer-title {
-      font-size: 1.04rem;
+      font-size: 1.06rem;
       font-weight: 700;
+      color: var(--ink);
     }
 
     .drawer-close-btn {
@@ -1016,6 +1054,29 @@
       border: 1px solid var(--line);
       color: var(--sub);
       font-weight: 700;
+    }
+
+    .saved-rooms-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .saved-room-chip {
+      min-height: 36px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .saved-room-chip.is-active {
+      background: var(--sage-soft);
+      border-color: var(--sage-bright);
+      color: #e6f6da;
     }
 
     /* Summary & Tools */
@@ -1042,7 +1103,7 @@
 
     .json-area {
       width: 100%;
-      min-height: 150px;
+      min-height: 140px;
       font-size: 0.82rem;
       line-height: 1.45;
       background: var(--bg);
@@ -1119,9 +1180,15 @@
           <div class="brand-sub">งบประมาณประจำเดือน</div>
         </div>
       </div>
-      <div class="mode-pill mono">
-        <span class="dot-offline"></span>
-        <span>ออฟไลน์ • บันทึกในเครื่อง</span>
+      <div class="head-actions">
+        <button type="button" id="openRoomConnectBtn" class="room-chip-btn mono" aria-label="เชื่อมต่อห้องรหัส">
+          <span>ห้อง:</span>
+          <span id="headerRoomCodeLabel">MAIN-CC</span>
+        </button>
+        <div class="mode-pill mono" id="syncStatusPill">
+          <span class="dot-offline" id="syncStatusDot"></span>
+          <span id="syncStatusText">ออฟไลน์ • บันทึกในเครื่อง</span>
+        </div>
       </div>
     </header>
 
@@ -1230,12 +1297,35 @@
       </div>
     </section>
 
-    <!-- PRIMARY VIEW 3: เครื่องมือ (JSON Backup/Restore & Reset) -->
+    <!-- PRIMARY VIEW 3: เครื่องมือ (Room Code, Firebase Config, JSON Backup/Restore & Reset) -->
     <section id="toolsSection" class="hide">
+      <div class="card">
+        <div class="card-title">
+          <span>เชื่อมต่อห้อง / รหัสซิงก์</span>
+          <button type="button" id="toolsOpenRoomModalBtn" class="btn-sage" style="min-height:38px;padding:6px 12px;font-size:0.82rem;">เปิดหน้าต่างห้อง</button>
+        </div>
+        <p class="kpi-sub" style="margin-bottom:10px;">
+          ห้องปัจจุบัน: <strong id="toolsRoomCodeText" class="mono sage-txt">MAIN-CC</strong> • ใช้รหัสห้องเดียวกันเพื่อแยกหรือเชื่อมข้อมูลระหว่างเครื่อง
+        </p>
+        <div class="saved-rooms-list" id="toolsSavedRoomsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>ตั้งค่า Firebase Config (ซิงก์ข้ามอุปกรณ์จริง)</span></div>
+        <p class="kpi-sub" style="margin-bottom:8px;">
+          หากไม่ได้ใส่ Firebase Config แอปจะทำงานแบบออฟไลน์ในเครื่อง (<code>localStorage</code>) ทันที เมื่อวาง JSON ของ Firebase แล้วกดเชื่อมต่อ จะซิงก์รหัสห้องผ่าน Firestore อัตโนมัติ
+        </p>
+        <textarea id="firebaseConfigInput" class="json-area mono" style="min-height:92px;margin-bottom:8px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+        <div class="tool-row">
+          <button type="button" id="saveFirebaseConfigBtn" class="btn-sage">บันทึกและเชื่อมต่อ Firebase</button>
+          <button type="button" id="clearFirebaseConfigBtn" class="btn-danger-soft">ล้างค่า Firebase</button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-title"><span>สำรองและกู้คืนข้อมูล JSON</span></div>
         <p class="kpi-sub" style="margin-bottom:10px;">
-          ข้อมูลทั้งหมดเก็บในเครื่อง (<code>localStorage</code>) ส่งออกเป็นไฟล์ JSON เก็บไว้ หรือวางโค้ด JSON ลงในกล่องด้านล่างเพื่อกู้คืนได้ทันที
+          ส่งออกหรือนำเข้าข้อมูลของห้องปัจจุบันเป็น JSON เพื่อสำรองไฟล์หรือย้ายเครื่องได้ทุกเมื่อ
         </p>
         <div class="tool-row" style="margin-bottom:10px;">
           <button type="button" id="exportJsonBtn" class="btn-rainbow-tactile">ส่งออก JSON</button>
@@ -1246,9 +1336,9 @@
       </div>
 
       <div class="card">
-        <div class="card-title"><span class="neg">รีเซ็ตข้อมูลเริ่มต้น</span></div>
+        <div class="card-title"><span class="neg">รีเซ็ตข้อมูลเริ่มต้นของห้องนี้</span></div>
         <p class="kpi-sub" style="margin-bottom:10px;">
-          คืนค่าข้อมูลตัวอย่างเริ่มต้นในเครื่อง (กด 2 ครั้งเพื่อยืนยัน)
+          คืนค่าข้อมูลตัวอย่างเริ่มต้นเฉพาะห้องรหัสที่กำลังเปิดอยู่ (กด 2 ครั้งเพื่อยืนยัน)
         </p>
         <button type="button" id="resetSeedBtn" class="btn-danger-soft">รีเซ็ตเป็นข้อมูลเริ่มต้น</button>
       </div>
@@ -1294,6 +1384,36 @@
     </div>
   </div>
 
+  <!-- Room Code / Connect Modal ("เชื่อมต่อข้อมูล / สร้างห้องรหัส") -->
+  <div id="roomConnectModal" class="drawer-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="drawer-panel">
+      <div class="drawer-head">
+        <span id="roomModalTitle" class="drawer-title">เชื่อมต่อข้อมูล / ห้องรหัส</span>
+        <button type="button" id="closeRoomModalBtn" class="drawer-close-btn" aria-label="ปิดหน้าต่างห้อง">✕</button>
+      </div>
+
+      <p class="kpi-sub">
+        กรอกรหัสห้องปัจจุบันเพื่อเข้าหรือเชื่อมข้อมูลห้องนั้น หรือพิมพ์รหัสใหม่เพื่อสร้างห้องเองทันที (ข้อมูลแยกตามรหัสห้องและสำรองในเครื่องอัตโนมัติ)
+      </p>
+
+      <form id="connectRoomForm" style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <label for="roomCodeInput" class="editor-field-label">รหัสห้องปัจจุบัน / สร้างห้องใหม่</label>
+          <input type="text" id="roomCodeInput" class="editor-input mono" placeholder="เช่น MAIN-CC หรือ ROOM-PARTNER" required />
+        </div>
+        <div class="tool-row">
+          <button type="button" id="generateNewRoomCodeBtn" style="flex:1;">สุ่มรหัสห้องใหม่</button>
+          <button type="submit" class="btn-sage btn-rainbow-tactile" style="flex:2;">บันทึกและเชื่อมต่อห้องนี้</button>
+        </div>
+      </form>
+
+      <div>
+        <span class="editor-field-label">ห้องที่เคยเปิดใช้งานในเครื่องนี้ (กดเพื่อสลับ)</span>
+        <div id="modalSavedRoomsList" class="saved-rooms-list" style="margin-top:6px;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Bottom navigation bar -->
   <nav class="bottom-nav" aria-label="แถบนำทางหลัก">
     <div class="bottom-nav-inner">
@@ -1303,8 +1423,13 @@
     </div>
   </nav>
 
-  <script>
-    const BUDGET_STORAGE_KEY = "budget_cc_clean_v1";
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const WORKSPACE_STORAGE_KEY = "budget_cc_room_workspace_v2";
+    const FIREBASE_CFG_STORAGE_KEY = "budget_cc_firebase_cfg_v1";
 
     const EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
     const INCOME_TOPICS = ["เงินเดือน", "ค่าที่พักเบี้ยเลี้ยง", "ค่าเสื่อม", "Incentive", "โทรศัพท์", "อื่นๆ"];
@@ -1324,87 +1449,102 @@
       dec: 12, december: 12
     };
 
-    /**
-     * Return a crisp inline SVG icon string for each expense or income topic.
-     */
-    function getTopicIconSvg(topicLabel, isExp) {
-      const key = String(topicLabel || "").trim();
-      if (isExp) {
-        switch (key) {
-          case "รถ":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M5 12h14"/></svg>`;
-          case "กิน":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`;
-          case "ซื้อของ":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
-          case "โรงแรม":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>`;
-          case "น้ำมัน":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>`;
-          case "เที่ยว":
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
-          default:
-            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
-        }
-      }
+    const EXPENSE_PALETTE = [
+      "#d4944a",
+      "#c87d55",
+      "#89a36f",
+      "#b5a35c",
+      "#78a866",
+      "#c46b6b",
+      "#6d8558"
+    ];
 
-      switch (key) {
-        case "เงินเดือน":
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>`;
-        case "ค่าที่พักเบี้ยเลี้ยง":
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
-        case "ค่าเสื่อม":
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>`;
-        case "Incentive":
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
-        case "โทรศัพท์":
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`;
-        default:
-          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
-      }
-    }
+    const INCOME_PALETTE = [
+      "#78a866",
+      "#89a36f",
+      "#6d8558",
+      "#9db878",
+      "#5b8c6b",
+      "#a8bf88"
+    ];
 
-    /**
-     * Realistic Thai monthly budget sample data loaded on first visit
-     * when localStorage is empty.
-     */
     const SEED_BUDGET_DATA = {
       "Dec2026": {
         expenses: [
-          { id: "e-101", name: "กิน", amount: 4800, note: "มื้อกลางวันและของกินเล่น" },
-          { id: "e-102", name: "น้ำมัน", amount: 2200, note: "เติมน้ำมันเดินทางประจำเดือน" },
-          { id: "e-103", name: "ซื้อของ", amount: 1450, note: "ของใช้ส่วนตัว" },
-          { id: "e-104", name: "โรงแรม", amount: 1800, note: "ค้างคืนต่างจังหวัด" },
-          { id: "e-105", name: "เที่ยว", amount: 1200, note: "พักผ่อนสุดสัปดาห์" },
-          { id: "e-106", name: "อื่นๆ", amount: 1500, note: "บิลและค่าใช้จ่ายจิปาถะ" }
+          { id: "e-101", name: "รถ", amount: 6500, note: "ค่างวดรถประจำเดือน" },
+          { id: "e-102", name: "กิน", amount: 4200, note: "ค่าอาหารและเครื่องดื่ม" },
+          { id: "e-103", name: "น้ำมัน", amount: 2400, note: "เติมน้ำมันเดินทาง" },
+          { id: "e-104", name: "ซื้อของ", amount: 1650, note: "ของใช้ในบ้าน" }
         ],
         incomes: [
-          { id: "i-101", name: "เงินเดือน", amount: 26500, note: "เงินเดือนประจำ" },
-          { id: "i-102", name: "ค่าที่พักเบี้ยเลี้ยง", amount: 3000, note: "เบี้ยเลี้ยงปฏิบัติงาน" },
-          { id: "i-103", name: "ค่าเสื่อม", amount: 1500, note: "ค่าเสื่อมพาหนะ/อุปกรณ์" },
-          { id: "i-104", name: "Incentive", amount: 2500, note: "โบนัสผลงาน" },
-          { id: "i-105", name: "โทรศัพท์", amount: 600, note: "ค่าโทร/สื่อสาร" }
+          { id: "i-101", name: "เงินเดือน", amount: 32000, note: "เงินเดือนหลัก" },
+          { id: "i-102", name: "ค่าที่พักเบี้ยเลี้ยง", amount: 2500, note: "เบี้ยเลี้ยงปฏิบัติงาน" },
+          { id: "i-103", name: "ค่าเสื่อม", amount: 1500, note: "ค่าเสื่อมยานพาหนะ" },
+          { id: "i-104", name: "Incentive", amount: 3000, note: "โบนัสผลงานประจำเดือน" },
+          { id: "i-105", name: "โทรศัพท์", amount: 600, note: "ค่าสื่อสาร/โทรศัพท์" }
         ]
       }
     };
 
-    function cloneSeed() {
+    /**
+     * Inline SVG icon markup for expense and income topics so every category chip
+     * and item row has crisp vector visuals without external icon fonts.
+     */
+    function getTopicIconSvg(topic, isExp) {
+      const t = String(topic || "").trim();
+      if (t === "รถ") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-5a2 2 0 0 1 1.9-1.4h7.2a2 2 0 0 1 1.9 1.4L19 16"/><path d="M3 16h18v3a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3z"/><circle cx="7.5" cy="13.5" r="1"/><circle cx="16.5" cy="13.5" r="1"/></svg>`;
+      }
+      if (t === "กิน") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-16 0z"/><path d="M12 11V6"/><path d="M8 7c0-1 .8-1.8 1.8-1.8"/><path d="M14 7c0-1 .8-1.8 1.8-1.8"/></svg>`;
+      }
+      if (t === "ซื้อของ") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>`;
+      }
+      if (t === "โรงแรม") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20V8l9-4 9 4v12"/><path d="M9 20v-5h6v5"/><path d="M8 11h2"/><path d="M14 11h2"/></svg>`;
+      }
+      if (t === "น้ำมัน") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V6a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v14"/><path d="M3 20h13"/><path d="M15 10h2.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V8.5l-2-2"/></svg>`;
+      }
+      if (t === "เที่ยว") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l7-10 4 6 3-4 4 8H3z"/><circle cx="17.5" cy="6.5" r="1.5"/></svg>`;
+      }
+      if (t === "เงินเดือน") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9h.01M18 15h.01"/></svg>`;
+      }
+      if (t === "ค่าที่พักเบี้ยเลี้ยง") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v9h14v-9"/><path d="M10 19v-5h4v5"/></svg>`;
+      }
+      if (t === "ค่าเสื่อม") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 8v4l3 2"/></svg>`;
+      }
+      if (t === "Incentive") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6L12 16.8 6.6 19.6l1-6L3.3 9.4l6-.9L12 3z"/></svg>`;
+      }
+      if (t === "โทรศัพท์") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><line x1="11" y1="18" x2="13" y2="18"/></svg>`;
+      }
+      if (t === "อื่นๆ") {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/></svg>`;
+      }
+      return isExp
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+    }
+
+    function cloneSeedMonths() {
       return JSON.parse(JSON.stringify(SEED_BUDGET_DATA));
     }
 
-    function normalizeItem(rawItem, fallbackPrefix, idx) {
-      const hasAmount = rawItem && rawItem.amount !== undefined && rawItem.amount !== null && rawItem.amount !== "";
-      const rawNum = hasAmount
-        ? Number(rawItem.amount)
-        : (rawItem && rawItem.actual !== undefined && Number(rawItem.actual) !== 0
-          ? Number(rawItem.actual)
-          : Number(rawItem && rawItem.plan) || 0);
-      return {
-        id: (rawItem && rawItem.id) || `${fallbackPrefix}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-        name: String((rawItem && rawItem.name) || `รายการ ${idx + 1}`),
-        amount: Number.isFinite(rawNum) ? rawNum : 0,
-        note: String((rawItem && rawItem.note) || "")
-      };
+    function normalizeRows(rawRows, prefix) {
+      if (!Array.isArray(rawRows)) return [];
+      return rawRows.map((item, idx) => ({
+        id: (item && item.id) ? String(item.id) : `${prefix}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        name: String((item && item.name) || "").trim() || `รายการ ${idx + 1}`,
+        amount: Number(item && item.amount) || 0,
+        note: String((item && item.note) || "").trim()
+      }));
     }
 
     function normalizeBudgetDb(rawDb) {
@@ -1412,48 +1552,111 @@
       if (!rawDb || typeof rawDb !== "object") return cleaned;
       Object.keys(rawDb).forEach((mKey) => {
         if (!mKey || mKey === "summary") return;
-        const mObj = rawDb[mKey] || {};
+        const mVal = rawDb[mKey];
+        if (!mVal || typeof mVal !== "object") return;
         cleaned[mKey] = {
-          expenses: (Array.isArray(mObj.expenses) ? mObj.expenses : []).map((it, i) => normalizeItem(it, "e", i)),
-          incomes: (Array.isArray(mObj.incomes) ? mObj.incomes : []).map((it, i) => normalizeItem(it, "i", i))
+          expenses: normalizeRows(mVal.expenses, "e"),
+          incomes: normalizeRows(mVal.incomes, "i")
         };
       });
       return cleaned;
     }
 
-    function loadBudgetLocal() {
+    function normalizeRoomCode(rawCode) {
+      const cleaned = String(rawCode || "")
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^A-Z0-9_-]/g, "");
+      return cleaned || "MAIN-CC";
+    }
+
+    function createDefaultWorkspace() {
+      return {
+        activeRoomCode: "MAIN-CC",
+        savedRoomCodes: ["MAIN-CC"],
+        rooms: {
+          "MAIN-CC": {
+            code: "MAIN-CC",
+            updatedAt: Date.now(),
+            months: cloneSeedMonths()
+          }
+        }
+      };
+    }
+
+    function loadWorkspaceFromStorage() {
       try {
-        const raw = localStorage.getItem(BUDGET_STORAGE_KEY);
-        if (!raw) {
-          return cloneSeed();
+        const raw = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            const rooms = {};
+            if (parsed.rooms && typeof parsed.rooms === "object") {
+              Object.keys(parsed.rooms).forEach((k) => {
+                const rCode = normalizeRoomCode(k);
+                const rObj = parsed.rooms[k] || {};
+                rooms[rCode] = {
+                  code: rCode,
+                  updatedAt: Number(rObj.updatedAt) || Date.now(),
+                  months: normalizeBudgetDb(rObj.months)
+                };
+              });
+            }
+            const activeCode = normalizeRoomCode(parsed.activeRoomCode || Object.keys(rooms)[0] || "MAIN-CC");
+            if (!rooms[activeCode]) {
+              rooms[activeCode] = {
+                code: activeCode,
+                updatedAt: Date.now(),
+                months: activeCode === "MAIN-CC" ? cloneSeedMonths() : {
+                  "Dec2026": { expenses: [], incomes: [] }
+                }
+              };
+            }
+            const codesList = Array.from(
+              new Set([
+                activeCode,
+                ...Object.keys(rooms),
+                ...(Array.isArray(parsed.savedRoomCodes) ? parsed.savedRoomCodes.map(normalizeRoomCode) : [])
+              ])
+            );
+            return {
+              activeRoomCode: activeCode,
+              savedRoomCodes: codesList,
+              rooms
+            };
+          }
         }
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object" && parsed.months && typeof parsed.months === "object") {
-          return parsed.months;
+
+        // Migrate any earlier version storage key seamlessly
+        const prevRoomsRaw = localStorage.getItem("budget_cc_rooms_v1");
+        if (prevRoomsRaw) {
+          const prevRooms = JSON.parse(prevRoomsRaw);
+          if (prevRooms && typeof prevRooms === "object") {
+            const firstKey = Object.keys(prevRooms)[0];
+            if (firstKey && prevRooms[firstKey]) {
+              const code = normalizeRoomCode(prevRooms[firstKey].roomCode || prevRooms[firstKey].name || "MAIN-CC");
+              return {
+                activeRoomCode: code,
+                savedRoomCodes: [code],
+                rooms: {
+                  [code]: {
+                    code,
+                    updatedAt: Date.now(),
+                    months: normalizeBudgetDb(prevRooms[firstKey].months)
+                  }
+                }
+              };
+            }
+          }
         }
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          return parsed;
-        }
-        return cloneSeed();
       } catch (err) {
-        return cloneSeed();
+        // Fallback to clean workspace
       }
+      return createDefaultWorkspace();
     }
 
-    function saveBudgetLocal() {
-      try {
-        localStorage.setItem(BUDGET_STORAGE_KEY, JSON.stringify({ months: budgetDb }));
-      } catch (err) {
-        // Ignore storage quota errors
-      }
-    }
-
-    let budgetDb = normalizeBudgetDb(loadBudgetLocal());
-    if (Object.keys(budgetDb).length === 0) {
-      budgetDb = cloneSeed();
-      saveBudgetLocal();
-    }
-
+    let workspace = loadWorkspaceFromStorage();
     let deletedMonths = new Set();
     let pendingDeleteMonth = null;
     let expandedItemId = null;
@@ -1461,35 +1664,287 @@
     let resetConfirmStep = false;
     let activeBottomView = "month"; // "month" | "summary" | "tools"
     let activeSection = "expenses"; // "expenses" | "incomes"
-    let activeMonthKey = getChronologicalMonths()[0] || "Dec2026";
     let toastTimerA = null;
     let toastTimerB = null;
 
-    const EXPENSE_PALETTE = [
-      "#d4944a",
-      "#c9735b",
-      "#89a36f",
-      "#6e989c",
-      "#b58963",
-      "#9b7eb8",
-      "#78a866",
-      "#d46a7e"
-    ];
+    function getActiveRoom() {
+      const code = normalizeRoomCode(workspace.activeRoomCode);
+      if (!workspace.rooms[code]) {
+        workspace.rooms[code] = {
+          code,
+          updatedAt: Date.now(),
+          months: { "Dec2026": { expenses: [], incomes: [] } }
+        };
+      }
+      workspace.activeRoomCode = code;
+      if (!workspace.savedRoomCodes.includes(code)) {
+        workspace.savedRoomCodes.unshift(code);
+      }
+      return workspace.rooms[code];
+    }
 
-    const INCOME_PALETTE = [
-      "#89a36f",
-      "#6da37a",
-      "#67968a",
-      "#a4b86b",
-      "#598268",
-      "#8eb88a",
-      "#4f7d76",
-      "#b7c478"
-    ];
+    let budgetDb = getActiveRoom().months;
+    let activeMonthKey = getChronologicalMonths()[0] || "";
+
+    // Firebase Firestore real-time room sync state
+    let fbDb = null;
+    let fbAuth = null;
+    let fbAppId = "budget-cc-pwa";
+    let fbUnsubscribe = null;
+    let isApplyingRemoteSnapshot = false;
+
+    function saveWorkspaceLocal() {
+      const room = getActiveRoom();
+      room.months = budgetDb;
+      room.updatedAt = Date.now();
+      try {
+        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
+      } catch (err) {
+        // Ignore storage quota issues
+      }
+    }
+
+    function setSyncStatus(mode, label) {
+      const dot = document.getElementById("syncStatusDot");
+      const txt = document.getElementById("syncStatusText");
+      if (dot) {
+        dot.className = mode === "online" ? "dot-online" : (mode === "syncing" ? "dot-syncing" : "dot-offline");
+      }
+      if (txt) {
+        txt.textContent = label;
+      }
+    }
+
+    function getStoredFirebaseConfig() {
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const parsed = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey) return parsed;
+        }
+      } catch (err) {
+        // Ignore global firebase config parse error
+      }
+      try {
+        const saved = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+        if (saved) {
+          const parsedLocal = JSON.parse(saved);
+          if (parsedLocal && parsedLocal.apiKey) return parsedLocal;
+        }
+      } catch (err) {
+        // Ignore local firebase config parse error
+      }
+      return null;
+    }
+
+    function getRoomFirestoreRef(roomCode) {
+      if (!fbDb || !fbAuth || !fbAuth.currentUser) return null;
+      const safeCode = normalizeRoomCode(roomCode);
+      return doc(fbDb, "artifacts", fbAppId, "public", "data", "budget_cc_rooms", safeCode);
+    }
+
+    async function pushCurrentRoomToCloud(notifyUser) {
+      const room = getActiveRoom();
+      room.months = budgetDb;
+      room.updatedAt = Date.now();
+      saveWorkspaceLocal();
+
+      const ref = getRoomFirestoreRef(room.code);
+      if (!ref) {
+        if (notifyUser) showToast(`บันทึกห้อง ${room.code} ในเครื่องแล้ว`);
+        return;
+      }
+
+      try {
+        setSyncStatus("syncing", `กำลังซิงก์ ${room.code}...`);
+        await setDoc(ref, {
+          code: room.code,
+          updatedAt: room.updatedAt,
+          months: budgetDb
+        }, { merge: true });
+        setSyncStatus("online", `ออนไลน์ • ${room.code}`);
+        if (notifyUser) showToast(`ซิงก์ห้อง ${room.code} สำเร็จ`);
+      } catch (err) {
+        setSyncStatus("offline", `บันทึกในเครื่อง • ${room.code}`);
+        if (notifyUser) showToast("บันทึกในเครื่องแล้ว (รอการเชื่อมต่อคลาวด์)");
+      }
+    }
+
+    function subscribeRoomCloud(roomCode) {
+      if (typeof fbUnsubscribe === "function") {
+        fbUnsubscribe();
+        fbUnsubscribe = null;
+      }
+      const safeCode = normalizeRoomCode(roomCode);
+      const ref = getRoomFirestoreRef(safeCode);
+      if (!ref) {
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        return;
+      }
+
+      setSyncStatus("syncing", `เชื่อมห้อง ${safeCode}...`);
+      fbUnsubscribe = onSnapshot(
+        ref,
+        (snap) => {
+          if (!snap.exists()) {
+            setSyncStatus("online", `ออนไลน์ • ${safeCode}`);
+            return;
+          }
+          const remote = snap.data() || {};
+          if (!remote.months || typeof remote.months !== "object") return;
+          const remoteTs = Number(remote.updatedAt) || 0;
+          const localRoom = workspace.rooms[safeCode];
+          const localTs = localRoom ? (Number(localRoom.updatedAt) || 0) : 0;
+
+          if (remoteTs >= localTs) {
+            isApplyingRemoteSnapshot = true;
+            const cleaned = normalizeBudgetDb(remote.months);
+            workspace.rooms[safeCode] = {
+              code: safeCode,
+              updatedAt: remoteTs,
+              months: cleaned
+            };
+            if (workspace.activeRoomCode === safeCode) {
+              budgetDb = cleaned;
+              const chrono = getChronologicalMonths();
+              if (!budgetDb[activeMonthKey] || deletedMonths.has(activeMonthKey)) {
+                activeMonthKey = chrono[0] || "";
+              }
+            }
+            try {
+              localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
+            } catch (err) {
+              // Ignore storage error
+            }
+            render();
+            isApplyingRemoteSnapshot = false;
+          }
+          setSyncStatus("online", `ออนไลน์ • ${safeCode}`);
+        },
+        () => {
+          setSyncStatus("offline", `ออฟไลน์ • ${safeCode}`);
+        }
+      );
+    }
+
+    async function connectFirebaseSync(customCfgObj) {
+      const cfg = customCfgObj || getStoredFirebaseConfig();
+      if (!cfg || !cfg.apiKey) {
+        fbDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        return false;
+      }
+
+      try {
+        setSyncStatus("syncing", "กำลังเชื่อมต่อ Firebase...");
+        if (typeof __app_id !== "undefined" && __app_id) {
+          fbAppId = String(__app_id);
+        } else if (cfg.appId) {
+          fbAppId = String(cfg.appId).replace(/[^A-Za-z0-9_-]/g, "_");
+        }
+
+        const existingApps = getApps();
+        for (const appInstance of existingApps) {
+          if (appInstance.name === "BUDGET_CC_SYNC") {
+            await deleteApp(appInstance);
+          }
+        }
+
+        const appInstance = initializeApp(cfg, "BUDGET_CC_SYNC");
+        fbAuth = getAuth(appInstance);
+        fbDb = getFirestore(appInstance);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(fbAuth, __initial_auth_token);
+        } else {
+          await signInAnonymously(fbAuth);
+        }
+
+        const activeRoom = getActiveRoom();
+        const docRef = getRoomFirestoreRef(activeRoom.code);
+        if (docRef) {
+          const snap = await getDoc(docRef);
+          if (snap.exists()) {
+            const remoteData = snap.data() || {};
+            if (remoteData.months && (Number(remoteData.updatedAt) || 0) > (Number(activeRoom.updatedAt) || 0)) {
+              budgetDb = normalizeBudgetDb(remoteData.months);
+              activeRoom.months = budgetDb;
+              activeRoom.updatedAt = Number(remoteData.updatedAt) || Date.now();
+              const chrono = getChronologicalMonths();
+              activeMonthKey = chrono[0] || "";
+              saveWorkspaceLocal();
+              render();
+            } else {
+              await pushCurrentRoomToCloud(false);
+            }
+          } else {
+            await pushCurrentRoomToCloud(false);
+          }
+        }
+
+        subscribeRoomCloud(activeRoom.code);
+        setSyncStatus("online", `ออนไลน์ • ${activeRoom.code}`);
+        return true;
+      } catch (err) {
+        fbDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        return false;
+      }
+    }
+
+    function persistCurrentRoom(toastMsg) {
+      saveWorkspaceLocal();
+      if (!isApplyingRemoteSnapshot && fbDb) {
+        pushCurrentRoomToCloud(false);
+      }
+      if (toastMsg) {
+        showToast(toastMsg);
+      }
+    }
+
+    function activateRoomCode(rawRoomCode, toastLabel) {
+      const code = normalizeRoomCode(rawRoomCode);
+      const currentRoom = getActiveRoom();
+      currentRoom.months = budgetDb;
+      currentRoom.updatedAt = Date.now();
+
+      if (!workspace.rooms[code]) {
+        workspace.rooms[code] = {
+          code,
+          updatedAt: Date.now(),
+          months: {
+            "Dec2026": {
+              expenses: [],
+              incomes: []
+            }
+          }
+        };
+      }
+
+      workspace.activeRoomCode = code;
+      workspace.savedRoomCodes = Array.from(new Set([code, ...(workspace.savedRoomCodes || [])]));
+      budgetDb = normalizeBudgetDb(workspace.rooms[code].months);
+      workspace.rooms[code].months = budgetDb;
+
+      deletedMonths.clear();
+      pendingDeleteMonth = null;
+      expandedItemId = null;
+      highlightedSliceId = null;
+      const chrono = getChronologicalMonths();
+      activeMonthKey = chrono[0] || "";
+      activeBottomView = "month";
+
+      saveWorkspaceLocal();
+      render();
+
+      if (fbDb) {
+        subscribeRoomCloud(code);
+        pushCurrentRoomToCloud(false);
+      }
+      showToast(toastLabel || `เชื่อมต่อห้อง ${code} แล้ว`);
+    }
 
     /**
-     * Parse a month label such as "Dec2026" or "Jan2027" into a sortable YYYYMM number
-     * so chronological sorting never throws a ReferenceError when adding or switching months.
+     * Parse a month label such as "Dec2026" or "Jan2027" into a sortable YYYYMM number.
      */
     function parseMonthOrderKey(label) {
       const str = String(label || "").trim().toLowerCase();
@@ -1583,8 +2038,7 @@
     }
 
     /**
-     * Render clickable topic chips with inline SVG icons into a target container
-     * and synchronize selection with the associated name input while keeping custom typing open.
+     * Render clickable topic chips with inline SVG icons into a target container.
      */
     function renderTopicChips(containerEl, sectionKey, nameInputEl, onAfterSelect) {
       if (!containerEl || !nameInputEl) return;
@@ -1611,8 +2065,7 @@
     }
 
     /**
-     * Build proportional slice data for the active month and active tab ("expenses" or "incomes")
-     * using strictly items with positive amounts in that active mode.
+     * Build proportional slice data for the active month and active tab ("expenses" or "incomes").
      */
     function buildProportionalSlices(rows, isExp) {
       const palette = isExp ? EXPENSE_PALETTE : INCOME_PALETTE;
@@ -1810,9 +2263,41 @@
       if (activeMonthKey === monthKey || !budgetDb[activeMonthKey]) {
         activeMonthKey = remaining.length > 0 ? remaining[0] : "";
       }
-      saveBudgetLocal();
+      persistCurrentRoom(`ลบเดือน "${monthKey}" แล้ว`);
       render();
-      showToast(`ลบเดือน "${monthKey}" แล้ว`);
+    }
+
+    function renderRoomLabels() {
+      const activeCode = getActiveRoom().code;
+      const hdrLabel = document.getElementById("headerRoomCodeLabel");
+      const toolsCode = document.getElementById("toolsRoomCodeText");
+      if (hdrLabel) hdrLabel.textContent = activeCode;
+      if (toolsCode) toolsCode.textContent = activeCode;
+
+      const lists = [
+        document.getElementById("modalSavedRoomsList"),
+        document.getElementById("toolsSavedRoomsList")
+      ];
+      const codes = Array.from(new Set([activeCode, ...(workspace.savedRoomCodes || [])]));
+
+      lists.forEach((container) => {
+        if (!container) return;
+        container.innerHTML = "";
+        codes.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isCur = c === activeCode;
+          btn.className = `saved-room-chip mono${isCur ? " is-active" : ""}`;
+          btn.textContent = isCur ? `● ${c}` : c;
+          btn.addEventListener("click", () => {
+            closeRoomModal();
+            if (!isCur) {
+              activateRoomCode(c, `สลับไปที่ห้อง ${c} แล้ว`);
+            }
+          });
+          container.appendChild(btn);
+        });
+      });
     }
 
     function renderMonthBar() {
@@ -1901,6 +2386,7 @@
           netRemainEl.textContent = "฿0";
           netRemainEl.className = "overview-val pos";
         }
+        renderProportionalDonut([], activeSection === "expenses", activeMonthKey || "-");
         if (listContainer) {
           listContainer.innerHTML = `<div class="kpi-sub">ยังไม่มีเดือนงบประมาณ กด "+ เพิ่มเดือน" ด้านบนเพื่อสร้างเดือนใหม่</div>`;
         }
@@ -1937,79 +2423,75 @@
       segIncBtn?.setAttribute("aria-selected", String(!isExp));
 
       const rows = isExp ? (mData.expenses || []) : (mData.incomes || []);
-      const secTotal = isExp ? s.expTotal : s.incTotal;
-      const secHeading = document.getElementById("activeSectionHeading");
-      const secTotalEl = document.getElementById("activeSectionTotal");
+      const secTotal = sumAmounts(rows);
 
       renderProportionalDonut(rows, isExp, activeMonthKey);
 
-      if (secHeading) {
-        secHeading.textContent = isExp ? `รายจ่าย • ${activeMonthKey}` : `รายได้ • ${activeMonthKey}`;
-        secHeading.className = isExp ? "warn-txt mono" : "pos mono";
+      const headingEl = document.getElementById("activeSectionHeading");
+      const totalEl = document.getElementById("activeSectionTotal");
+      if (headingEl) {
+        headingEl.textContent = isExp ? "รายจ่าย" : "รายได้";
+        headingEl.className = `mono ${isExp ? "warn-txt" : "pos"}`;
       }
-      if (secTotalEl) {
-        secTotalEl.textContent = `รวม ${fmtBaht(secTotal)}`;
+      if (totalEl) {
+        totalEl.textContent = fmtBaht(secTotal);
+        totalEl.className = `mono ${isExp ? "warn-txt" : "pos"}`;
       }
 
       if (!listContainer) return;
       listContainer.innerHTML = "";
 
       if (rows.length === 0) {
-        listContainer.innerHTML = `<div class="kpi-sub">ยังไม่มีรายการในหมวดนี้ กด "+ เพิ่มรายการ" เพื่อเพิ่มรายการใหม่</div>`;
+        listContainer.innerHTML = `<div class="kpi-sub">ยังไม่มีรายการ${isExp ? "รายจ่าย" : "รายได้"}ในเดือนนี้ กด "+ เพิ่มรายการ" เพื่อเพิ่มใหม่</div>`;
         return;
       }
 
-      rows.forEach((row, idx) => {
-        const amtVal = Number(row.amount) || 0;
-        const noteText = String(row.note || "").trim();
-        const isExpanded = expandedItemId === row.id;
-        const itemLabel = row.name || `รายการ ${idx + 1}`;
-
+      rows.forEach((item) => {
+        const isEditing = expandedItemId === item.id;
         const rowCard = document.createElement("div");
         rowCard.className = "item-row";
 
-        const mainLine = document.createElement("div");
-        mainLine.className = "item-row-main";
+        const mainRow = document.createElement("div");
+        mainRow.className = "item-row-main";
 
-        const infoCol = document.createElement("div");
-        infoCol.className = "item-row-info";
+        const infoBox = document.createElement("div");
+        infoBox.className = "item-row-info";
 
         const iconBadge = document.createElement("span");
         iconBadge.className = `item-icon-badge${isExp ? " exp-badge" : ""}`;
-        iconBadge.innerHTML = getTopicIconSvg(itemLabel, isExp);
+        iconBadge.innerHTML = getTopicIconSvg(item.name, isExp);
 
-        const textCol = document.createElement("div");
-        textCol.className = "item-row-text";
+        const textBox = document.createElement("div");
+        textBox.className = "item-row-text";
 
         const titleEl = document.createElement("div");
         titleEl.className = "item-row-title";
-        titleEl.textContent = itemLabel;
-        textCol.appendChild(titleEl);
+        titleEl.textContent = item.name;
+        textBox.appendChild(titleEl);
 
-        if (noteText) {
+        if (item.note) {
           const notePreview = document.createElement("div");
           notePreview.className = "item-row-note-preview";
-          notePreview.textContent = `โน้ต: ${noteText}`;
-          textCol.appendChild(notePreview);
+          notePreview.textContent = `โน้ต: ${item.note}`;
+          textBox.appendChild(notePreview);
         }
 
-        infoCol.appendChild(iconBadge);
-        infoCol.appendChild(textCol);
+        infoBox.appendChild(iconBadge);
+        infoBox.appendChild(textBox);
 
-        const rightCol = document.createElement("div");
-        rightCol.className = "item-row-right mono";
+        const rightBox = document.createElement("div");
+        rightBox.className = "item-row-right";
 
         const amtBadge = document.createElement("span");
-        amtBadge.className = `item-amount-badge ${isExp ? "warn-txt" : "pos"}`;
-        amtBadge.textContent = fmtBaht(amtVal);
+        amtBadge.className = `item-amount-badge mono ${isExp ? "warn-txt" : "pos"}`;
+        amtBadge.textContent = fmtBaht(item.amount);
 
         const editBtn = document.createElement("button");
         editBtn.type = "button";
-        editBtn.className = `item-action-btn${isExpanded ? " active-edit" : ""}`;
-        editBtn.textContent = isExpanded ? "ปิด" : "แก้ไข";
-        editBtn.setAttribute("aria-expanded", String(isExpanded));
+        editBtn.className = `item-action-btn${isEditing ? " active-edit" : ""}`;
+        editBtn.textContent = isEditing ? "ปิด" : "แก้ไข";
         editBtn.addEventListener("click", () => {
-          expandedItemId = isExpanded ? null : row.id;
+          expandedItemId = isEditing ? null : item.id;
           renderMonthView();
         });
 
@@ -2018,100 +2500,96 @@
         delBtn.className = "item-del-btn";
         delBtn.textContent = "ลบ";
         delBtn.addEventListener("click", () => {
-          if (expandedItemId === row.id) expandedItemId = null;
-          rows.splice(idx, 1);
-          saveBudgetLocal();
-          renderMonthView();
-          showToast(`ลบ "${itemLabel}" แล้ว`);
+          const idx = rows.findIndex((r) => r.id === item.id);
+          if (idx > -1) {
+            const removedName = item.name;
+            rows.splice(idx, 1);
+            if (expandedItemId === item.id) expandedItemId = null;
+            if (highlightedSliceId === item.id) highlightedSliceId = null;
+            persistCurrentRoom(`ลบ "${removedName}" แล้ว`);
+            renderMonthView();
+          }
         });
 
-        rightCol.appendChild(amtBadge);
-        rightCol.appendChild(editBtn);
-        rightCol.appendChild(delBtn);
+        rightBox.appendChild(amtBadge);
+        rightBox.appendChild(editBtn);
+        rightBox.appendChild(delBtn);
 
-        mainLine.appendChild(infoCol);
-        mainLine.appendChild(rightCol);
-        rowCard.appendChild(mainLine);
+        mainRow.appendChild(infoBox);
+        mainRow.appendChild(rightBox);
+        rowCard.appendChild(mainRow);
 
-        if (isExpanded) {
+        if (isEditing) {
           const drawer = document.createElement("div");
           drawer.className = "item-editor-drawer";
 
-          const chipsWrap = document.createElement("div");
-          chipsWrap.className = "topic-chips-wrap";
+          const chipsDiv = document.createElement("div");
+          chipsDiv.className = "topic-chips-wrap";
+
+          const nameFieldWrap = document.createElement("div");
+          const nameLbl = document.createElement("label");
+          nameLbl.className = "editor-field-label";
+          nameLbl.textContent = "ชื่อรายการ";
+          const nameInp = document.createElement("input");
+          nameInp.type = "text";
+          nameInp.className = "editor-input";
+          nameInp.value = item.name;
+          nameFieldWrap.appendChild(nameLbl);
+          nameFieldWrap.appendChild(nameInp);
+
+          renderTopicChips(chipsDiv, activeSection, nameInp);
+          nameInp.addEventListener("input", () => {
+            renderTopicChips(chipsDiv, activeSection, nameInp);
+          });
 
           const grid = document.createElement("div");
           grid.className = "editor-grid-2";
 
-          const nameWrap = document.createElement("div");
-          nameWrap.innerHTML = `<label class="editor-field-label">ชื่อรายการ</label>`;
-          const nameInp = document.createElement("input");
-          nameInp.type = "text";
-          nameInp.className = "editor-input";
-          nameInp.value = row.name || "";
-
-          const commitNameChange = () => {
-            row.name = nameInp.value.trim() || `รายการ ${idx + 1}`;
-            saveBudgetLocal();
-            renderMonthView();
-            showToast("อัปเดตชื่อรายการแล้ว");
-          };
-
-          nameInp.addEventListener("change", commitNameChange);
-          nameInp.addEventListener("input", () => {
-            renderTopicChips(chipsWrap, activeSection, nameInp, (pickedTopic) => {
-              row.name = pickedTopic;
-              saveBudgetLocal();
-              renderMonthView();
-              showToast(`เลือกหัวข้อ "${pickedTopic}" แล้ว`);
-            });
-          });
-          nameWrap.appendChild(nameInp);
-
-          renderTopicChips(chipsWrap, activeSection, nameInp, (pickedTopic) => {
-            row.name = pickedTopic;
-            saveBudgetLocal();
-            renderMonthView();
-            showToast(`เลือกหัวข้อ "${pickedTopic}" แล้ว`);
-          });
-
-          const amtWrap = document.createElement("div");
-          amtWrap.innerHTML = `<label class="editor-field-label">จำนวนเงิน (฿)</label>`;
+          const amtFieldWrap = document.createElement("div");
+          const amtLbl = document.createElement("label");
+          amtLbl.className = "editor-field-label";
+          amtLbl.textContent = "จำนวนเงิน (฿)";
           const amtInp = document.createElement("input");
           amtInp.type = "number";
           amtInp.inputMode = "decimal";
           amtInp.step = "any";
           amtInp.className = "editor-input mono";
-          amtInp.value = amtVal;
-          amtInp.addEventListener("change", () => {
-            row.amount = Number(amtInp.value) || 0;
-            saveBudgetLocal();
-            renderMonthView();
-            showToast(`บันทึกยอด "${row.name}" แล้ว`);
-          });
-          amtWrap.appendChild(amtInp);
+          amtInp.value = String(Number(item.amount) || 0);
+          amtFieldWrap.appendChild(amtLbl);
+          amtFieldWrap.appendChild(amtInp);
 
-          grid.appendChild(nameWrap);
-          grid.appendChild(amtWrap);
-
-          const noteWrap = document.createElement("div");
-          noteWrap.innerHTML = `<label class="editor-field-label">โน้ตเพิ่มเติม</label>`;
+          const noteFieldWrap = document.createElement("div");
+          const noteLbl = document.createElement("label");
+          noteLbl.className = "editor-field-label";
+          noteLbl.textContent = "โน้ตเพิ่มเติม";
           const noteInp = document.createElement("input");
           noteInp.type = "text";
           noteInp.className = "editor-input";
-          noteInp.placeholder = "ใส่โน้ตเพิ่มเติม (ไม่บังคับ)...";
-          noteInp.value = row.note || "";
-          noteInp.addEventListener("change", () => {
-            row.note = noteInp.value.trim();
-            saveBudgetLocal();
-            renderMonthView();
-            showToast("บันทึกโน้ตแล้ว");
-          });
-          noteWrap.appendChild(noteInp);
+          noteInp.value = item.note || "";
+          noteInp.placeholder = "เพิ่มโน้ต...";
+          noteFieldWrap.appendChild(noteLbl);
+          noteFieldWrap.appendChild(noteInp);
 
-          drawer.appendChild(chipsWrap);
+          grid.appendChild(amtFieldWrap);
+          grid.appendChild(noteFieldWrap);
+
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn-sage";
+          saveBtn.textContent = "บันทึกรายการ";
+          saveBtn.addEventListener("click", () => {
+            item.name = nameInp.value.trim() || item.name;
+            item.amount = Number(amtInp.value) || 0;
+            item.note = noteInp.value.trim();
+            expandedItemId = null;
+            persistCurrentRoom(`บันทึก "${item.name}" แล้ว`);
+            renderMonthView();
+          });
+
+          drawer.appendChild(chipsDiv);
+          drawer.appendChild(nameFieldWrap);
           drawer.appendChild(grid);
-          drawer.appendChild(noteWrap);
+          drawer.appendChild(saveBtn);
           rowCard.appendChild(drawer);
         }
 
@@ -2121,72 +2599,74 @@
 
     function renderSummaryView() {
       const months = getChronologicalMonths();
-      let totalExp = 0;
       let totalInc = 0;
+      let totalExp = 0;
+
+      const cardsWrap = document.getElementById("summaryMonthCards");
+      if (cardsWrap) cardsWrap.innerHTML = "";
 
       months.forEach((mKey) => {
-        const ms = getMonthSummary(budgetDb[mKey]);
-        totalExp += ms.expTotal;
-        totalInc += ms.incTotal;
+        const s = getMonthSummary(budgetDb[mKey]);
+        totalInc = Math.round((totalInc + s.incTotal) * 100) / 100;
+        totalExp = Math.round((totalExp + s.expTotal) * 100) / 100;
+
+        if (cardsWrap) {
+          const card = document.createElement("div");
+          card.className = "sum-month-card";
+          card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${mKey}</strong>
+              <span class="mono ${s.netRemain >= 0 ? "pos" : "neg"}">${fmtBaht(s.netRemain)}</span>
+            </div>
+            <div class="kpi-sub mono" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="pos">รายรับ: ${fmtBaht(s.incTotal)}</span>
+              <span class="warn-txt">รายจ่าย: ${fmtBaht(s.expTotal)}</span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            activeMonthKey = mKey;
+            activeBottomView = "month";
+            render();
+          });
+          cardsWrap.appendChild(card);
+        }
       });
 
-      const netTotal = Math.round((totalInc - totalExp) * 100) / 100;
-
+      const totalNet = Math.round((totalInc - totalExp) * 100) / 100;
       const sIncEl = document.getElementById("sIncTotal");
       const sExpEl = document.getElementById("sExpTotal");
       const sNetEl = document.getElementById("sNetTotal");
-      const sCountEl = document.getElementById("sMonthCount");
+      const sCntEl = document.getElementById("sMonthCount");
 
       if (sIncEl) sIncEl.textContent = fmtBaht(totalInc);
       if (sExpEl) sExpEl.textContent = fmtBaht(totalExp);
       if (sNetEl) {
-        sNetEl.textContent = fmtBaht(netTotal);
-        sNetEl.className = `overview-val ${netTotal >= 0 ? "pos" : "neg"}`;
+        sNetEl.textContent = fmtBaht(totalNet);
+        sNetEl.className = `overview-val ${totalNet >= 0 ? "pos" : "neg"}`;
       }
-      if (sCountEl) sCountEl.textContent = `${months.length} เดือน`;
-
-      const container = document.getElementById("summaryMonthCards");
-      if (!container) return;
-      container.innerHTML = "";
-
-      if (months.length === 0) {
-        container.innerHTML = `<div class="kpi-sub">ยังไม่มีเดือนงบประมาณ</div>`;
-        return;
-      }
-
-      months.forEach((mKey) => {
-        const ms = getMonthSummary(budgetDb[mKey]);
-        const card = document.createElement("div");
-        card.className = "sum-month-card mono";
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-            <strong style="font-size:0.98rem;">${mKey}</strong>
-            <span class="${ms.netRemain >= 0 ? "pos" : "neg"}" style="font-weight:700;">คงเหลือ ${fmtBaht(ms.netRemain)}</span>
-          </div>
-          <div class="kpi-sub">
-            รายรับ ${fmtBaht(ms.incTotal)} • รายจ่าย ${fmtBaht(ms.expTotal)}
-          </div>
-        `;
-        card.addEventListener("click", () => {
-          activeMonthKey = mKey;
-          activeBottomView = "month";
-          render();
-        });
-        container.appendChild(card);
-      });
+      if (sCntEl) sCntEl.textContent = `${months.length} เดือน`;
     }
 
     function renderBottomNav() {
-      document.getElementById("navMonthBtn")?.classList.toggle("active", activeBottomView === "month");
-      document.getElementById("navSummaryBtn")?.classList.toggle("active", activeBottomView === "summary");
-      document.getElementById("navToolsBtn")?.classList.toggle("active", activeBottomView === "tools");
+      const monthSec = document.getElementById("monthSection");
+      const sumSec = document.getElementById("summarySection");
+      const toolsSec = document.getElementById("toolsSection");
 
-      document.getElementById("monthSection")?.classList.toggle("hide", activeBottomView !== "month");
-      document.getElementById("summarySection")?.classList.toggle("hide", activeBottomView !== "summary");
-      document.getElementById("toolsSection")?.classList.toggle("hide", activeBottomView !== "tools");
+      const navMonth = document.getElementById("navMonthBtn");
+      const navSum = document.getElementById("navSummaryBtn");
+      const navTools = document.getElementById("navToolsBtn");
+
+      monthSec?.classList.toggle("hide", activeBottomView !== "month");
+      sumSec?.classList.toggle("hide", activeBottomView !== "summary");
+      toolsSec?.classList.toggle("hide", activeBottomView !== "tools");
+
+      navMonth?.classList.toggle("active", activeBottomView === "month");
+      navSum?.classList.toggle("active", activeBottomView === "summary");
+      navTools?.classList.toggle("active", activeBottomView === "tools");
     }
 
     function render() {
+      renderRoomLabels();
       renderMonthBar();
       renderBottomNav();
       if (activeBottomView === "month") {
@@ -2226,10 +2706,24 @@
       document.getElementById("addItemDrawer")?.classList.add("hide");
     }
 
+    function openRoomModal() {
+      const inp = document.getElementById("roomCodeInput");
+      if (inp) inp.value = getActiveRoom().code;
+      renderRoomLabels();
+      document.getElementById("roomConnectModal")?.classList.remove("hide");
+      setTimeout(() => inp?.focus(), 40);
+    }
+
+    function closeRoomModal() {
+      document.getElementById("roomConnectModal")?.classList.add("hide");
+    }
+
     function buildJsonBackupString() {
+      const room = getActiveRoom();
       return JSON.stringify(
         {
           app: "BUDGET CC",
+          roomCode: room.code,
           exportedAt: new Date().toISOString(),
           months: budgetDb
         },
@@ -2248,7 +2742,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `BUDGET_CC_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `BUDGET_CC_${getActiveRoom().code}_${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -2297,9 +2791,8 @@
         const chrono = getChronologicalMonths();
         activeMonthKey = chrono[0] || "";
         activeBottomView = "month";
-        saveBudgetLocal();
+        persistCurrentRoom("กู้คืนข้อมูลจาก JSON แล้ว");
         render();
-        showToast("กู้คืนข้อมูลจาก JSON แล้ว");
       } catch (err) {
         showToast("ไม่สามารถอ่าน JSON ได้ กรุณาตรวจสอบรูปแบบ");
       }
@@ -2316,6 +2809,34 @@
     function bindEvents() {
       document.getElementById("closeToastBtn")?.addEventListener("click", hideToast);
       document.querySelectorAll(".btn-rainbow-tactile, .btn-sage").forEach(attachPressFeedback);
+
+      document.getElementById("openRoomConnectBtn")?.addEventListener("click", openRoomModal);
+      document.getElementById("toolsOpenRoomModalBtn")?.addEventListener("click", openRoomModal);
+      document.getElementById("closeRoomModalBtn")?.addEventListener("click", closeRoomModal);
+      document.getElementById("roomConnectModal")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "roomConnectModal") {
+          closeRoomModal();
+        }
+      });
+
+      document.getElementById("generateNewRoomCodeBtn")?.addEventListener("click", () => {
+        const randSuffix = Math.floor(1000 + Math.random() * 9000);
+        const inp = document.getElementById("roomCodeInput");
+        if (inp) {
+          inp.value = `CC-${randSuffix}`;
+          inp.focus();
+        }
+      });
+
+      document.getElementById("connectRoomForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const inp = document.getElementById("roomCodeInput");
+        const raw = (inp?.value || "").trim();
+        if (!raw) return;
+        const normalized = normalizeRoomCode(raw);
+        closeRoomModal();
+        activateRoomCode(normalized, `บันทึกและเชื่อมต่อห้อง ${normalized} แล้ว`);
+      });
 
       document.getElementById("navMonthBtn")?.addEventListener("click", () => {
         activeBottomView = "month";
@@ -2406,11 +2927,10 @@
         activeBottomView = "month";
         expandedItemId = null;
         highlightedSliceId = null;
-        saveBudgetLocal();
         if (nameInp) nameInp.value = "";
         document.getElementById("addMonthCard")?.classList.add("hide");
+        persistCurrentRoom(`สร้างเดือน "${mName}" แล้ว`);
         render();
-        showToast(`สร้างเดือน "${mName}" แล้ว`);
       });
 
       document.getElementById("addItemForm")?.addEventListener("submit", (e) => {
@@ -2444,9 +2964,52 @@
         if (noteEl) noteEl.value = "";
 
         closeAddItemDrawer();
-        saveBudgetLocal();
+        persistCurrentRoom(`เพิ่ม "${name}" แล้ว`);
         renderMonthView();
-        showToast(`เพิ่ม "${name}" แล้ว`);
+      });
+
+      const fbInput = document.getElementById("firebaseConfigInput");
+      try {
+        const existingCfg = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+        if (existingCfg && fbInput) fbInput.value = existingCfg;
+      } catch (err) {
+        // Ignore read error
+      }
+
+      document.getElementById("saveFirebaseConfigBtn")?.addEventListener("click", async () => {
+        const rawCfg = (fbInput?.value || "").trim();
+        if (!rawCfg) {
+          showToast("กรุณาวาง Firebase Config JSON ก่อน");
+          return;
+        }
+        try {
+          const parsedCfg = JSON.parse(rawCfg);
+          if (!parsedCfg || !parsedCfg.apiKey) {
+            showToast("Firebase Config ไม่พบ apiKey");
+            return;
+          }
+          localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify(parsedCfg, null, 2));
+          const ok = await connectFirebaseSync(parsedCfg);
+          showToast(ok ? "เชื่อมต่อ Firebase Firestore สำเร็จ" : "บันทึก Config แล้ว (ตรวจสอบค่าการตั้งค่าอีกครั้ง)");
+        } catch (err) {
+          showToast("รูปแบบ Firebase Config JSON ไม่ถูกต้อง");
+        }
+      });
+
+      document.getElementById("clearFirebaseConfigBtn")?.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(FIREBASE_CFG_STORAGE_KEY);
+        } catch (err) {
+          // Ignore remove error
+        }
+        if (fbInput) fbInput.value = "";
+        if (typeof fbUnsubscribe === "function") {
+          fbUnsubscribe();
+          fbUnsubscribe = null;
+        }
+        fbDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        showToast("ล้างการตั้งค่า Firebase แล้ว (ใช้โหมดออฟไลน์ในเครื่อง)");
       });
 
       document.getElementById("exportJsonBtn")?.addEventListener("click", exportJsonBackup);
@@ -2462,19 +3025,20 @@
         }
         resetConfirmStep = false;
         resetBtn.textContent = "รีเซ็ตเป็นข้อมูลเริ่มต้น";
-        budgetDb = cloneSeed();
+        budgetDb = cloneSeedMonths();
         deletedMonths.clear();
         expandedItemId = null;
         activeMonthKey = getChronologicalMonths()[0] || "Dec2026";
         activeBottomView = "month";
-        saveBudgetLocal();
+        persistCurrentRoom("รีเซ็ตเป็นข้อมูลเริ่มต้นของห้องนี้แล้ว");
         render();
-        showToast("รีเซ็ตเป็นข้อมูลเริ่มต้นแล้ว");
       });
     }
 
+    activeMonthKey = getChronologicalMonths()[0] || "";
     bindEvents();
     render();
+    connectFirebaseSync();
   </script>
 </body>
 </html>
