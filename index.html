@@ -74,7 +74,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
@@ -133,28 +133,40 @@
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 6px 11px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
 
+    .peek-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .status-dot {
-      width: 7px;
-      height: 7px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--text-muted);
       display: inline-block;
+      flex-shrink: 0;
     }
 
     .status-dot.online {
-      background: #6ee7b7;
-      box-shadow: 0 0 8px rgba(110, 231, 183, 0.7);
+      background: #4ade80;
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
     }
 
     .status-dot.syncing {
       background: var(--expense-accent);
-      box-shadow: 0 0 8px rgba(229, 169, 92, 0.7);
+      box-shadow: 0 0 8px rgba(229, 169, 92, 0.75);
     }
 
     .months-bar {
@@ -767,10 +779,11 @@
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="room-pill" id="openRoomBtn">
+        <button type="button" class="room-pill" id="openRoomBtn" title="กดเพื่อกรอกหรือเปลี่ยนรหัสห้อง">
           <span class="status-dot" id="syncDot"></span>
-          <span>เข้าห้อง</span>
+          <span>ห้อง: <strong class="mono" id="currentRoomBadge">••••••</strong></span>
         </button>
+        <button type="button" class="peek-pill" id="peekRoomBadgeBtn" title="ดู/ซ่อนชื่อห้อง">ดู</button>
       </div>
     </header>
 
@@ -1006,6 +1019,7 @@
       const DONUT_COLORS = ["#a3b899", "#e5a95c", "#78a866", "#d4845b", "#89a36f", "#c89d54", "#6d8558", "#b57b6b", "#94ad88", "#d99b66"];
 
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
+      let isRoomNameRevealed = false;
       let activeTab = "expense";
       let activeMonth = "Dec2026";
       let openDrawerId = null;
@@ -1018,6 +1032,18 @@
       function normalizeRoom(code) {
         const clean = String(code || DEFAULT_ROOM).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
         return clean || DEFAULT_ROOM;
+      }
+
+      function updateRoomBadgeText() {
+        const badge = document.getElementById("currentRoomBadge");
+        const peekBtn = document.getElementById("peekRoomBadgeBtn");
+        if (isRoomNameRevealed) {
+          badge.textContent = activeRoom;
+          peekBtn.textContent = "ซ่อน";
+        } else {
+          badge.textContent = "•".repeat(Math.max(4, Math.min(8, activeRoom.length)));
+          peekBtn.textContent = "ดู";
+        }
       }
 
       function setSyncStatus(mode, text) {
@@ -1432,6 +1458,8 @@
       }
 
       function renderApp() {
+        updateRoomBadgeText();
+
         const roomData = loadRoomData(activeRoom);
         const monthKeys = Object.keys(roomData.months);
         if (!roomData.months[activeMonth]) {
@@ -1744,6 +1772,11 @@
       function escapeAttr(str) {
         return escapeHtml(str).replace(/'/g, "&#39;");
       }
+
+      document.getElementById("peekRoomBadgeBtn").onclick = () => {
+        isRoomNameRevealed = !isRoomNameRevealed;
+        updateRoomBadgeText();
+      };
 
       document.getElementById("confirmDeleteMonthBtn").onclick = () => {
         const target = pendingDeleteMonth;
