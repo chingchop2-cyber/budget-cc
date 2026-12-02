@@ -892,16 +892,16 @@
 
       <div class="card">
         <div class="sec-head">
-          <span class="sec-title">ซิงก์ออนไลน์ Firebase Realtime DB</span>
-          <span class="sec-meta" id="fbStatusText">กำลังเชื่อมต่อ...</span>
+          <span class="sec-title">ซิงก์อัตโนมัติ Firebase Realtime DB</span>
+          <span class="sec-meta" id="fbStatusText">กำลังเชื่อมต่ออัตโนมัติ...</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          ฝังโปรเจกต์ <code>budget-61778</code> (<code>asia-southeast1</code>) ไว้แล้ว สามารถแก้หรือบันทึก Config ใหม่ได้ที่นี่
+          ระบบเชื่อมต่อโปรเจกต์ <code>budget-61778</code> (<code>asia-southeast1</code>) และซิงก์ให้อัตโนมัติตั้งแต่เปิดหน้าเว็บโดยไม่ต้องกดเชื่อมต่อเอง
         </p>
         <textarea id="firebaseCfgInput" class="input-box mono" rows="6" style="font-size:12px;margin-bottom:8px;"></textarea>
         <div class="row-2">
-          <button type="button" class="btn-sage" id="saveFbCfgBtn">บันทึกและเชื่อมต่อ</button>
-          <button type="button" class="btn-danger-soft" id="clearFbCfgBtn">ตัดการเชื่อมต่อ</button>
+          <button type="button" class="btn-sage" id="saveFbCfgBtn">ซิงก์ทันที</button>
+          <button type="button" class="btn-ghost" id="resetFbCfgBtn">รีเซ็ตค่าเริ่มต้น</button>
         </div>
       </div>
     </section>
@@ -965,7 +965,7 @@
         <button type="button" class="btn-ghost" id="closeRoomModalBtn" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
-        พิมพ์รหัสห้องของคุณเพื่อเข้าใช้งานและซิงก์ข้อมูลเฉพาะห้องนั้น
+        พิมพ์รหัสห้องของคุณเพื่อเข้าใช้งานและซิงก์ข้อมูลเฉพาะห้องนั้นอัตโนมัติ
       </p>
 
       <div style="margin-bottom:14px;">
@@ -1016,10 +1016,14 @@
       const ROOM_DATA_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
       const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v1";
-      const FB_CFG_KEY = "budget_cc_fb_cfg_v2";
-      const FB_DISABLED_KEY = "budget_cc_fb_disabled_v1";
+      const FB_CFG_KEY = "budget_cc_fb_cfg_v3";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
+
+      // ล้างค่าแคชการเชื่อมต่อเก่าที่อาจค้างอยู่ในเครื่องให้พร้อมซิงก์อัตโนมัติเสมอ
+      localStorage.removeItem("budget_cc_fb_disabled_v1");
+      localStorage.removeItem("budget_cc_fb_cfg_v1");
+      localStorage.removeItem("budget_cc_fb_cfg_v2");
 
       const DEFAULT_ROOM = "CHOP27";
       const PARTNER_ROOM = "BELL23";
@@ -1067,9 +1071,9 @@
           statusEl.textContent = text || "ออนไลน์เรียลไทม์";
         } else if (mode === "syncing") {
           dot.classList.add("syncing");
-          statusEl.textContent = text || "กำลังซิงก์...";
+          statusEl.textContent = text || "กำลังซิงก์อัตโนมัติ...";
         } else {
-          statusEl.textContent = text || "ออฟไลน์";
+          statusEl.textContent = text || "รอการเชื่อมต่อ";
         }
       }
 
@@ -1232,7 +1236,7 @@
       function pushRoomToCloud(roomCode, dataObj, topicsObj) {
         if (!fbDbRef || isApplyingRemoteUpdate) return;
         const code = normalizeRoom(roomCode);
-        setSyncStatus("syncing", "กำลังซิงก์...");
+        setSyncStatus("syncing", "กำลังซิงก์อัตโนมัติ...");
         fbDbRef.child("rooms/" + code).set({
           data: dataObj,
           topics: topicsObj || loadRoomTopics(code),
@@ -1240,7 +1244,7 @@
         }).then(() => {
           setSyncStatus("online", "ออนไลน์เรียลไทม์");
         }).catch(() => {
-          setSyncStatus("offline", "ซิงก์ไม่สำเร็จ (เก็บในเครื่อง)");
+          setSyncStatus("offline", "เก็บในเครื่อง (รอซิงก์)");
         });
       }
 
@@ -1342,34 +1346,21 @@
       }
 
       async function initFirebaseSync(cfgRaw) {
-        if (localStorage.getItem(FB_DISABLED_KEY) === "1") {
-          setSyncStatus("offline", "ออฟไลน์");
-          return;
-        }
-
+        let cfg = EMBEDDED_FIREBASE_CONFIG;
         const trimmed = String(cfgRaw || "").trim();
-        if (!trimmed) {
-          fbDbRef = null;
-          fbCurrentRoomPath = "";
-          setSyncStatus("offline", "ออฟไลน์");
-          return;
-        }
-
-        let cfg;
-        try {
-          cfg = JSON.parse(trimmed);
-        } catch (_) {
-          setSyncStatus("offline", "Config ไม่ถูกต้อง");
-          return;
-        }
-
-        if (!cfg || !cfg.databaseURL) {
-          setSyncStatus("offline", "ขาด databaseURL");
-          return;
+        if (trimmed) {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (parsed && parsed.databaseURL) {
+              cfg = parsed;
+            }
+          } catch (_) {
+            cfg = EMBEDDED_FIREBASE_CONFIG;
+          }
         }
 
         try {
-          setSyncStatus("syncing", "กำลังเชื่อมต่อ...");
+          setSyncStatus("syncing", "กำลังเชื่อมต่ออัตโนมัติ...");
           await loadScriptOnce(FB_COMPAT_SDK_URL);
           await loadScriptOnce(FB_DB_SDK_URL);
 
@@ -1381,7 +1372,7 @@
           setSyncStatus("online", "ออนไลน์เรียลไทม์");
         } catch (_) {
           fbDbRef = null;
-          setSyncStatus("offline", "ออฟไลน์");
+          setSyncStatus("offline", "เก็บในเครื่อง (รอซิงก์)");
         }
       }
 
@@ -1940,7 +1931,7 @@
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
         bindFirebaseRoomListener(activeRoom);
-        showToast("เข้าสู่ห้องเรียบร้อย");
+        showToast("เข้าสู่ห้องและซิงก์อัตโนมัติแล้ว");
       };
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -1997,45 +1988,42 @@
         reader.readAsText(file);
       };
 
-      const savedFb = localStorage.getItem(FB_CFG_KEY) || JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
+      const defaultFbText = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
+      const savedFb = localStorage.getItem(FB_CFG_KEY) || defaultFbText;
       document.getElementById("firebaseCfgInput").value = savedFb;
 
       document.getElementById("saveFbCfgBtn").onclick = async () => {
-        const raw = document.getElementById("firebaseCfgInput").value.trim();
-        if (!raw) return;
+        const raw = document.getElementById("firebaseCfgInput").value.trim() || defaultFbText;
         try {
           const parsed = JSON.parse(raw);
           if (!parsed.databaseURL) {
             showToast("กรุณาใส่ databaseURL ใน Config ด้วย");
             return;
           }
-          localStorage.removeItem(FB_DISABLED_KEY);
           localStorage.setItem(FB_CFG_KEY, raw);
           await initFirebaseSync(raw);
           if (fbDbRef) {
             pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
-            showToast("เชื่อมต่อซิงก์ออนไลน์แล้ว");
+            showToast("ซิงก์ข้อมูลเรียบร้อย");
           }
         } catch (_) {
           showToast("รูปแบบ JSON ไม่ถูกต้อง");
         }
       };
 
-      document.getElementById("clearFbCfgBtn").onclick = () => {
-        localStorage.setItem(FB_DISABLED_KEY, "1");
-        localStorage.removeItem(FB_CFG_KEY);
-        if (fbDbRef && fbCurrentRoomPath) {
-          fbDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
+      document.getElementById("resetFbCfgBtn").onclick = async () => {
+        localStorage.setItem(FB_CFG_KEY, defaultFbText);
+        document.getElementById("firebaseCfgInput").value = defaultFbText;
+        await initFirebaseSync(defaultFbText);
+        if (fbDbRef) {
+          pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
+          showToast("รีเซ็ตและซิงก์อัตโนมัติแล้ว");
         }
-        fbDbRef = null;
-        fbCurrentRoomPath = "";
-        setSyncStatus("offline", "ออฟไลน์");
-        showToast("ตัดการเชื่อมต่อออนไลน์แล้ว");
       };
 
       renderPiggyIcon();
       renderApp();
-      initFirebaseSync(savedFb);
+      initFirebaseSync(defaultFbText);
     })();
   </script>
 </body>
