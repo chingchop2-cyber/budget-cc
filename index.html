@@ -701,6 +701,7 @@
       background: var(--card-2);
       border: 1px solid var(--line);
       min-width: 0;
+      cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -784,6 +785,31 @@
     }
 
     .item-row-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--sage-bright);
+    }
+
+    .item-icon-badge.exp-badge {
+      color: var(--warn);
+    }
+
+    .item-row-text {
       flex: 1;
       min-width: 0;
     }
@@ -891,6 +917,49 @@
       background: var(--card-2);
       border: 1px solid var(--line);
       font-size: 0.92rem;
+    }
+
+    /* Topic selector chips with SVG icons */
+    .topic-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+      width: 100%;
+    }
+
+    .topic-chip-btn {
+      min-height: 36px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--sub);
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .topic-chip-btn:hover {
+      border-color: var(--sage-bright);
+      color: var(--ink);
+    }
+
+    .topic-chip-btn.is-selected {
+      background: var(--sage-soft);
+      border-color: var(--sage-bright);
+      color: #e7f6dc;
+      font-weight: 700;
+    }
+
+    .topic-chip-btn svg,
+    .item-icon-badge svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
     }
 
     /* Add item modal/drawer */
@@ -1202,8 +1271,12 @@
           </select>
         </div>
         <div>
+          <span class="editor-field-label">เลือกหัวข้อด่วน (หรือพิมพ์เองด้านล่าง)</span>
+          <div id="drawerTopicChips" class="topic-chips-wrap"></div>
+        </div>
+        <div>
           <label for="itemNameInput" class="editor-field-label">ชื่อรายการ</label>
-          <input type="text" id="itemNameInput" class="editor-input" placeholder="เช่น ค่าอาหาร, เงินเดือน..." required />
+          <input type="text" id="itemNameInput" class="editor-input" placeholder="เลือกหัวข้อด้านบน หรือพิมพ์ชื่อรายการเอง..." required />
         </div>
         <div>
           <label for="itemAmountInput" class="editor-field-label">จำนวนเงิน (฿)</label>
@@ -1233,6 +1306,9 @@
   <script>
     const BUDGET_STORAGE_KEY = "budget_cc_clean_v1";
 
+    const EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
+    const INCOME_TOPICS = ["เงินเดือน", "ค่าที่พักเบี้ยเลี้ยง", "ค่าเสื่อม", "Incentive", "โทรศัพท์", "อื่นๆ"];
+
     const MONTH_MAP = {
       jan: 1, january: 1,
       feb: 2, february: 2,
@@ -1249,23 +1325,65 @@
     };
 
     /**
+     * Return a crisp inline SVG icon string for each expense or income topic.
+     */
+    function getTopicIconSvg(topicLabel, isExp) {
+      const key = String(topicLabel || "").trim();
+      if (isExp) {
+        switch (key) {
+          case "รถ":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/><path d="M5 12h14"/></svg>`;
+          case "กิน":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>`;
+          case "ซื้อของ":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+          case "โรงแรม":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></svg>`;
+          case "น้ำมัน":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h12"/><path d="M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"/></svg>`;
+          case "เที่ยว":
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`;
+          default:
+            return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+        }
+      }
+
+      switch (key) {
+        case "เงินเดือน":
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>`;
+        case "ค่าที่พักเบี้ยเลี้ยง":
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+        case "ค่าเสื่อม":
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>`;
+        case "Incentive":
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+        case "โทรศัพท์":
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>`;
+        default:
+          return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>`;
+      }
+    }
+
+    /**
      * Realistic Thai monthly budget sample data loaded on first visit
      * when localStorage is empty.
      */
     const SEED_BUDGET_DATA = {
       "Dec2026": {
         expenses: [
-          { id: "e-101", name: "ค่าเช่าห้อง / ที่พัก", amount: 6500, note: "ชำระทุกต้นเดือน" },
-          { id: "e-102", name: "ค่าอาหารและกาแฟ", amount: 4800, note: "มื้อกลางวันและของกินเล่น" },
-          { id: "e-103", name: "เดินทาง / น้ำมัน / รถไฟฟ้า", amount: 2200, note: "" },
-          { id: "e-104", name: "ค่าน้ำ ค่าไฟ อินเทอร์เน็ต", amount: 1450, note: "บิลรายเดือน" },
-          { id: "e-105", name: "ของใช้ส่วนตัวและของจิปาถะ", amount: 1300, note: "" },
-          { id: "e-106", name: "เงินออม / กองทุนฉุกเฉิน", amount: 4000, note: "โอนแยกบัญชีออม" }
+          { id: "e-101", name: "กิน", amount: 4800, note: "มื้อกลางวันและของกินเล่น" },
+          { id: "e-102", name: "น้ำมัน", amount: 2200, note: "เติมน้ำมันเดินทางประจำเดือน" },
+          { id: "e-103", name: "ซื้อของ", amount: 1450, note: "ของใช้ส่วนตัว" },
+          { id: "e-104", name: "โรงแรม", amount: 1800, note: "ค้างคืนต่างจังหวัด" },
+          { id: "e-105", name: "เที่ยว", amount: 1200, note: "พักผ่อนสุดสัปดาห์" },
+          { id: "e-106", name: "อื่นๆ", amount: 1500, note: "บิลและค่าใช้จ่ายจิปาถะ" }
         ],
         incomes: [
-          { id: "i-101", name: "เงินเดือนประจำ", amount: 26500, note: "หักประกันสังคมแล้ว" },
-          { id: "i-102", name: "งานฟรีแลนซ์ / พิเศษ", amount: 4500, note: "ออกแบบหน้าเว็บ" },
-          { id: "i-103", name: "เงินปันผล / ดอกเบี้ยรับ", amount: 650, note: "" }
+          { id: "i-101", name: "เงินเดือน", amount: 26500, note: "เงินเดือนประจำ" },
+          { id: "i-102", name: "ค่าที่พักเบี้ยเลี้ยง", amount: 3000, note: "เบี้ยเลี้ยงปฏิบัติงาน" },
+          { id: "i-103", name: "ค่าเสื่อม", amount: 1500, note: "ค่าเสื่อมพาหนะ/อุปกรณ์" },
+          { id: "i-104", name: "Incentive", amount: 2500, note: "โบนัสผลงาน" },
+          { id: "i-105", name: "โทรศัพท์", amount: 600, note: "ค่าโทร/สื่อสาร" }
         ]
       }
     };
@@ -1368,6 +1486,31 @@
       "#4f7d76",
       "#b7c478"
     ];
+
+    /**
+     * Parse a month label such as "Dec2026" or "Jan2027" into a sortable YYYYMM number
+     * so chronological sorting never throws a ReferenceError when adding or switching months.
+     */
+    function parseMonthOrderKey(label) {
+      const str = String(label || "").trim().toLowerCase();
+      if (!str) return Number.MAX_SAFE_INTEGER;
+      const yearMatch = str.match(/(19|20)\d{2}/);
+      const year = yearMatch ? Number(yearMatch[0]) : 9999;
+      let monthNum = 99;
+      const alphaPart = str.replace(/[^a-z]/g, "");
+      if (alphaPart && MONTH_MAP[alphaPart]) {
+        monthNum = MONTH_MAP[alphaPart];
+      } else {
+        for (const key of Object.keys(MONTH_MAP)) {
+          if (alphaPart.startsWith(key)) {
+            monthNum = MONTH_MAP[key];
+            break;
+          }
+        }
+      }
+      return year * 100 + monthNum;
+    }
+
     function getChronologicalMonths() {
       return Object.keys(budgetDb || {})
         .filter((k) => k && k !== "summary" && !deletedMonths.has(k))
@@ -1437,6 +1580,34 @@
         incTotal,
         netRemain: Math.round((incTotal - expTotal) * 100) / 100
       };
+    }
+
+    /**
+     * Render clickable topic chips with inline SVG icons into a target container
+     * and synchronize selection with the associated name input while keeping custom typing open.
+     */
+    function renderTopicChips(containerEl, sectionKey, nameInputEl, onAfterSelect) {
+      if (!containerEl || !nameInputEl) return;
+      const isExp = sectionKey === "expenses";
+      const topics = isExp ? EXPENSE_TOPICS : INCOME_TOPICS;
+      const currentVal = String(nameInputEl.value || "").trim();
+
+      containerEl.innerHTML = "";
+      topics.forEach((topic) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        const selected = currentVal === topic;
+        chip.className = `topic-chip-btn${selected ? " is-selected" : ""}`;
+        chip.innerHTML = `${getTopicIconSvg(topic, isExp)}<span>${topic}</span>`;
+        chip.addEventListener("click", () => {
+          nameInputEl.value = topic;
+          renderTopicChips(containerEl, sectionKey, nameInputEl, onAfterSelect);
+          if (typeof onAfterSelect === "function") {
+            onAfterSelect(topic);
+          }
+        });
+        containerEl.appendChild(chip);
+      });
     }
 
     /**
@@ -1792,6 +1963,7 @@
         const amtVal = Number(row.amount) || 0;
         const noteText = String(row.note || "").trim();
         const isExpanded = expandedItemId === row.id;
+        const itemLabel = row.name || `รายการ ${idx + 1}`;
 
         const rowCard = document.createElement("div");
         rowCard.className = "item-row";
@@ -1802,17 +1974,27 @@
         const infoCol = document.createElement("div");
         infoCol.className = "item-row-info";
 
+        const iconBadge = document.createElement("span");
+        iconBadge.className = `item-icon-badge${isExp ? " exp-badge" : ""}`;
+        iconBadge.innerHTML = getTopicIconSvg(itemLabel, isExp);
+
+        const textCol = document.createElement("div");
+        textCol.className = "item-row-text";
+
         const titleEl = document.createElement("div");
         titleEl.className = "item-row-title";
-        titleEl.textContent = row.name || `รายการ ${idx + 1}`;
-        infoCol.appendChild(titleEl);
+        titleEl.textContent = itemLabel;
+        textCol.appendChild(titleEl);
 
         if (noteText) {
           const notePreview = document.createElement("div");
           notePreview.className = "item-row-note-preview";
           notePreview.textContent = `โน้ต: ${noteText}`;
-          infoCol.appendChild(notePreview);
+          textCol.appendChild(notePreview);
         }
+
+        infoCol.appendChild(iconBadge);
+        infoCol.appendChild(textCol);
 
         const rightCol = document.createElement("div");
         rightCol.className = "item-row-right mono";
@@ -1840,7 +2022,7 @@
           rows.splice(idx, 1);
           saveBudgetLocal();
           renderMonthView();
-          showToast(`ลบ "${row.name || "รายการ"}" แล้ว`);
+          showToast(`ลบ "${itemLabel}" แล้ว`);
         });
 
         rightCol.appendChild(amtBadge);
@@ -1855,6 +2037,9 @@
           const drawer = document.createElement("div");
           drawer.className = "item-editor-drawer";
 
+          const chipsWrap = document.createElement("div");
+          chipsWrap.className = "topic-chips-wrap";
+
           const grid = document.createElement("div");
           grid.className = "editor-grid-2";
 
@@ -1864,13 +2049,31 @@
           nameInp.type = "text";
           nameInp.className = "editor-input";
           nameInp.value = row.name || "";
-          nameInp.addEventListener("change", () => {
+
+          const commitNameChange = () => {
             row.name = nameInp.value.trim() || `รายการ ${idx + 1}`;
             saveBudgetLocal();
             renderMonthView();
             showToast("อัปเดตชื่อรายการแล้ว");
+          };
+
+          nameInp.addEventListener("change", commitNameChange);
+          nameInp.addEventListener("input", () => {
+            renderTopicChips(chipsWrap, activeSection, nameInp, (pickedTopic) => {
+              row.name = pickedTopic;
+              saveBudgetLocal();
+              renderMonthView();
+              showToast(`เลือกหัวข้อ "${pickedTopic}" แล้ว`);
+            });
           });
           nameWrap.appendChild(nameInp);
+
+          renderTopicChips(chipsWrap, activeSection, nameInp, (pickedTopic) => {
+            row.name = pickedTopic;
+            saveBudgetLocal();
+            renderMonthView();
+            showToast(`เลือกหัวข้อ "${pickedTopic}" แล้ว`);
+          });
 
           const amtWrap = document.createElement("div");
           amtWrap.innerHTML = `<label class="editor-field-label">จำนวนเงิน (฿)</label>`;
@@ -1906,6 +2109,7 @@
           });
           noteWrap.appendChild(noteInp);
 
+          drawer.appendChild(chipsWrap);
           drawer.appendChild(grid);
           drawer.appendChild(noteWrap);
           rowCard.appendChild(drawer);
@@ -1992,6 +2196,14 @@
       }
     }
 
+    function syncDrawerTopicChips(sectionKey) {
+      const chipsEl = document.getElementById("drawerTopicChips");
+      const nameEl = document.getElementById("itemNameInput");
+      renderTopicChips(chipsEl, sectionKey, nameEl, () => {
+        document.getElementById("itemAmountInput")?.focus();
+      });
+    }
+
     function openAddItemDrawer() {
       if (!budgetDb[activeMonthKey]) {
         showToast("กรุณาเลือกหรือสร้างเดือนงบประมาณก่อน");
@@ -2003,6 +2215,7 @@
       if (titleEl) {
         titleEl.textContent = activeSection === "expenses" ? "เพิ่มรายการรายจ่ายใหม่" : "เพิ่มรายการรายได้ใหม่";
       }
+      syncDrawerTopicChips(activeSection);
       document.getElementById("addItemDrawer")?.classList.remove("hide");
       setTimeout(() => {
         document.getElementById("itemNameInput")?.focus();
@@ -2129,11 +2342,6 @@
         highlightedSliceId = null;
         renderMonthView();
       });
-      document.getElementById("segIncBtn")?.addEventListener("click", () => {
-        activeSection = "incomes";
-        expandedItemId = null;
-        renderMonthView();
-      });
 
       document.getElementById("openAddItemDrawerBtn")?.addEventListener("click", openAddItemDrawer);
       document.getElementById("closeAddItemDrawerBtn")?.addEventListener("click", closeAddItemDrawer);
@@ -2150,6 +2358,12 @@
         if (titleEl) {
           titleEl.textContent = chosen === "expenses" ? "เพิ่มรายการรายจ่ายใหม่" : "เพิ่มรายการรายได้ใหม่";
         }
+        syncDrawerTopicChips(chosen);
+      });
+
+      document.getElementById("itemNameInput")?.addEventListener("input", () => {
+        const chosen = document.getElementById("drawerSectionSelect")?.value === "incomes" ? "incomes" : "expenses";
+        syncDrawerTopicChips(chosen);
       });
 
       document.getElementById("closeAddMonthBtn")?.addEventListener("click", () => {
@@ -2161,7 +2375,10 @@
         const nameInp = document.getElementById("newMonthName");
         const cloneSel = document.getElementById("cloneFromMonth");
         const mName = (nameInp?.value || "").trim();
-        if (!mName || mName === "summary") return;
+        if (!mName || mName === "summary") {
+          showToast("กรุณากรอกชื่อเดือนที่ไม่ใช่ 'summary'");
+          return;
+        }
 
         deletedMonths.delete(mName);
         const cloneKey = cloneSel?.value || "__blank__";
@@ -2187,6 +2404,8 @@
 
         activeMonthKey = mName;
         activeBottomView = "month";
+        expandedItemId = null;
+        highlightedSliceId = null;
         saveBudgetLocal();
         if (nameInp) nameInp.value = "";
         document.getElementById("addMonthCard")?.classList.add("hide");
