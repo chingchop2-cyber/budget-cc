@@ -26,12 +26,9 @@
       --sage-border-bright: #b6d4a6;
       --sage-deep: #6d8558;
       --sage-soft: rgba(163, 184, 153, 0.14);
-      --sage-active-bg: rgba(182, 212, 166, 0.28);
       --expense-accent: #e5a95c;
       --expense-bright: #ffd28a;
       --expense-border-bright: #f5b95f;
-      --expense-soft: rgba(229, 169, 92, 0.14);
-      --expense-active-bg: rgba(245, 185, 95, 0.28);
       --danger-accent: #d4845b;
       --text-primary: #eef2ec;
       --text-secondary: #9ba696;
@@ -136,7 +133,7 @@
       border: 1px solid var(--border-strong);
       color: var(--text-primary);
       border-radius: 999px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -594,6 +591,29 @@
       border-color: var(--sage-main);
     }
 
+    .secret-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .secret-input-wrap .input-box {
+      padding-right: 48px;
+    }
+
+    .toggle-eye-btn {
+      position: absolute;
+      right: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .row-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -744,7 +764,7 @@
       <div class="header-actions">
         <button type="button" class="room-pill" id="openRoomBtn">
           <span class="status-dot" id="syncDot"></span>
-          <span>ห้อง: <strong class="mono" id="currentRoomLabel">CHOP27</strong></span>
+          <span>เข้าห้อง</span>
         </button>
       </div>
     </header>
@@ -828,7 +848,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title">สรุปภาพรวมทุกเดือน</span>
-          <span class="sec-meta mono" id="ovRoomTag">CHOP27</span>
+          <span class="sec-meta" id="ovRoomTag">ห้องส่วนตัว</span>
         </div>
         <div id="overviewList" class="item-list"></div>
       </div>
@@ -838,7 +858,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title">สำรองและกู้คืนข้อมูล (JSON)</span>
-          <span class="sec-meta mono" id="toolsRoomTag">CHOP27</span>
+          <span class="sec-meta" id="toolsRoomTag">ห้องส่วนตัว</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
           ส่งออกข้อมูลของห้องปัจจุบันเป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
@@ -892,11 +912,11 @@
         <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
       </div>
 
-      <label class="field-label">เลือกหัวข้อด่วน (เฉพาะห้อง <span class="mono" id="chipRoomHint">CHOP27</span>)</label>
+      <label class="field-label">เลือกหัวข้อด่วน</label>
       <div class="chips-wrap" id="topicChipsWrap"></div>
 
       <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่ของห้องนี้..." style="padding:8px 10px;font-size:14px;" />
+        <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่..." style="padding:8px 10px;font-size:14px;" />
         <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
       </div>
 
@@ -923,24 +943,31 @@
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title">เชื่อมต่อ / สลับห้องข้อมูล</span>
+        <span class="sec-title">กรอกรหัสห้อง</span>
         <button type="button" class="btn-ghost" id="closeRoomModalBtn" style="padding:4px 10px;">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-        แต่ละรหัสห้องแยกฐานข้อมูลและตัวเลือกรายรับ-รายจ่ายออกจากกันอิสระ (เช่น <strong>CHOP27</strong> ของคุณ และ <strong>BELL23</strong> ของแฟน)
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
+        พิมพ์รหัสห้องของคุณเพื่อเข้าใช้งานฐานข้อมูลเฉพาะห้องนั้น
       </p>
 
-      <div class="chips-wrap" style="margin-bottom:12px;">
-        <button type="button" class="topic-chip" data-preset-room="CHOP27">ห้อง: CHOP27 (ของผม)</button>
-        <button type="button" class="topic-chip" data-preset-room="BELL23">ห้อง: BELL23 (ของแฟน)</button>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="roomCodeInput">รหัสห้อง</label>
+        <div class="secret-input-wrap">
+          <input
+            type="password"
+            id="roomCodeInput"
+            class="input-box mono"
+            placeholder="พิมพ์รหัสห้อง..."
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            style="font-weight:700;"
+          />
+          <button type="button" class="toggle-eye-btn" id="toggleRoomSecretBtn">ดู</button>
+        </div>
       </div>
 
-      <div style="margin-bottom:12px;">
-        <label class="field-label" for="roomCodeInput">รหัสห้องปัจจุบัน</label>
-        <input type="text" id="roomCodeInput" class="input-box mono" placeholder="CHOP27" style="text-transform:uppercase;font-weight:700;" />
-      </div>
-
-      <button type="button" class="btn-sage" id="saveRoomCodeBtn" style="width:100%;">บันทึกและเชื่อมต่อห้องนี้</button>
+      <button type="button" class="btn-sage" id="saveRoomCodeBtn" style="width:100%;">เข้าสู่ห้อง</button>
     </div>
   </div>
 
@@ -1275,11 +1302,6 @@
         }
         roomData.currentMonth = activeMonth;
         saveRoomData(activeRoom, roomData);
-
-        document.getElementById("currentRoomLabel").textContent = activeRoom;
-        document.getElementById("ovRoomTag").textContent = activeRoom;
-        document.getElementById("toolsRoomTag").textContent = activeRoom;
-        document.getElementById("chipRoomHint").textContent = activeRoom;
 
         const monthsBar = document.getElementById("monthsBar");
         monthsBar.innerHTML = "";
@@ -1691,31 +1713,44 @@
         showToast("บันทึกรายการแล้ว");
       };
 
+      const roomCodeInput = document.getElementById("roomCodeInput");
+      const toggleRoomSecretBtn = document.getElementById("toggleRoomSecretBtn");
+
       document.getElementById("openRoomBtn").onclick = () => {
-        document.getElementById("roomCodeInput").value = activeRoom;
+        roomCodeInput.value = "";
+        roomCodeInput.type = "password";
+        toggleRoomSecretBtn.textContent = "ดู";
         document.getElementById("roomModal").classList.add("open");
+        setTimeout(() => roomCodeInput.focus(), 60);
       };
 
       document.getElementById("closeRoomModalBtn").onclick = () => {
+        roomCodeInput.value = "";
         document.getElementById("roomModal").classList.remove("open");
       };
 
-      document.querySelectorAll("[data-preset-room]").forEach((btn) => {
-        btn.onclick = () => {
-          document.getElementById("roomCodeInput").value = btn.getAttribute("data-preset-room");
-        };
-      });
+      toggleRoomSecretBtn.onclick = () => {
+        const isHidden = roomCodeInput.type === "password";
+        roomCodeInput.type = isHidden ? "text" : "password";
+        toggleRoomSecretBtn.textContent = isHidden ? "ซ่อน" : "ดู";
+      };
 
       document.getElementById("saveRoomCodeBtn").onclick = () => {
-        const nextRoom = normalizeRoom(document.getElementById("roomCodeInput").value);
+        const rawVal = roomCodeInput.value.trim();
+        if (!rawVal) {
+          showToast("กรุณากรอกรหัสห้อง");
+          return;
+        }
+        const nextRoom = normalizeRoom(rawVal);
         activeRoom = nextRoom;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
         const d = loadRoomData(activeRoom);
         activeMonth = d.currentMonth || Object.keys(d.months)[0];
         openDrawerId = null;
+        roomCodeInput.value = "";
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
-        showToast("สลับไปห้อง " + activeRoom + " แล้ว");
+        showToast("เข้าสู่ห้องเรียบร้อย");
       };
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
