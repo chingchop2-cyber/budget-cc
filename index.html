@@ -866,7 +866,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title">สรุปภาพรวมทุกเดือน</span>
-          <span class="sec-meta" id="ovRoomTag">ซิงก์ตามรหัสห้อง</span>
+          <span class="sec-meta" id="ovRoomTag">chop-bell-budget</span>
         </div>
         <div id="overviewList" class="item-list"></div>
       </div>
@@ -893,12 +893,12 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title">ซิงก์ออนไลน์ Firebase Realtime DB</span>
-          <span class="sec-meta" id="fbStatusText">ออฟไลน์</span>
+          <span class="sec-meta" id="fbStatusText">กำลังเชื่อมต่อ...</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          วาง Firebase Config JSON (ต้องมี <code>databaseURL</code>) เพื่อซิงก์ข้อมูลตามรหัสห้องข้ามอุปกรณ์แบบเรียลไทม์
+          ฝังโปรเจกต์ <code>chop-bell-budget</code> ไว้แล้ว สามารถแก้หรือบันทึก Config ใหม่ได้ที่นี่
         </p>
-        <textarea id="firebaseCfgInput" class="input-box mono" rows="5" placeholder='{"apiKey":"...","databaseURL":"https://xxxx-default-rtdb.firebaseio.com","projectId":"..."}' style="font-size:12px;margin-bottom:8px;"></textarea>
+        <textarea id="firebaseCfgInput" class="input-box mono" rows="6" style="font-size:12px;margin-bottom:8px;"></textarea>
         <div class="row-2">
           <button type="button" class="btn-sage" id="saveFbCfgBtn">บันทึกและเชื่อมต่อ</button>
           <button type="button" class="btn-danger-soft" id="clearFbCfgBtn">ตัดการเชื่อมต่อ</button>
@@ -1001,11 +1001,23 @@
     (function () {
       "use strict";
 
+      const EMBEDDED_FIREBASE_CONFIG = {
+        apiKey: "AIzaSyAK1V5tE3cKFZVPA6fUpoHCCnskXKcjIGY",
+        authDomain: "chop-bell-budget.firebaseapp.com",
+        databaseURL: "https://chop-bell-budget-default-rtdb.firebaseio.com",
+        projectId: "chop-bell-budget",
+        storageBucket: "chop-bell-budget.firebasestorage.app",
+        messagingSenderId: "619944650227",
+        appId: "1:619944650227:web:1cd93ae26757b14c665e86",
+        measurementId: "G-BS2EEQLL19"
+      };
+
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
       const ROOM_DATA_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
       const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v1";
       const FB_CFG_KEY = "budget_cc_fb_cfg_v1";
+      const FB_DISABLED_KEY = "budget_cc_fb_disabled_v1";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
@@ -1330,6 +1342,11 @@
       }
 
       async function initFirebaseSync(cfgRaw) {
+        if (localStorage.getItem(FB_DISABLED_KEY) === "1") {
+          setSyncStatus("offline", "ออฟไลน์");
+          return;
+        }
+
         const trimmed = String(cfgRaw || "").trim();
         if (!trimmed) {
           fbDbRef = null;
@@ -1364,7 +1381,7 @@
           setSyncStatus("online", "ออนไลน์เรียลไทม์");
         } catch (_) {
           fbDbRef = null;
-          setSyncStatus("offline", "เชื่อมต่อไม่ได้ (ออฟไลน์)");
+          setSyncStatus("offline", "ออฟไลน์");
         }
       }
 
@@ -1980,10 +1997,8 @@
         reader.readAsText(file);
       };
 
-      const savedFb = localStorage.getItem(FB_CFG_KEY) || "";
-      if (savedFb) {
-        document.getElementById("firebaseCfgInput").value = savedFb;
-      }
+      const savedFb = localStorage.getItem(FB_CFG_KEY) || JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
+      document.getElementById("firebaseCfgInput").value = savedFb;
 
       document.getElementById("saveFbCfgBtn").onclick = async () => {
         const raw = document.getElementById("firebaseCfgInput").value.trim();
@@ -1994,6 +2009,7 @@
             showToast("กรุณาใส่ databaseURL ใน Config ด้วย");
             return;
           }
+          localStorage.removeItem(FB_DISABLED_KEY);
           localStorage.setItem(FB_CFG_KEY, raw);
           await initFirebaseSync(raw);
           if (fbDbRef) {
@@ -2006,8 +2022,8 @@
       };
 
       document.getElementById("clearFbCfgBtn").onclick = () => {
+        localStorage.setItem(FB_DISABLED_KEY, "1");
         localStorage.removeItem(FB_CFG_KEY);
-        document.getElementById("firebaseCfgInput").value = "";
         if (fbDbRef && fbCurrentRoomPath) {
           fbDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
         }
@@ -2019,9 +2035,7 @@
 
       renderPiggyIcon();
       renderApp();
-      if (savedFb) {
-        initFirebaseSync(savedFb);
-      }
+      initFirebaseSync(savedFb);
     })();
   </script>
 </body>
