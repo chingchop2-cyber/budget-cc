@@ -1167,7 +1167,7 @@
       </div>
     </header>
 
-    <!-- Month selector strip -->
+    <!-- Month selector strip (populated with active month chips + '+ เพิ่มเดือน' pill) -->
     <nav class="months" id="monthBar" aria-label="เลือกเดือนงบประมาณ"></nav>
 
     <!-- Add month inline panel -->
@@ -1409,7 +1409,153 @@
     const FIREBASE_CFG_STORAGE_KEY = "budget_cc_firebase_cfg_v1";
 
     const EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
-// ... existing code ... -->
+    const INCOME_TOPICS = ["เงินเดือน", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
+
+    const DONUT_PALETTE = [
+      "#a3b899",
+      "#e5a95c",
+      "#78a866",
+      "#d4845b",
+      "#89a36f",
+      "#c89d54",
+      "#6d8558",
+      "#b57b6b",
+      "#94ad88",
+      "#d99b66"
+    ];
+
+    /**
+     * Create default monthly budget seed data for a room.
+     */
+    function createSeedMonths() {
+      return {
+        Dec2026: {
+          incomes: [
+            { id: "inc-1", name: "เงินเดือน", amount: 28000, note: "" },
+            { id: "inc-2", name: "โบนัส", amount: 5000, note: "" },
+            { id: "inc-3", name: "ฟรีแลนซ์", amount: 4200, note: "" },
+            { id: "inc-4", name: "ขายของ", amount: 2150, note: "" },
+            { id: "inc-5", name: "ดอกเบี้ย", amount: 250, note: "" }
+          ],
+          expenses: [
+            { id: "exp-1", name: "รถ", amount: 6500, note: "" },
+            { id: "exp-2", name: "กิน", amount: 4200, note: "" },
+            { id: "exp-3", name: "ซื้อของ", amount: 2450, note: "" },
+            { id: "exp-4", name: "น้ำมัน", amount: 1600, note: "" }
+          ]
+        }
+      };
+    }
+
+    /**
+     * Normalize any raw month dictionary into clean { incomes: [], expenses: [] } entries.
+     */
+    function normalizeBudgetDb(raw) {
+      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+        return createSeedMonths();
+      }
+      const source = raw.months && typeof raw.months === "object" ? raw.months : raw;
+      const out = {};
+      Object.keys(source).forEach((monthKey, mIdx) => {
+        const cleanKey = String(monthKey || "").trim();
+        if (!cleanKey) return;
+        const mObj = source[monthKey] || {};
+        const normList = (arr, prefix) => {
+          if (!Array.isArray(arr)) return [];
+          return arr.map((item, i) => ({
+            id: String(item && item.id ? item.id : `${prefix}-${mIdx}-${i}-${Date.now()}`),
+            name: String(item && item.name ? item.name : "รายการ").trim() || "รายการ",
+            amount: Number.isFinite(Number(item && item.amount)) ? Number(item.amount) : 0,
+            note: String(item && item.note ? item.note : "")
+          }));
+        };
+        out[cleanKey] = {
+          incomes: normList(mObj.incomes, "inc"),
+          expenses: normList(mObj.expenses, "exp")
+        };
+      });
+      return Object.keys(out).length ? out : createSeedMonths();
+    }
+
+    /**
+     * Normalize a room code string into an uppercase clean identifier.
+     */
+    function normalizeRoomCode(rawCode) {
+      const cleaned = String(rawCode || "")
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "-")
+        .replace(/[^A-Z0-9ก-๙_-]/g, "");
+      return cleaned || "MAIN-CC";
+    }
+
+    function createDefaultWorkspace() {
+      const code = "MAIN-CC";
+      return {
+        activeRoomCode: code,
+        savedRoomCodes: [code],
+        rooms: {
+          [code]: {
+            code,
+            updatedAt: Date.now(),
+            months: createSeedMonths()
+          }
+        }
+      };
+    }
+
+    /**
+     * Load room workspace from localStorage, migrating legacy keys cleanly into MAIN-CC.
+     */
+    function loadWorkspaceLocal() {
+      try {
+        const rawWs = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+        if (rawWs) {
+          const parsed = JSON.parse(rawWs);
+          if (parsed && typeof parsed === "object" && parsed.rooms && typeof parsed.rooms === "object") {
+            const rooms = {};
+            Object.keys(parsed.rooms).forEach((k) => {
+              const rObj = parsed.rooms[k] || {};
+              const code = normalizeRoomCode(rObj.code || k);
+              rooms[code] = {
+                code,
+                updatedAt: Number(rObj.updatedAt) || Date.now(),
+                months: normalizeBudgetDb(rObj.months)
+              };
+            });
+            const activeCode = normalizeRoomCode(parsed.activeRoomCode || Object.keys(rooms)[0] || "MAIN-CC");
+            if (!rooms[activeCode]) {
+              const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${activeCode}`);
+              if (perRoomRaw) {
+                const perRoom = JSON.parse(perRoomRaw);
+                rooms[activeCode] = {
+                  code: activeCode,
+                  updatedAt: Number(perRoom.updatedAt) || Date.now(),
+                  months: normalizeBudgetDb(perRoom.months)
+                };
+              } else {
+                rooms[activeCode] = {
+                  code: activeCode,
+                  updatedAt: Date.now(),
+                  months: createSeedMonths()
+                };
+              }
+            }
+            const savedSet = new Set(
+              Array.isArray(parsed.savedRoomCodes)
+                ? parsed.savedRoomCodes.map(normalizeRoomCode).filter(Boolean)
+                : []
+            );
+            savedSet.add(activeCode);
+            Object.keys(rooms).forEach((c) => savedSet.add(c));
+            return {
+              activeRoomCode: activeCode,
+              savedRoomCodes: Array.from(savedSet),
+              rooms
+            };
+          }
+        }
+
         // Migrate any earlier version storage key seamlessly
         const prevRoomsRaw = localStorage.getItem("budget_cc_rooms_v1");
         if (prevRoomsRaw) {
@@ -1458,7 +1604,52 @@
       }
       return createDefaultWorkspace();
     }
-// ... existing code ... -->
+
+    let workspace = loadWorkspaceLocal();
+
+    function getActiveRoom() {
+      const code = normalizeRoomCode(workspace.activeRoomCode || "MAIN-CC");
+      if (!workspace.rooms[code]) {
+        const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${code}`);
+        if (perRoomRaw) {
+          try {
+            const parsedRoom = JSON.parse(perRoomRaw);
+            workspace.rooms[code] = {
+              code,
+              updatedAt: Number(parsedRoom.updatedAt) || Date.now(),
+              months: normalizeBudgetDb(parsedRoom.months)
+            };
+          } catch (err) {
+            workspace.rooms[code] = { code, updatedAt: Date.now(), months: createSeedMonths() };
+          }
+        } else {
+          workspace.rooms[code] = { code, updatedAt: Date.now(), months: createSeedMonths() };
+        }
+      }
+      if (!workspace.savedRoomCodes.includes(code)) {
+        workspace.savedRoomCodes.push(code);
+      }
+      workspace.activeRoomCode = code;
+      return workspace.rooms[code];
+    }
+
+    let budgetDb = getActiveRoom().months;
+    let monthKeys = Object.keys(budgetDb);
+    let activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : (monthKeys[0] || "Dec2026");
+    let activeSection = "expenses";
+    let activePage = "month";
+    let editingItemId = null;
+    let highlightedSliceIdx = null;
+    let pendingMonthDeleteKey = null;
+    let confirmResetStep = false;
+    let toastTimer = null;
+    let toastFadeTimer = null;
+
+    // Optional Firebase runtime state
+    let fsDb = null;
+    let fsUnsubscribe = null;
+    let suppressRemotePush = false;
+
     function saveWorkspaceLocal() {
       const room = getActiveRoom();
       room.months = budgetDb;
@@ -1475,4 +1666,1106 @@
     }
 
     function setSyncStatus(mode, label) {
-// ... existing code ... -->
+      const dot = document.getElementById("syncStatusDot");
+      const txt = document.getElementById("syncStatusText");
+      if (!dot || !txt) return;
+      dot.className = mode === "online" ? "dot-online" : (mode === "syncing" ? "dot-syncing" : "dot-offline");
+      txt.textContent = label;
+    }
+
+    function showNotice(msg, isErr = false) {
+      const toast = document.getElementById("topToast");
+      const badge = document.getElementById("topToastBadge");
+      const msgEl = document.getElementById("topToastMsg");
+      if (!toast || !badge || !msgEl) return;
+
+      clearTimeout(toastTimer);
+      clearTimeout(toastFadeTimer);
+
+      badge.textContent = isErr ? "แจ้งเตือน" : "สำเร็จ ✓";
+      badge.style.background = isErr ? "var(--bad)" : "var(--sage)";
+      badge.style.color = isErr ? "#fff" : "#0a0c0a";
+      msgEl.textContent = String(msg || "");
+
+      toast.classList.remove("is-fading", "hide");
+
+      toastFadeTimer = setTimeout(() => {
+        toast.classList.add("is-fading");
+      }, 2400);
+
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hide");
+        toast.classList.remove("is-fading");
+      }, 2660);
+    }
+
+    function fmtBaht(n) {
+      const num = Number(n) || 0;
+      const absStr = Math.abs(num).toLocaleString("th-TH", {
+        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
+        maximumFractionDigits: 2
+      });
+      return (num < 0 ? "-฿" : "฿") + absStr;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /**
+     * Inline SVG icon for budget topics and expense/income items.
+     */
+    function getTopicIconSvg(name, isExpense) {
+      const label = String(name || "");
+      if (label.includes("รถ")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>`;
+      }
+      if (label.includes("กิน") || label.includes("อาหาร")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`;
+      }
+      if (label.includes("ซื้อของ") || label.includes("ช้อป")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+      }
+      if (label.includes("โรงแรม") || label.includes("ที่พัก")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7a2 2 0 0 1 2-2h6v16"/><path d="M13 11h6a2 2 0 0 1 2 2v8"/><line x1="7" y1="9" x2="7" y2="9.01"/><line x1="7" y1="13" x2="7" y2="13.01"/></svg>`;
+      }
+      if (label.includes("น้ำมัน") || label.includes("แก๊ส")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V8l-3-3"/><line x1="6" y1="9" x2="12" y2="9"/></svg>`;
+      }
+      if (label.includes("เที่ยว") || label.includes("ทริป")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
+      }
+      if (label.includes("เงินเดือน") || label.includes("โบนัส") || label.includes("ดอกเบี้ย")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0"/><line x1="12" y1="5.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="18.5"/></svg>`;
+      }
+      if (label.includes("ฟรีแลนซ์") || label.includes("ขายของ")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`;
+      }
+      if (isExpense) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
+    }
+
+    function ensureCurrentMonth() {
+      monthKeys = Object.keys(budgetDb);
+      if (!monthKeys.length) {
+        budgetDb = createSeedMonths();
+        monthKeys = Object.keys(budgetDb);
+      }
+      if (!activeMonth || !budgetDb[activeMonth]) {
+        activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : monthKeys[0];
+      }
+      if (!Array.isArray(budgetDb[activeMonth].incomes)) budgetDb[activeMonth].incomes = [];
+      if (!Array.isArray(budgetDb[activeMonth].expenses)) budgetDb[activeMonth].expenses = [];
+    }
+
+    function sumItems(list) {
+      if (!Array.isArray(list)) return 0;
+      return list.reduce((acc, item) => acc + (Number(item && item.amount) || 0), 0);
+    }
+
+    function getMonthTotals(mKey) {
+      const m = budgetDb[mKey] || { incomes: [], expenses: [] };
+      const inc = sumItems(m.incomes);
+      const exp = sumItems(m.expenses);
+      return { inc, exp, net: inc - exp };
+    }
+
+    /**
+     * Optional Firebase Firestore room sync when configured by user.
+     */
+    async function initFirebaseRoomSync() {
+      if (typeof fsUnsubscribe === "function") {
+        try { fsUnsubscribe(); } catch (err) {}
+        fsUnsubscribe = null;
+      }
+
+      const rawCfg = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+      if (!rawCfg) {
+        fsDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        return;
+      }
+
+      let cfgObj = null;
+      try {
+        cfgObj = JSON.parse(rawCfg);
+      } catch (err) {
+        fsDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • JSON ไม่ถูกต้อง");
+        return;
+      }
+
+      if (!cfgObj || !cfgObj.apiKey || !cfgObj.projectId) {
+        fsDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+        return;
+      }
+
+      try {
+        setSyncStatus("syncing", "กำลังเชื่อมต่อคลาวด์...");
+        const appName = "BUDGET_CC_SYNC_APP";
+        const existing = getApps().find((a) => a.name === appName);
+        if (existing) {
+          await deleteApp(existing);
+        }
+        const fbApp = initializeApp(cfgObj, appName);
+        const auth = getAuth(fbApp);
+        if (typeof window.__initial_auth_token === "string" && window.__initial_auth_token) {
+          await signInWithCustomToken(auth, window.__initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        fsDb = getFirestore(fbApp);
+        const roomCode = getActiveRoom().code;
+        const roomDocRef = doc(fsDb, "budget_cc_rooms", roomCode);
+
+        const snap = await getDoc(roomDocRef);
+        if (snap.exists()) {
+          const remoteData = snap.data() || {};
+          const remoteTs = Number(remoteData.updatedAt) || 0;
+          const localTs = Number(getActiveRoom().updatedAt) || 0;
+          if (remoteData.months && remoteTs >= localTs) {
+            suppressRemotePush = true;
+            budgetDb = normalizeBudgetDb(remoteData.months);
+            saveWorkspaceLocal();
+            suppressRemotePush = false;
+            renderAll();
+          } else {
+            await pushRoomToFirebase();
+          }
+        } else {
+          await pushRoomToFirebase();
+        }
+
+        fsUnsubscribe = onSnapshot(roomDocRef, (docSnap) => {
+          if (!docSnap.exists() || suppressRemotePush) return;
+          const remoteData = docSnap.data() || {};
+          const remoteTs = Number(remoteData.updatedAt) || 0;
+          const localTs = Number(getActiveRoom().updatedAt) || 0;
+          if (remoteData.months && remoteTs > localTs + 150) {
+            suppressRemotePush = true;
+            budgetDb = normalizeBudgetDb(remoteData.months);
+            saveWorkspaceLocal();
+            suppressRemotePush = false;
+            renderAll();
+          }
+        });
+
+        setSyncStatus("online", `ออนไลน์ • ห้อง ${roomCode}`);
+      } catch (err) {
+        fsDb = null;
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+      }
+    }
+
+    async function pushRoomToFirebase() {
+      if (!fsDb || suppressRemotePush) return;
+      const room = getActiveRoom();
+      try {
+        setSyncStatus("syncing", "กำลังซิงก์...");
+        await setDoc(doc(fsDb, "budget_cc_rooms", room.code), {
+          code: room.code,
+          updatedAt: room.updatedAt || Date.now(),
+          months: budgetDb
+        }, { merge: true });
+        setSyncStatus("online", `ออนไลน์ • ห้อง ${room.code}`);
+      } catch (err) {
+        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
+      }
+    }
+
+    function persistAndSync() {
+      saveWorkspaceLocal();
+      pushRoomToFirebase();
+    }
+
+    /**
+     * Render the horizontal month bar (.months) with all active month chips
+     * plus the '+ เพิ่มเดือน' pill button right next to them.
+     */
+    function renderMonthBar() {
+      ensureCurrentMonth();
+      const bar = document.getElementById("monthBar");
+      if (!bar) return;
+      bar.innerHTML = "";
+
+      monthKeys.forEach((mKey) => {
+        const chip = document.createElement("div");
+        chip.className = `m-chip${mKey === activeMonth ? " active" : ""}`;
+
+        const selBtn = document.createElement("button");
+        selBtn.type = "button";
+        selBtn.className = "m-select-btn";
+        selBtn.textContent = mKey;
+        selBtn.addEventListener("click", () => {
+          activeMonth = mKey;
+          editingItemId = null;
+          highlightedSliceIdx = null;
+          pendingMonthDeleteKey = null;
+          renderAll();
+        });
+
+        chip.appendChild(selBtn);
+
+        if (monthKeys.length > 1) {
+          const isConfirming = pendingMonthDeleteKey === mKey;
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = `m-del-btn${isConfirming ? " confirming" : ""}`;
+          delBtn.textContent = isConfirming ? "ยืนยันลบ?" : "✕";
+          delBtn.setAttribute("aria-label", `ลบเดือน ${mKey}`);
+          delBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (pendingMonthDeleteKey === mKey) {
+              delete budgetDb[mKey];
+              pendingMonthDeleteKey = null;
+              editingItemId = null;
+              highlightedSliceIdx = null;
+              ensureCurrentMonth();
+              persistAndSync();
+              renderAll();
+              showNotice(`ลบเดือน ${mKey} แล้ว`);
+            } else {
+              pendingMonthDeleteKey = mKey;
+              renderMonthBar();
+              showNotice(`กด ✕ อีกครั้งเพื่อยืนยันลบเดือน ${mKey}`, true);
+            }
+          });
+          chip.appendChild(delBtn);
+        }
+
+        bar.appendChild(chip);
+      });
+
+      const addPill = document.createElement("button");
+      addPill.type = "button";
+      addPill.id = "addMonthBtn";
+      addPill.className = "m-add-pill";
+      addPill.textContent = "+ เพิ่มเดือน";
+      addPill.addEventListener("click", () => {
+        openAddMonthCard();
+      });
+      bar.appendChild(addPill);
+
+      const cloneSelect = document.getElementById("cloneFromMonth");
+      if (cloneSelect) {
+        cloneSelect.innerHTML = `<option value="__EMPTY__">เริ่มต้นว่างเปล่า</option>`;
+        monthKeys.forEach((mKey) => {
+          const opt = document.createElement("option");
+          opt.value = mKey;
+          opt.textContent = `คัดลอกจาก ${mKey}`;
+          if (mKey === activeMonth) opt.selected = true;
+          cloneSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function openAddMonthCard() {
+      renderMonthBar();
+      const card = document.getElementById("addMonthCard");
+      const input = document.getElementById("newMonthName");
+      if (!card) return;
+      card.classList.remove("hide");
+      if (input) {
+        input.value = "";
+        setTimeout(() => input.focus(), 40);
+      }
+      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeAddMonthCard() {
+      const card = document.getElementById("addMonthCard");
+      if (card) card.classList.add("hide");
+    }
+
+    /**
+     * Render the 3-metric top strip and live รายจ่าย / รายได้ tabs.
+     */
+    function renderOverviewAndTabs() {
+      ensureCurrentMonth();
+      const mData = budgetDb[activeMonth];
+      const incList = mData.incomes || [];
+      const expList = mData.expenses || [];
+      const incTotal = sumItems(incList);
+      const expTotal = sumItems(expList);
+      const net = incTotal - expTotal;
+
+      document.getElementById("mIncTotal").textContent = fmtBaht(incTotal);
+      document.getElementById("mExpTotal").textContent = fmtBaht(expTotal);
+
+      const netEl = document.getElementById("mNetRemain");
+      netEl.textContent = fmtBaht(net);
+      netEl.className = `overview-val ${net >= 0 ? "pos" : "neg"}`;
+
+      document.getElementById("segExpCount").textContent = String(expList.length);
+      document.getElementById("segExpTotalSub").textContent = fmtBaht(expTotal);
+      document.getElementById("segIncCount").textContent = String(incList.length);
+      document.getElementById("segIncTotalSub").textContent = fmtBaht(incTotal);
+
+      const expBtn = document.getElementById("segExpBtn");
+      const incBtn = document.getElementById("segIncBtn");
+      if (activeSection === "expenses") {
+        expBtn.className = "seg-btn active-exp";
+        expBtn.setAttribute("aria-selected", "true");
+        incBtn.className = "seg-btn";
+        incBtn.setAttribute("aria-selected", "false");
+      } else {
+        incBtn.className = "seg-btn active-inc";
+        incBtn.setAttribute("aria-selected", "true");
+        expBtn.className = "seg-btn";
+        expBtn.setAttribute("aria-selected", "false");
+      }
+    }
+
+    /**
+     * Build SVG arc path for a donut slice.
+     */
+    function polarToCartesian(cx, cy, r, angleInDegrees) {
+      const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
+      return {
+        x: cx + r * Math.cos(angleInRadians),
+        y: cy + r * Math.sin(angleInRadians)
+      };
+    }
+
+    function describeDonutSlice(cx, cy, outerR, innerR, startAngle, endAngle) {
+      const clampedEnd = Math.min(endAngle, startAngle + 359.999);
+      const startOuter = polarToCartesian(cx, cy, outerR, clampedEnd);
+      const endOuter = polarToCartesian(cx, cy, outerR, startAngle);
+      const startInner = polarToCartesian(cx, cy, innerR, clampedEnd);
+      const endInner = polarToCartesian(cx, cy, innerR, startAngle);
+      const largeArcFlag = clampedEnd - startAngle <= 180 ? "0" : "1";
+
+      return [
+        "M", startOuter.x.toFixed(2), startOuter.y.toFixed(2),
+        "A", outerR, outerR, 0, largeArcFlag, 0, endOuter.x.toFixed(2), endOuter.y.toFixed(2),
+        "L", endInner.x.toFixed(2), endInner.y.toFixed(2),
+        "A", innerR, innerR, 0, largeArcFlag, 1, startInner.x.toFixed(2), startInner.y.toFixed(2),
+        "Z"
+      ].join(" ");
+    }
+
+    /**
+     * Render the proportional SVG donut chart ("แผนภูมิวงกลมสัดส่วน") and interactive legend.
+     */
+    function renderDonutChart() {
+      ensureCurrentMonth();
+      const isExp = activeSection === "expenses";
+      const modeLabel = isExp ? "รายจ่าย" : "รายได้";
+      document.getElementById("donutModeBadge").textContent = `${modeLabel} • ${activeMonth}`;
+
+      const body = document.getElementById("donutChartBody");
+      if (!body) return;
+
+      const list = isExp ? budgetDb[activeMonth].expenses : budgetDb[activeMonth].incomes;
+      const groupedMap = new Map();
+      (list || []).forEach((item) => {
+        const amt = Number(item && item.amount) || 0;
+        if (amt <= 0) return;
+        const key = String(item && item.name ? item.name : "รายการ").trim() || "รายการ";
+        groupedMap.set(key, (groupedMap.get(key) || 0) + amt);
+      });
+
+      const slices = Array.from(groupedMap.entries())
+        .map(([name, value], idx) => ({
+          name,
+          value,
+          color: DONUT_PALETTE[idx % DONUT_PALETTE.length]
+        }))
+        .sort((a, b) => b.value - a.value);
+
+      const total = slices.reduce((s, x) => s + x.value, 0);
+
+      if (!slices.length || total <= 0) {
+        body.innerHTML = `
+          <div class="kpi-sub" style="text-align:center;padding:18px 8px;">
+            ยังไม่มีรายการ${modeLabel}ที่มีมูลค่าในเดือน ${escapeHtml(activeMonth)}
+          </div>
+        `;
+        return;
+      }
+
+      if (highlightedSliceIdx !== null && (highlightedSliceIdx < 0 || highlightedSliceIdx >= slices.length)) {
+        highlightedSliceIdx = null;
+      }
+
+      const activeSlice = highlightedSliceIdx !== null ? slices[highlightedSliceIdx] : null;
+      const activePct = activeSlice ? ((activeSlice.value / total) * 100).toFixed(1) : "100";
+
+      let currentAngle = 0;
+      const svgPaths = slices.map((sl, idx) => {
+        const sweep = (sl.value / total) * 360;
+        const startA = currentAngle;
+        const endA = currentAngle + sweep;
+        currentAngle = endA;
+
+        const isHi = highlightedSliceIdx === idx;
+        const pathD = describeDonutSlice(88, 88, isHi ? 82 : 78, 46, startA, endA);
+        return `<path class="donut-seg" data-slice-idx="${idx}" d="${pathD}" fill="${sl.color}" stroke="#121512" stroke-width="1.5" opacity="${highlightedSliceIdx === null || isHi ? "1" : "0.45"}"></path>`;
+      }).join("");
+
+      const legendHtml = slices.map((sl, idx) => {
+        const pct = ((sl.value / total) * 100).toFixed(1);
+        const isHi = highlightedSliceIdx === idx;
+        return `
+          <div class="donut-legend-item${isHi ? " is-highlighted" : ""}" data-slice-idx="${idx}">
+            <div class="donut-legend-left">
+              <span class="donut-swatch" style="background:${sl.color};"></span>
+              <span class="donut-legend-name">${escapeHtml(sl.name)}</span>
+            </div>
+            <div class="donut-legend-right mono">
+              <span class="donut-pct-pill">${pct}%</span>
+              <span class="donut-amt-txt ${isExp ? "warn-txt" : "pos"}">${fmtBaht(sl.value)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.innerHTML = `
+        <div class="donut-layout">
+          <div class="donut-stage">
+            <svg class="donut-svg" viewBox="0 0 176 176" role="img" aria-label="แผนภูมิวงกลมสัดส่วน ${modeLabel}">
+              ${svgPaths}
+            </svg>
+            <div class="donut-center">
+              <div class="donut-center-label">${activeSlice ? escapeHtml(activeSlice.name) : `รวม${modeLabel}`}</div>
+              <div class="donut-center-val mono">${fmtBaht(activeSlice ? activeSlice.value : total)}</div>
+              <div class="donut-center-pct mono">${activeSlice ? `${activePct}%` : `${slices.length} หมวด`}</div>
+            </div>
+          </div>
+          <div class="donut-legend">${legendHtml}</div>
+        </div>
+      `;
+
+      body.querySelectorAll("[data-slice-idx]").forEach((el) => {
+        el.addEventListener("click", () => {
+          const idx = Number(el.getAttribute("data-slice-idx"));
+          highlightedSliceIdx = highlightedSliceIdx === idx ? null : idx;
+          renderDonutChart();
+        });
+      });
+    }
+
+    /**
+     * Render clean scannable item rows with inline expand/edit/note/delete drawers.
+     */
+    function renderItemCards() {
+      ensureCurrentMonth();
+      const isExp = activeSection === "expenses";
+      const list = isExp ? budgetDb[activeMonth].expenses : budgetDb[activeMonth].incomes;
+      const headingEl = document.getElementById("activeSectionHeading");
+      const totalEl = document.getElementById("activeSectionTotal");
+      const listEl = document.getElementById("itemCardsList");
+
+      headingEl.textContent = isExp ? `รายจ่าย • ${activeMonth}` : `รายได้ • ${activeMonth}`;
+      headingEl.className = `mono ${isExp ? "warn-txt" : "pos"}`;
+      totalEl.textContent = fmtBaht(sumItems(list));
+
+      if (!list.length) {
+        listEl.innerHTML = `
+          <div class="kpi-sub" style="text-align:center;padding:18px 8px;">
+            ยังไม่มีรายการในหมวดนี้ กดปุ่ม "+ เพิ่มรายการ" เพื่อเริ่มต้น
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = list.map((item) => {
+        const isEditing = editingItemId === item.id;
+        const hasNote = Boolean(item.note && String(item.note).trim());
+        return `
+          <div class="item-row" data-item-id="${escapeHtml(item.id)}">
+            <div class="item-row-main">
+              <div class="item-row-info">
+                <span class="item-icon-badge${isExp ? " exp-badge" : ""}">${getTopicIconSvg(item.name, isExp)}</span>
+                <div class="item-row-text">
+                  <div class="item-row-title">${escapeHtml(item.name)}</div>
+                  ${hasNote ? `<div class="item-row-note-preview">โน้ต: ${escapeHtml(item.note)}</div>` : ""}
+                </div>
+              </div>
+              <div class="item-row-right">
+                <span class="item-amount-badge mono ${isExp ? "warn-txt" : "pos"}">${fmtBaht(item.amount)}</span>
+                <button type="button" class="item-action-btn${isEditing ? " active-edit" : ""}" data-action="toggle-edit" data-id="${escapeHtml(item.id)}">
+                  ${isEditing ? "ปิด" : "แก้ไข"}
+                </button>
+                <button type="button" class="item-del-btn" data-action="delete-item" data-id="${escapeHtml(item.id)}" aria-label="ลบรายการ ${escapeHtml(item.name)}">✕</button>
+              </div>
+            </div>
+            ${isEditing ? `
+              <div class="item-editor-drawer">
+                <div class="editor-grid-2">
+                  <div>
+                    <label class="editor-field-label">ชื่อรายการ</label>
+                    <input type="text" class="editor-input edit-name-input" value="${escapeHtml(item.name)}" />
+                  </div>
+                  <div>
+                    <label class="editor-field-label">จำนวนเงิน (฿)</label>
+                    <input type="number" inputmode="decimal" step="any" class="editor-input mono edit-amt-input" value="${Number(item.amount) || 0}" />
+                  </div>
+                </div>
+                <div>
+                  <label class="editor-field-label">โน้ตเพิ่มเติม</label>
+                  <input type="text" class="editor-input edit-note-input" value="${escapeHtml(item.note || "")}" placeholder="รายละเอียดหรือหมายเหตุ..." />
+                </div>
+                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
+                  <button type="button" class="item-action-btn" data-action="cancel-edit">ยกเลิก</button>
+                  <button type="button" class="btn-sage" style="min-height:38px;padding:6px 14px;font-size:0.84rem;" data-action="save-edit" data-id="${escapeHtml(item.id)}">บันทึกการแก้ไข</button>
+                </div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll('[data-action="toggle-edit"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          editingItemId = editingItemId === id ? null : id;
+          renderItemCards();
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="cancel-edit"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          editingItemId = null;
+          renderItemCards();
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="save-edit"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const row = listEl.querySelector(`.item-row[data-item-id="${id}"]`);
+          if (!row) return;
+          const nameVal = (row.querySelector(".edit-name-input").value || "").trim() || "รายการ";
+          const amtVal = Number(row.querySelector(".edit-amt-input").value);
+          const noteVal = (row.querySelector(".edit-note-input").value || "").trim();
+          const target = list.find((x) => x.id === id);
+          if (target) {
+            target.name = nameVal;
+            target.amount = Number.isFinite(amtVal) ? amtVal : 0;
+            target.note = noteVal;
+            editingItemId = null;
+            highlightedSliceIdx = null;
+            persistAndSync();
+            renderAll();
+            showNotice(`อัปเดตรายการ "${nameVal}" แล้ว`);
+          }
+        });
+      });
+
+      listEl.querySelectorAll('[data-action="delete-item"]').forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          const idx = list.findIndex((x) => x.id === id);
+          if (idx !== -1) {
+            const removed = list[idx];
+            list.splice(idx, 1);
+            if (editingItemId === id) editingItemId = null;
+            highlightedSliceIdx = null;
+            persistAndSync();
+            renderAll();
+            showNotice(`ลบรายการ "${removed.name}" แล้ว`);
+          }
+        });
+      });
+    }
+
+    /**
+     * Render the Summary view across all months in the active room.
+     */
+    function renderSummarySection() {
+      ensureCurrentMonth();
+      let totalInc = 0;
+      let totalExp = 0;
+      const cardsHtml = monthKeys.map((mKey) => {
+        const t = getMonthTotals(mKey);
+        totalInc += t.inc;
+        totalExp += t.exp;
+        return `
+          <div class="sum-month-card" data-jump-month="${escapeHtml(mKey)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong class="mono" style="font-size:0.96rem;">${escapeHtml(mKey)}</strong>
+              <span class="mono ${t.net >= 0 ? "pos" : "neg"}" style="font-weight:700;">คงเหลือ ${fmtBaht(t.net)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.84rem;" class="mono">
+              <span class="pos">รับ ${fmtBaht(t.inc)}</span>
+              <span class="warn-txt">จ่าย ${fmtBaht(t.exp)}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const totalNet = totalInc - totalExp;
+      document.getElementById("sIncTotal").textContent = fmtBaht(totalInc);
+      document.getElementById("sExpTotal").textContent = fmtBaht(totalExp);
+      const sNetEl = document.getElementById("sNetTotal");
+      sNetEl.textContent = fmtBaht(totalNet);
+      sNetEl.className = `overview-val ${totalNet >= 0 ? "pos" : "neg"}`;
+      document.getElementById("sMonthCount").textContent = `${monthKeys.length} เดือน`;
+
+      const container = document.getElementById("summaryMonthCards");
+      container.innerHTML = cardsHtml;
+      container.querySelectorAll("[data-jump-month]").forEach((card) => {
+        card.addEventListener("click", () => {
+          activeMonth = card.getAttribute("data-jump-month");
+          switchPage("month");
+          renderAll();
+        });
+      });
+    }
+
+    /**
+     * Render room labels and saved room chips in both the Room Connect modal and Tools view.
+     */
+    function renderRoomLabelsAndLists() {
+      const roomCode = getActiveRoom().code;
+      document.getElementById("headerRoomCodeLabel").textContent = roomCode;
+      document.getElementById("toolsRoomCodeText").textContent = roomCode;
+
+      const listSet = new Set([roomCode, ...(workspace.savedRoomCodes || [])]);
+      const renderChips = (targetId) => {
+        const el = document.getElementById(targetId);
+        if (!el) return;
+        el.innerHTML = Array.from(listSet).map((code) => `
+          <button type="button" class="saved-room-chip mono${code === roomCode ? " is-active" : ""}" data-switch-room="${escapeHtml(code)}">
+            ${code === roomCode ? "✓ " : ""}${escapeHtml(code)}
+          </button>
+        `).join("");
+
+        el.querySelectorAll("[data-switch-room]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetCode = normalizeRoomCode(btn.getAttribute("data-switch-room"));
+            switchToRoom(targetCode);
+            closeRoomConnectModal();
+          });
+        });
+      };
+
+      renderChips("modalSavedRoomsList");
+      renderChips("toolsSavedRoomsList");
+    }
+
+    /**
+     * Switch or create a room workspace by room code.
+     */
+    async function switchToRoom(rawCode) {
+      const targetCode = normalizeRoomCode(rawCode);
+      saveWorkspaceLocal();
+
+      workspace.activeRoomCode = targetCode;
+      if (!workspace.savedRoomCodes.includes(targetCode)) {
+        workspace.savedRoomCodes.push(targetCode);
+      }
+
+      if (!workspace.rooms[targetCode]) {
+        const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${targetCode}`);
+        if (perRoomRaw) {
+          try {
+            const parsed = JSON.parse(perRoomRaw);
+            workspace.rooms[targetCode] = {
+              code: targetCode,
+              updatedAt: Number(parsed.updatedAt) || Date.now(),
+              months: normalizeBudgetDb(parsed.months)
+            };
+          } catch (err) {
+            workspace.rooms[targetCode] = {
+              code: targetCode,
+              updatedAt: Date.now(),
+              months: createSeedMonths()
+            };
+          }
+        } else {
+          workspace.rooms[targetCode] = {
+            code: targetCode,
+            updatedAt: Date.now(),
+            months: createSeedMonths()
+          };
+        }
+      }
+
+      budgetDb = workspace.rooms[targetCode].months;
+      monthKeys = Object.keys(budgetDb);
+      activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : (monthKeys[0] || "Dec2026");
+      editingItemId = null;
+      highlightedSliceIdx = null;
+      pendingMonthDeleteKey = null;
+
+      saveWorkspaceLocal();
+      renderAll();
+      showNotice(`เข้าใช้งานห้อง ${targetCode} แล้ว`);
+
+      if (fsDb) {
+        await initFirebaseRoomSync();
+      }
+    }
+
+    function openRoomConnectModal() {
+      renderRoomLabelsAndLists();
+      const input = document.getElementById("roomCodeInput");
+      if (input) {
+        input.value = getActiveRoom().code;
+        setTimeout(() => input.focus(), 40);
+      }
+      document.getElementById("roomConnectModal").classList.remove("hide");
+    }
+
+    function closeRoomConnectModal() {
+      document.getElementById("roomConnectModal").classList.add("hide");
+    }
+
+    /**
+     * Render quick topic chips with inline SVG icons inside the Add Item drawer.
+     */
+    function renderDrawerTopicChips() {
+      const secSelect = document.getElementById("drawerSectionSelect");
+      const chipsWrap = document.getElementById("drawerTopicChips");
+      const nameInput = document.getElementById("itemNameInput");
+      if (!secSelect || !chipsWrap || !nameInput) return;
+
+      const isExp = secSelect.value === "expenses";
+      const topics = isExp ? EXPENSE_TOPICS : INCOME_TOPICS;
+      const currentVal = (nameInput.value || "").trim();
+
+      chipsWrap.innerHTML = topics.map((t) => {
+        const selected = currentVal === t;
+        return `
+          <button type="button" class="topic-chip-btn${selected ? " is-selected" : ""}" data-topic-val="${escapeHtml(t)}">
+            ${getTopicIconSvg(t, isExp)}
+            <span>${escapeHtml(t)}</span>
+          </button>
+        `;
+      }).join("");
+
+      chipsWrap.querySelectorAll("[data-topic-val]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = btn.getAttribute("data-topic-val");
+          nameInput.value = picked;
+          renderDrawerTopicChips();
+          document.getElementById("itemAmountInput").focus();
+        });
+      });
+    }
+
+    function openAddItemDrawer() {
+      const secSelect = document.getElementById("drawerSectionSelect");
+      const titleEl = document.getElementById("drawerTitle");
+      secSelect.value = activeSection;
+      titleEl.textContent = activeSection === "expenses"
+        ? `เพิ่มรายการจ่าย • ${activeMonth}`
+        : `เพิ่มรายการรับ • ${activeMonth}`;
+
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemAmountInput").value = "";
+      document.getElementById("itemNoteInput").value = "";
+
+      renderDrawerTopicChips();
+      document.getElementById("addItemDrawer").classList.remove("hide");
+      setTimeout(() => document.getElementById("itemNameInput").focus(), 40);
+    }
+
+    function closeAddItemDrawer() {
+      document.getElementById("addItemDrawer").classList.add("hide");
+    }
+
+    function switchPage(pageName) {
+      activePage = pageName;
+      document.getElementById("monthSection").classList.toggle("hide", pageName !== "month");
+      document.getElementById("summarySection").classList.toggle("hide", pageName !== "summary");
+      document.getElementById("toolsSection").classList.toggle("hide", pageName !== "tools");
+
+      document.getElementById("navMonthBtn").classList.toggle("active", pageName === "month");
+      document.getElementById("navSummaryBtn").classList.toggle("active", pageName === "summary");
+      document.getElementById("navToolsBtn").classList.toggle("active", pageName === "tools");
+
+      if (pageName === "summary") {
+        renderSummarySection();
+      } else if (pageName === "tools") {
+        renderRoomLabelsAndLists();
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderAll() {
+      ensureCurrentMonth();
+      renderMonthBar();
+      renderOverviewAndTabs();
+      renderDonutChart();
+      renderItemCards();
+      renderRoomLabelsAndLists();
+      if (activePage === "summary") {
+        renderSummarySection();
+      }
+    }
+
+    function bindEvents() {
+      document.getElementById("closeToastBtn").addEventListener("click", () => {
+        clearTimeout(toastTimer);
+        clearTimeout(toastFadeTimer);
+        const toast = document.getElementById("topToast");
+        toast.classList.add("hide");
+        toast.classList.remove("is-fading");
+      });
+
+      document.getElementById("openRoomConnectBtn").addEventListener("click", openRoomConnectModal);
+      document.getElementById("toolsOpenRoomModalBtn").addEventListener("click", openRoomConnectModal);
+      document.getElementById("closeRoomModalBtn").addEventListener("click", closeRoomConnectModal);
+
+      document.getElementById("roomConnectModal").addEventListener("click", (e) => {
+        if (e.target.id === "roomConnectModal") closeRoomConnectModal();
+      });
+
+      document.getElementById("generateNewRoomCodeBtn").addEventListener("click", () => {
+        const randSuffix = Math.floor(1000 + Math.random() * 9000);
+        document.getElementById("roomCodeInput").value = `ROOM-${randSuffix}`;
+      });
+
+      document.getElementById("connectRoomForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const codeInput = document.getElementById("roomCodeInput");
+        const normalized = normalizeRoomCode(codeInput.value);
+        closeRoomConnectModal();
+        await switchToRoom(normalized);
+      });
+
+      // Add Month Form
+      document.getElementById("closeAddMonthBtn").addEventListener("click", closeAddMonthCard);
+      document.getElementById("addMonthForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const nameEl = document.getElementById("newMonthName");
+        const cloneEl = document.getElementById("cloneFromMonth");
+        const mName = (nameEl.value || "").trim();
+        if (!mName) return;
+
+        if (budgetDb[mName]) {
+          showNotice(`มีเดือน "${mName}" อยู่แล้ว`, true);
+          return;
+        }
+
+        const sourceKey = cloneEl.value;
+        if (sourceKey && sourceKey !== "__EMPTY__" && budgetDb[sourceKey]) {
+          const src = budgetDb[sourceKey];
+          const stamp = Date.now();
+          budgetDb[mName] = {
+            incomes: (src.incomes || []).map((it, idx) => ({
+              id: `inc-${stamp}-${idx}`,
+              name: it.name,
+              amount: Number(it.amount) || 0,
+              note: it.note || ""
+            })),
+            expenses: (src.expenses || []).map((it, idx) => ({
+              id: `exp-${stamp}-${idx}`,
+              name: it.name,
+              amount: Number(it.amount) || 0,
+              note: it.note || ""
+            }))
+          };
+        } else {
+          budgetDb[mName] = { incomes: [], expenses: [] };
+        }
+
+        activeMonth = mName;
+        editingItemId = null;
+        highlightedSliceIdx = null;
+        pendingMonthDeleteKey = null;
+        closeAddMonthCard();
+        persistAndSync();
+        renderAll();
+        showNotice(`สร้างเดือน "${mName}" แล้ว`);
+      });
+
+      // Segmented tabs: รายจ่าย / รายได้
+      document.getElementById("segExpBtn").addEventListener("click", () => {
+        activeSection = "expenses";
+        editingItemId = null;
+        highlightedSliceIdx = null;
+        renderOverviewAndTabs();
+        renderDonutChart();
+        renderItemCards();
+      });
+
+      document.getElementById("segIncBtn").addEventListener("click", () => {
+        activeSection = "incomes";
+        editingItemId = null;
+        highlightedSliceIdx = null;
+        renderOverviewAndTabs();
+        renderDonutChart();
+        renderItemCards();
+      });
+
+      // Add Item Drawer
+      document.getElementById("openAddItemDrawerBtn").addEventListener("click", openAddItemDrawer);
+      document.getElementById("closeAddItemDrawerBtn").addEventListener("click", closeAddItemDrawer);
+      document.getElementById("cancelAddItemBtn").addEventListener("click", closeAddItemDrawer);
+      document.getElementById("addItemDrawer").addEventListener("click", (e) => {
+        if (e.target.id === "addItemDrawer") closeAddItemDrawer();
+      });
+
+      document.getElementById("drawerSectionSelect").addEventListener("change", () => {
+        document.getElementById("itemNameInput").value = "";
+        renderDrawerTopicChips();
+      });
+
+      document.getElementById("itemNameInput").addEventListener("input", renderDrawerTopicChips);
+
+      document.getElementById("addItemForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        ensureCurrentMonth();
+        const secKey = document.getElementById("drawerSectionSelect").value === "incomes" ? "incomes" : "expenses";
+        const nameVal = (document.getElementById("itemNameInput").value || "").trim();
+        const amtVal = Number(document.getElementById("itemAmountInput").value);
+        const noteVal = (document.getElementById("itemNoteInput").value || "").trim();
+
+        if (!nameVal) {
+          showNotice("กรุณาเลือกหัวข้อหรือกรอกชื่อรายการ", true);
+          return;
+        }
+
+        const newItem = {
+          id: `${secKey === "expenses" ? "exp" : "inc"}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          name: nameVal,
+          amount: Number.isFinite(amtVal) ? amtVal : 0,
+          note: noteVal
+        };
+
+        budgetDb[activeMonth][secKey].push(newItem);
+        activeSection = secKey;
+        highlightedSliceIdx = null;
+        closeAddItemDrawer();
+        persistAndSync();
+        renderAll();
+        showNotice(`เพิ่มรายการ "${nameVal}" แล้ว`);
+      });
+
+      // Bottom Nav
+      document.getElementById("navMonthBtn").addEventListener("click", () => switchPage("month"));
+      document.getElementById("navSummaryBtn").addEventListener("click", () => switchPage("summary"));
+      document.getElementById("navToolsBtn").addEventListener("click", () => switchPage("tools"));
+
+      // Tools: Firebase Config
+      const fbInput = document.getElementById("firebaseConfigInput");
+      const savedFbRaw = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
+      if (savedFbRaw && fbInput) fbInput.value = savedFbRaw;
+
+      document.getElementById("saveFirebaseConfigBtn").addEventListener("click", async () => {
+        const raw = (fbInput.value || "").trim();
+        if (!raw) {
+          showNotice("กรุณาวาง JSON ของ Firebase Config ก่อน", true);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.apiKey || !parsed.projectId) {
+            showNotice("Firebase Config ต้องมี apiKey และ projectId", true);
+            return;
+          }
+          localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
+          showNotice("บันทึกค่า Firebase Config แล้ว");
+          await initFirebaseRoomSync();
+        } catch (err) {
+          showNotice("รูปแบบ JSON ของ Firebase ไม่ถูกต้อง", true);
+        }
+      });
+
+      document.getElementById("clearFirebaseConfigBtn").addEventListener("click", async () => {
+        localStorage.removeItem(FIREBASE_CFG_STORAGE_KEY);
+        fbInput.value = "";
+        await initFirebaseRoomSync();
+        showNotice("ล้างค่า Firebase และกลับสู่โหมดออฟไลน์ในเครื่องแล้ว");
+      });
+
+      // Tools: JSON Export / Copy / Restore
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const room = getActiveRoom();
+        const payload = {
+          app: "BUDGET CC",
+          roomCode: room.code,
+          exportedAt: new Date().toISOString(),
+          months: budgetDb
+        };
+        const box = document.getElementById("jsonBackupBox");
+        box.value = JSON.stringify(payload, null, 2);
+        showNotice(`ส่งออก JSON ของห้อง ${room.code} แล้ว`);
+      });
+
+      document.getElementById("copyJsonBtn").addEventListener("click", () => {
+        const box = document.getElementById("jsonBackupBox");
+        if (!box.value.trim()) {
+          const room = getActiveRoom();
+          box.value = JSON.stringify({
+            app: "BUDGET CC",
+            roomCode: room.code,
+            exportedAt: new Date().toISOString(),
+            months: budgetDb
+          }, null, 2);
+        }
+        box.select();
+        box.setSelectionRange(0, box.value.length);
+        try {
+          document.execCommand("copy");
+          showNotice("คัดลอก JSON ลงคลิปบอร์ดแล้ว");
+        } catch (err) {
+          showNotice("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกในกล่องข้อความ", true);
+        }
+      });
+
+      document.getElementById("restoreJsonBtn").addEventListener("click", () => {
+        const box = document.getElementById("jsonBackupBox");
+        const raw = (box.value || "").trim();
+        if (!raw) {
+          showNotice("กรุณาวางโค้ด JSON สำรองในกล่องก่อน", true);
+          return;
+        }
+        try {
+          const parsed = JSON.parse(raw);
+          const restoredMonths = normalizeBudgetDb(parsed);
+          budgetDb = restoredMonths;
+          monthKeys = Object.keys(budgetDb);
+          activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : monthKeys[0];
+          editingItemId = null;
+          highlightedSliceIdx = null;
+          persistAndSync();
+          renderAll();
+          showNotice("กู้คืนข้อมูลจาก JSON สำเร็จแล้ว");
+        } catch (err) {
+          showNotice("รูปแบบ JSON ไม่ถูกต้อง ไม่สามารถกู้คืนได้", true);
+        }
+      });
+
+      // Tools: Reset active room to default seed (2-step confirmation)
+      const resetBtn = document.getElementById("resetSeedBtn");
+      resetBtn.addEventListener("click", () => {
+        if (!confirmResetStep) {
+          confirmResetStep = true;
+          resetBtn.textContent = "กดอีกครั้งเพื่อยืนยันรีเซ็ตห้องนี้";
+          showNotice("กดปุ่มรีเซ็ตอีกครั้งเพื่อยืนยัน", true);
+          return;
+        }
+        confirmResetStep = false;
+        resetBtn.textContent = "รีเซ็ตเป็นข้อมูลเริ่มต้น";
+        budgetDb = createSeedMonths();
+        monthKeys = Object.keys(budgetDb);
+        activeMonth = "Dec2026";
+        editingItemId = null;
+        highlightedSliceIdx = null;
+        persistAndSync();
+        renderAll();
+        showNotice("รีเซ็ตข้อมูลเริ่มต้นของห้องเรียบร้อยแล้ว");
+      });
+    }
+
+    // Boot application safely
+    saveWorkspaceLocal();
+    bindEvents();
+    renderAll();
+    initFirebaseRoomSync();
+  </script>
+</body>
+</html>
