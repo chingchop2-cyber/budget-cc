@@ -510,249 +510,6 @@
       border: 1px solid var(--sage-bright);
       font-weight: 700;
     }
-    /* Compact 3-metric top summary strip: รายรับรวม / รายจ่ายรวม / คงเหลือสุทธิ */
-    .overview-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-bottom: 10px;
-      width: 100%;
-    }
-
-    .brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--card-2);
-      color: var(--sage-bright);
-      border: 1.5px solid var(--sage);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .brand-text-wrap {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .head h1 {
-      font-size: clamp(0.98rem, 4.1vw, 1.15rem);
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: 0.02em;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .head h1 span.sage-accent {
-      color: var(--sage-bright);
-    }
-
-    .brand-sub {
-      font-size: clamp(0.68rem, 2.7vw, 0.75rem);
-      color: var(--sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .head-actions {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
-      flex-shrink: 0;
-      max-width: 50%;
-    }
-
-    .mode-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      font-size: 0.68rem;
-      color: var(--sub);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dot-offline {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--ok);
-      flex-shrink: 0;
-    }
-
-    .dot-online {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--sage-bright);
-      flex-shrink: 0;
-    }
-
-    .dot-syncing {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--warn);
-      flex-shrink: 0;
-    }
-
-    .room-chip-btn {
-      min-height: 34px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--sage-bright);
-      color: var(--ink);
-      font-size: 0.74rem;
-      font-weight: 700;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 16px;
-      color: var(--ink);
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 9px 12px;
-      min-height: 42px;
-      max-width: 100%;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--sage-bright);
-    }
-
-    button {
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.88rem;
-    }
-
-    .btn-sage,
-    .btn-rainbow-tactile {
-      background: var(--sage-bright);
-      color: #0a0c0a;
-      border: 1px solid var(--sage-bright);
-      font-weight: 700;
-    }
-
-    .btn-danger-soft {
-      background: rgba(212, 91, 91, 0.14);
-      border: 1px solid rgba(212, 91, 91, 0.42);
-      color: #f4a4a4;
-      font-weight: 600;
-    }
-
-    /* Horizontal scrollable month strip */
-    .months {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      padding: 2px 0 10px 0;
-      margin-bottom: 2px;
-      scrollbar-width: none;
-    }
-
-    .months::-webkit-scrollbar {
-      display: none;
-    }
-
-    .m-chip {
-      display: inline-flex;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-
-    .m-chip.active {
-      background: var(--sage-soft);
-      border-color: var(--sage-bright);
-    }
-
-    .m-select-btn {
-      background: transparent;
-      border: none;
-      min-height: 36px;
-      padding: 4px 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--sub);
-      white-space: nowrap;
-    }
-
-    .m-chip.active .m-select-btn {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .m-del-btn {
-      background: transparent;
-      border: none;
-      min-width: 32px;
-      min-height: 34px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      color: var(--sub);
-    }
-
-    .m-del-btn.confirming {
-      background: rgba(212, 91, 91, 0.22);
-      color: #f4a4a4;
-      font-weight: 700;
-    }
-
-    .m-add-pill {
-      min-height: 40px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      border: 1px dashed var(--sage-bright);
-      background: var(--card);
-      color: var(--sage-bright);
-      font-size: 0.82rem;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
 
     /* Compact 3-metric top summary strip: รายรับรวม / รายจ่ายรวม / คงเหลือสุทธิ */
     .overview-strip {
@@ -1162,6 +919,12 @@
       gap: 8px;
     }
 
+    @media (min-width: 540px) {
+      .editor-grid-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .editor-field-label {
       font-size: 0.74rem;
       color: var(--sub);
@@ -1300,6 +1063,10 @@
       padding: 12px;
       margin-bottom: 10px;
       cursor: pointer;
+    }
+
+    .sum-month-card:hover {
+      border-color: var(--sage-bright);
     }
 
     .tool-row {
