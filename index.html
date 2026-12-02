@@ -7,3048 +7,1632 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUDGET CC" />
-  <link id="pwaManifestLink" rel="manifest" href="" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
-  <link id="favIcon" rel="icon" type="image/png" sizes="512x512" href="" />
   <title>BUDGET CC — งบประมาณประจำเดือน</title>
-  <script>
-    /**
-     * Generate a self-contained 512x512 cute piggy bank icon on a dark olive-sage
-     * canvas and inject it into apple-touch-icon, favicon, and the dynamic PWA manifest
-     * so iOS Safari "Add to Home Screen" displays the cute piggy bank icon offline.
-     */
-    (function setupDarkPwaAssets() {
-      try {
-        const size = 512;
-        const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext("2d");
-
-        // 1. Dark olive-sage radial gradient background
-        const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.34, 24, size * 0.5, size * 0.52, size * 0.72);
-        bgGrad.addColorStop(0, "#1d241c");
-        bgGrad.addColorStop(0.55, "#101410");
-        bgGrad.addColorStop(1, "#080a08");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, size, size);
-
-        // Soft sage ambient glow behind piggy bank
-        const glowGrad = ctx.createRadialGradient(size * 0.5, size * 0.5, 16, size * 0.5, size * 0.5, size * 0.38);
-        glowGrad.addColorStop(0, "rgba(163, 184, 153, 0.20)");
-        glowGrad.addColorStop(1, "rgba(10, 12, 10, 0)");
-        ctx.fillStyle = glowGrad;
-        ctx.beginPath();
-        ctx.arc(size * 0.5, size * 0.5, size * 0.38, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Helper for drawing sage foliage leaves at the base
-        function drawLeaf(cx, cy, rx, ry, rotRad, fillTop, fillBot) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rotRad);
-          const lGrad = ctx.createLinearGradient(0, -ry, 0, ry);
-          lGrad.addColorStop(0, fillTop);
-          lGrad.addColorStop(1, fillBot);
-          ctx.fillStyle = lGrad;
-          ctx.strokeStyle = "#222b21";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.strokeStyle = "rgba(218, 232, 210, 0.38)";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-rx * 0.65, 0);
-          ctx.lineTo(rx * 0.65, 0);
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // Helper for drawing gold coins around base
-        function drawBaseCoin(cx, cy, rx, ry) {
-          ctx.save();
-          ctx.fillStyle = "#9c6725";
-          ctx.strokeStyle = "#2a1b0c";
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy + 5, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          const cGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
-          cGrad.addColorStop(0, "#ffe494");
-          cGrad.addColorStop(0.55, "#e5a94c");
-          cGrad.addColorStop(1, "#b87a28");
-          ctx.fillStyle = cGrad;
-          ctx.beginPath();
-          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-
-        // 2. Sage leaves cluster under the piggy bank
-        drawLeaf(136, 386, 44, 18, -0.42, "#8ca382", "#4e6248");
-        drawLeaf(126, 408, 48, 19, -0.15, "#a3b899", "#5c7255");
-        drawLeaf(178, 424, 46, 17, 0.08, "#7e9675", "#475942");
-        drawLeaf(376, 386, 44, 18, 0.42, "#8ca382", "#4e6248");
-        drawLeaf(386, 408, 48, 19, 0.15, "#a3b899", "#5c7255");
-        drawLeaf(334, 424, 46, 17, -0.08, "#7e9675", "#475942");
-        drawLeaf(256, 430, 56, 18, 0, "#95ad8b", "#52674c");
-
-        // 3. Cute curly tail on the right
-        ctx.save();
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 14;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.beginPath();
-        ctx.moveTo(356, 250);
-        ctx.bezierCurveTo(395, 246, 408, 214, 386, 206);
-        ctx.bezierCurveTo(368, 200, 366, 226, 388, 228);
-        ctx.bezierCurveTo(408, 230, 418, 212, 412, 198);
-        ctx.stroke();
-
-        ctx.strokeStyle = "#f4b9bd";
-        ctx.lineWidth = 7.5;
-        ctx.stroke();
-        ctx.restore();
-
-        // 4. Back ear (left-top)
-        ctx.save();
-        ctx.fillStyle = "#f5c2c6";
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 5.5;
-        ctx.beginPath();
-        ctx.moveTo(154, 218);
-        ctx.quadraticCurveTo(132, 170, 166, 168);
-        ctx.quadraticCurveTo(198, 168, 200, 202);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#f9e3e4";
-        ctx.beginPath();
-        ctx.moveTo(160, 208);
-        ctx.quadraticCurveTo(146, 179, 168, 178);
-        ctx.quadraticCurveTo(186, 178, 188, 198);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-
-        // 5. Back legs (slightly darker pink for depth)
-        function drawLeg(x, y, w, h, isFront) {
-          ctx.save();
-          const legGrad = ctx.createLinearGradient(x, y, x, y + h);
-          if (isFront) {
-            legGrad.addColorStop(0, "#f2b0b5");
-            legGrad.addColorStop(1, "#df9096");
-          } else {
-            legGrad.addColorStop(0, "#d98990");
-            legGrad.addColorStop(1, "#be6f76");
-          }
-          ctx.fillStyle = legGrad;
-          ctx.strokeStyle = "#3a2224";
-          ctx.lineWidth = 5.5;
-          ctx.beginPath();
-          ctx.roundRect(x, y, w, h, [8, 8, 16, 16]);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-        }
-        drawLeg(188, 356, 36, 46, false);
-        drawLeg(292, 356, 36, 46, false);
-
-        // 6. Main piggy body
-        ctx.save();
-        const bodyGrad = ctx.createRadialGradient(226, 232, 24, 260, 282, 156);
-        bodyGrad.addColorStop(0, "#fff2f3");
-        bodyGrad.addColorStop(0.42, "#f8c7cb");
-        bodyGrad.addColorStop(0.85, "#e79ea4");
-        bodyGrad.addColorStop(1, "#cf8087");
-
-        ctx.fillStyle = bodyGrad;
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.ellipse(262, 280, 112, 92, -0.04, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Soft top rim highlight on piggy back
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(262, 280, 102, -2.25, -0.55);
-        ctx.stroke();
-        ctx.restore();
-
-        // 7. Front legs
-        drawLeg(224, 366, 40, 50, true);
-        drawLeg(322, 358, 38, 48, true);
-
-        // 8. Coin slot on top of the piggy bank + dropping Gold Baht Coin (฿)
-        ctx.save();
-        ctx.fillStyle = "#3a2224";
-        ctx.beginPath();
-        ctx.ellipse(274, 193, 38, 7.5, -0.03, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Clip coin bottom inside the slot so it looks tucked into the piggy bank
-        ctx.beginPath();
-        ctx.rect(190, 64, 170, 130);
-        ctx.clip();
-
-        const coinX = 274;
-        const coinY = 148;
-        const coinR = 45;
-
-        // Coin rim thickness
-        ctx.fillStyle = "#b57424";
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(coinX + 4, coinY, coinR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Coin front face
-        const coinGrad = ctx.createLinearGradient(coinX - coinR, coinY - coinR, coinX + coinR, coinY + coinR);
-        coinGrad.addColorStop(0, "#fff0a8");
-        coinGrad.addColorStop(0.5, "#f0b752");
-        coinGrad.addColorStop(1, "#c68229");
-        ctx.fillStyle = coinGrad;
-        ctx.beginPath();
-        ctx.arc(coinX, coinY, coinR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Inner coin ring
-        ctx.strokeStyle = "#9c621c";
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.arc(coinX, coinY, coinR - 8, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // Crisp Thai Baht symbol (฿)
-        ctx.fillStyle = "#7b4810";
-        ctx.font = "700 44px 'Prompt', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("฿", coinX, coinY + 2);
-        ctx.restore();
-
-        // 9. Cute head & snout on the left-front
-        ctx.save();
-        const headGrad = ctx.createRadialGradient(184, 246, 14, 198, 276, 86);
-        headGrad.addColorStop(0, "#fff4f5");
-        headGrad.addColorStop(0.55, "#f8c7cb");
-        headGrad.addColorStop(1, "#e59aa1");
-        ctx.fillStyle = headGrad;
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 5.5;
-        ctx.beginPath();
-        ctx.ellipse(202, 278, 66, 62, -0.06, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Front ear (folded cute ear on right side of head)
-        ctx.fillStyle = "#f6c4c8";
-        ctx.beginPath();
-        ctx.moveTo(222, 216);
-        ctx.quadraticCurveTo(256, 192, 272, 224);
-        ctx.quadraticCurveTo(278, 248, 252, 258);
-        ctx.quadraticCurveTo(234, 240, 222, 216);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#fff1f2";
-        ctx.beginPath();
-        ctx.moveTo(230, 222);
-        ctx.quadraticCurveTo(250, 206, 260, 226);
-        ctx.quadraticCurveTo(263, 242, 248, 248);
-        ctx.closePath();
-        ctx.fill();
-
-        // Cute glossy eye
-        ctx.fillStyle = "#2b191b";
-        ctx.beginPath();
-        ctx.ellipse(202, 260, 10.5, 12, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(198, 255, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(205, 264, 1.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rosy blush cheek
-        ctx.fillStyle = "rgba(232, 114, 128, 0.48)";
-        ctx.beginPath();
-        ctx.ellipse(216, 286, 15, 8.5, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Cute happy smile
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 4.2;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(178, 302, 17, 0.18 * Math.PI, 0.78 * Math.PI);
-        ctx.stroke();
-
-        // Piggy snout
-        const snoutGrad = ctx.createLinearGradient(126, 266, 176, 314);
-        snoutGrad.addColorStop(0, "#fbd5d8");
-        snoutGrad.addColorStop(1, "#e3949b");
-        ctx.fillStyle = snoutGrad;
-        ctx.strokeStyle = "#3a2224";
-        ctx.lineWidth = 5.5;
-        ctx.beginPath();
-        ctx.ellipse(150, 290, 25, 22, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // Nostrils
-        ctx.fillStyle = "#6c393e";
-        ctx.beginPath();
-        ctx.ellipse(142, 290, 3.6, 5.8, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(156, 289, 3.6, 5.8, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        // 10. Subtle sage-green Thai text "งบ" stamped on the piggy bank's side
-        ctx.save();
-        ctx.translate(310, 284);
-        ctx.rotate(-0.06);
-        ctx.fillStyle = "#5f7858";
-        ctx.font = "700 44px 'Prompt', sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("งบ", 0, 0);
-        ctx.restore();
-
-        // 11. Foreground gold coins resting on the sage leaves
-        drawBaseCoin(194, 424, 24, 9.5);
-        drawBaseCoin(296, 422, 25, 9.5);
-        drawBaseCoin(354, 408, 20, 8);
-
-        const iconDataUrl = canvas.toDataURL("image/png");
-        const appleLink = document.getElementById("appleTouchIcon");
-        const favLink = document.getElementById("favIcon");
-        if (appleLink) appleLink.href = iconDataUrl;
-        if (favLink) favLink.href = iconDataUrl;
-
-        const manifestObj = {
-          name: "BUDGET CC — งบประมาณประจำเดือน",
-          short_name: "BUDGET CC",
-          start_url: ".",
-          display: "standalone",
-          background_color: "#0a0c0a",
-          theme_color: "#0a0c0a",
-          icons: [
-            {
-              src: iconDataUrl,
-              sizes: "512x512",
-              type: "image/png",
-              purpose: "any maskable"
-            }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestEl = document.getElementById("pwaManifestLink");
-        if (manifestEl) manifestEl.href = manifestUrl;
-      } catch (err) {
-        // Ignore canvas/blob errors inside restricted frames
-      }
-    })();
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="faviconIcon" rel="icon" type="image/png" href="" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0a0c0a;
-      --card: #121512;
-      --card-2: #181c18;
-      --line: #263029;
-      --ink: #f1f5f1;
-      --sub: #9aa79c;
-      --sage: #6d8558;
-      --sage-bright: #a3b899;
-      --sage-dark: #495b3a;
-      --sage-soft: rgba(163, 184, 153, 0.16);
-      --ok: #78a866;
-      --warn: #e5a95c;
-      --bad: #d45b5b;
-      --radius: 14px;
-      --safe-top: env(safe-area-inset-top, 16px);
-      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --bg-canvas: #0a0c0a;
+      --bg-card: #121512;
+      --bg-elevated: #181c18;
+      --bg-input: #0f120f;
+      --border-subtle: #263029;
+      --border-strong: #37463a;
+      --sage-main: #a3b899;
+      --sage-deep: #6d8558;
+      --sage-soft: rgba(163, 184, 153, 0.14);
+      --expense-accent: #e5a95c;
+      --expense-soft: rgba(229, 169, 92, 0.14);
+      --danger-accent: #d4845b;
+      --text-primary: #eef2ec;
+      --text-secondary: #9ba696;
+      --text-muted: #6c7768;
+      --font-sans: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
     }
 
-    *, *::before, *::after {
+    * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      max-width: 100%;
-      min-width: 0;
-    }
-
-    html,
-    body {
-      max-width: 100%;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      overflow-x: hidden;
-      overscroll-behavior-x: none;
-      -webkit-text-size-adjust: 100%;
-      background: var(--bg);
-    }
-
-    body {
-      font-family: "Prompt", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
-      font-size: 0.94rem;
-      line-height: 1.5;
-      letter-spacing: 0.01em;
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-text-size-adjust: 100%;
+      line-height: 1.45;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 84px);
+      padding-left: 14px;
+      padding-right: 14px;
+    }
+
     .mono {
-      font-family: "JetBrains Mono", monospace;
+      font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
     }
 
-    .app-shell,
-    .wrap {
-      max-width: 960px;
-      width: 100%;
-      margin: 0 auto;
-      padding-left: 12px;
-      padding-right: 12px;
-      padding-top: calc(env(safe-area-inset-top, 16px) + 12px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 16px) + 84px);
-    }
-
-    /* Auto-dismissing top toast banner */
-    .top-toast {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 12px) + 8px);
-      left: 12px;
-      right: 12px;
-      max-width: 540px;
-      margin: 0 auto;
-      z-index: 100;
-      background: var(--card-2);
-      color: var(--ink);
-      border: 1.5px solid var(--sage-bright);
-      border-radius: 999px;
-      padding: 8px 12px;
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-      opacity: 1;
-      transform: translateY(0);
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      gap: 10px;
+      margin-bottom: 12px;
     }
 
-    .top-toast.is-fading {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
-
-    .top-toast-left {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .top-toast-badge {
-      background: var(--sage);
-      color: #0a0c0a;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .top-toast-msg {
-      color: var(--ink);
-      font-weight: 500;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      gap: 10px;
       min-width: 0;
     }
 
-    .top-toast-close {
-      background: transparent;
-      border: none;
-      color: var(--sub);
-      font-size: 0.85rem;
-      min-width: 34px;
-      min-height: 34px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
-
-    /* Compact iOS Safe-Area Header */
-    .topbar,
-    .head {
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #1b221c, #111511);
+      border: 1px solid var(--border-strong);
       display: flex;
-      flex-wrap: nowrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      width: 100%;
-    }
-
-    .brand-lockup {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--card-2);
-      color: var(--sage-bright);
-      border: 1.5px solid var(--sage);
-      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.74rem;
+      font-family: var(--font-mono);
       font-weight: 700;
+      font-size: 13px;
+      color: var(--sage-main);
       flex-shrink: 0;
     }
 
-    .brand-text-wrap {
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-
-    .head h1 {
-      font-size: clamp(0.98rem, 4.1vw, 1.2rem);
+    .brand-title {
+      font-size: 17px;
       font-weight: 700;
-      color: var(--ink);
-      letter-spacing: 0.02em;
-      line-height: 1.15;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 0.3px;
+      color: var(--text-primary);
+      line-height: 1.2;
     }
 
-    .head h1 span.sage-accent {
-      color: var(--sage-bright);
+    .brand-title span {
+      color: var(--sage-main);
     }
 
     .brand-sub {
-      font-size: clamp(0.68rem, 2.7vw, 0.76rem);
-      color: var(--sub);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 11px;
+      color: var(--text-secondary);
     }
 
-    .head-actions {
+    .header-actions {
       display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 4px;
+      align-items: center;
+      gap: 6px;
       flex-shrink: 0;
-      max-width: 48%;
     }
 
-    @media (min-width: 560px) {
-      .head-actions {
-        flex-direction: row;
-        align-items: center;
-        gap: 8px;
-        max-width: none;
-      }
-    }
-
-    .mode-pill {
+    .room-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px;
+      gap: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
       border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      font-size: 0.68rem;
-      color: var(--sub);
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
     }
 
-    .dot-offline {
+    .status-dot {
       width: 7px;
       height: 7px;
-      border-radius: 999px;
-      background: var(--ok);
-      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--sage-main);
+      display: inline-block;
     }
 
-    .dot-online {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--sage-bright);
-      flex-shrink: 0;
+    .status-dot.online {
+      background: #6ee7b7;
+      box-shadow: 0 0 8px rgba(110, 231, 183, 0.6);
     }
 
-    .dot-syncing {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      background: var(--warn);
-      flex-shrink: 0;
-    }
-
-    .room-chip-btn {
-      min-height: 34px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--sage-bright);
-      color: var(--ink);
-      font-size: 0.74rem;
-      font-weight: 700;
-      max-width: 100%;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Horizontal Month Selector Strip (Dec2026 + เพิ่มเดือน) */
-    .months {
+    .months-bar {
       display: flex;
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      overflow-y: hidden;
-      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
       scrollbar-width: none;
-      padding: 2px 0 8px;
-      margin-bottom: 8px;
-      width: 100%;
-      min-height: 48px;
     }
 
-    .months::-webkit-scrollbar {
+    .months-bar::-webkit-scrollbar {
       display: none;
     }
 
     .m-chip {
       display: inline-flex;
       align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 3px;
       flex-shrink: 0;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      min-height: 40px;
-      overflow: hidden;
     }
 
     .m-chip.active {
       background: var(--sage-soft);
-      border-color: var(--sage-bright);
+      border-color: var(--sage-main);
     }
 
     .m-select-btn {
-      min-height: 38px;
-      padding: 6px 10px 6px 14px;
-      border: none;
-      border-radius: 0;
       background: transparent;
-      color: var(--sub);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.84rem;
-      font-weight: 700;
-      white-space: nowrap;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
     }
 
     .m-chip.active .m-select-btn {
-      color: #edf7e6;
+      color: var(--text-primary);
     }
 
     .m-del-btn {
-      min-width: 32px;
-      min-height: 38px;
-      padding: 6px 10px 6px 4px;
-      border: none;
-      border-radius: 0;
       background: transparent;
-      color: var(--sub);
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .m-del-btn:hover {
-      color: var(--bad);
-    }
-
-    .m-del-btn.confirming {
-      background: rgba(212, 91, 91, 0.2);
-      color: #ffb3b3;
-      padding: 6px 10px;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 4px 8px 4px 2px;
+      cursor: pointer;
     }
 
     .m-add-pill {
-      flex-shrink: 0;
-      min-height: 40px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px dashed var(--sage-bright);
-      color: var(--sage-bright);
-      font-size: 0.84rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .m-add-pill:hover {
-      background: var(--sage-soft);
-    }
-
-    button, input, select, textarea {
-      font-family: inherit;
-      font-size: 16px;
-      color: var(--ink);
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      padding: 10px 12px;
-      min-height: 44px;
-      max-width: 100%;
-    }
-
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--sage-bright);
-    }
-
-    button {
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 0.9rem;
-      transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
-    }
-
-    button:hover {
-      border-color: var(--sage-bright);
-    }
-
-    .btn-sage {
-      background: var(--sage);
-      border-color: var(--sage-bright);
-      color: #0a0c0a;
-      font-weight: 700;
-    }
-
-    .btn-sage:hover {
-      background: var(--sage-bright);
-      color: #0a0c0a;
-    }
-
-    .btn-danger-soft {
-      background: rgba(212, 91, 91, 0.14);
-      border-color: rgba(212, 91, 91, 0.45);
-      color: #f6b0b0;
-      font-weight: 700;
-    }
-
-    .btn-rainbow-tactile {
-      background: linear-gradient(135deg, var(--sage-bright), var(--sage));
-      color: #0a0c0a;
-      border: 1px solid var(--sage-bright);
-      font-weight: 700;
-    }
-
-    /* Compact 3-metric top summary strip: รายรับรวม / รายจ่ายรวม / คงเหลือสุทธิ */
-    .overview-strip {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-      width: 100%;
-    }
-
-    .overview-box {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 10px 8px;
-      min-width: 0;
-    }
-
-    .overview-label {
-      font-size: 0.72rem;
-      color: var(--sub);
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .overview-val {
-      font-size: clamp(14px, 4vw, 18px);
-      font-weight: 700;
-      margin-top: 2px;
-      line-height: 1.2;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      gap: 4px;
+      background: var(--bg-elevated);
+      border: 1px dashed var(--sage-deep);
+      color: var(--sage-main);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .card {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
       padding: 14px;
       margin-bottom: 12px;
-      width: 100%;
     }
 
-    .pos { color: var(--ok); }
-    .neg { color: var(--bad); }
-    .warn-txt { color: var(--warn); }
-    .sage-txt { color: var(--sage-bright); }
-    .kpi-sub {
-      font-size: 0.78rem;
-      color: var(--sub);
-      overflow-wrap: anywhere;
-    }
-
-    .card-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    /* Prominent segmented tabs for รายจ่าย and รายได้ showing live totals */
-    .seg-tabs {
+    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 6px;
       margin-bottom: 12px;
-      width: 100%;
     }
 
-    .seg-btn {
-      min-height: 54px;
-      border-radius: 11px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      color: var(--sub);
-      font-weight: 700;
-      padding: 8px 10px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
+    .sum-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 9px;
       min-width: 0;
     }
 
-    .seg-btn-title {
-      font-size: 0.92rem;
-      line-height: 1.2;
+    .sum-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
     }
 
-    .seg-btn-sub {
-      font-size: 0.8rem;
-      opacity: 0.95;
-      line-height: 1.2;
+    .sum-val {
+      font-family: var(--font-mono);
+      font-size: clamp(13px, 3.8vw, 16px);
+      font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 100%;
+    }
+
+    .val-inc { color: var(--sage-main); }
+    .val-exp { color: var(--expense-accent); }
+    .val-net { color: var(--text-primary); }
+    .val-neg { color: var(--danger-accent); }
+
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
     }
 
     .seg-btn.active-exp {
-      background: rgba(214, 158, 82, 0.18);
-      border-color: rgba(214, 158, 82, 0.7);
-      color: #ffd8a6;
+      background: var(--expense-soft);
+      border-color: var(--expense-accent);
+      color: var(--text-primary);
     }
 
     .seg-btn.active-inc {
       background: var(--sage-soft);
-      border-color: var(--sage-bright);
-      color: #dff5ce;
+      border-color: var(--sage-main);
+      color: var(--text-primary);
     }
 
-    /* Proportional donut chart ("แผนภูมิวงกลมสัดส่วน") */
-    .donut-layout {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 14px;
-      align-items: center;
-      width: 100%;
-    }
-
-    .donut-stage {
-      position: relative;
-      width: 176px;
-      height: 176px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .donut-svg {
-      width: 176px;
-      height: 176px;
+    .seg-title {
+      font-size: 13px;
+      font-weight: 700;
       display: block;
     }
 
-    .donut-seg {
-      cursor: pointer;
+    .seg-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sec-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .sec-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .donut-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .donut-box {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .donut-center {
       position: absolute;
-      inset: 36px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       text-align: center;
-      padding: 8px;
       pointer-events: none;
+      max-width: 112px;
     }
 
-    .donut-center-label {
-      font-size: 0.68rem;
-      color: var(--sub);
-      line-height: 1.2;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .donut-center-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
     }
 
     .donut-center-val {
-      font-size: 0.92rem;
+      font-family: var(--font-mono);
+      font-size: 15px;
       font-weight: 700;
-      color: var(--ink);
-      line-height: 1.25;
-      margin-top: 2px;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      color: var(--text-primary);
+      margin: 2px 0;
     }
 
-    .donut-center-pct {
-      font-size: 0.7rem;
-      color: var(--sage-bright);
-      margin-top: 2px;
-      line-height: 1.15;
+    .donut-center-cnt {
+      font-size: 11px;
+      color: var(--text-muted);
     }
 
-    .donut-legend {
+    .legend-list {
+      width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      width: 100%;
+      gap: 6px;
     }
 
-    .donut-legend-item {
+    .legend-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
       border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .pct-pill {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+    }
+
+    .items-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .btn-sage {
+      background: linear-gradient(135deg, var(--sage-main), var(--sage-deep));
+      color: #0b0e0b;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .donut-legend-item.is-highlighted {
-      border-color: var(--sage-bright);
-      background: var(--sage-soft);
-    }
-
-    .donut-legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .donut-swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .donut-legend-name {
-      font-size: 0.86rem;
-      font-weight: 500;
-      color: var(--ink);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .donut-legend-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      font-size: 0.84rem;
-    }
-
-    .donut-pct-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--sub);
-      white-space: nowrap;
-    }
-
-    .donut-amt-txt {
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    /* Clean scannable item rows (no +100 / -100 step buttons) */
-    .item-cards-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .item-row {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .item-row-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .item-row-info {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-icon-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: var(--sage-bright);
-    }
-
-    .item-icon-badge.exp-badge {
-      color: var(--warn);
-    }
-
-    .item-row-text {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .item-row-title {
-      font-size: 0.94rem;
+    .btn-ghost {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 600;
-      color: var(--ink);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      cursor: pointer;
     }
 
-    .item-row-note-preview {
-      font-size: 0.74rem;
-      color: var(--sub);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      margin-top: 2px;
-    }
-
-    .item-row-right {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .item-amount-badge {
-      font-size: 0.92rem;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      white-space: nowrap;
-    }
-
-    .item-action-btn {
-      min-width: 42px;
-      min-height: 38px;
-      padding: 5px 9px;
-      border-radius: 9px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      background: var(--card);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
-
-    .item-action-btn.active-edit {
-      border-color: var(--sage-bright);
-      background: var(--sage-soft);
-      color: #dff5ce;
-    }
-
-    .item-del-btn {
-      min-width: 40px;
-      min-height: 38px;
-      border-radius: 9px;
-      background: rgba(212, 91, 91, 0.12);
-      border: 1px solid rgba(212, 91, 91, 0.36);
-      color: #f4a4a4;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 5px 8px;
-    }
-
-    .item-editor-drawer {
-      background: var(--card);
-      border: 1px solid var(--line);
+    .btn-danger-soft {
+      background: rgba(212, 132, 91, 0.14);
+      color: var(--danger-accent);
+      border: 1px solid rgba(212, 132, 91, 0.35);
       border-radius: 10px;
-      padding: 10px;
+      padding: 7px 11px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .item-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 2px;
     }
 
-    .editor-grid-2 {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: 8px;
+    .item-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 11px 12px;
     }
 
-    @media (min-width: 540px) {
-      .editor-grid-2 {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    .editor-field-label {
-      font-size: 0.74rem;
-      color: var(--sub);
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .editor-input {
-      width: 100%;
-      min-height: 44px;
-      padding: 8px 10px;
-      border-radius: 9px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      font-size: 16px;
-    }
-
-    /* Topic selector chips with SVG icons */
-    .topic-chips-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 4px;
-      width: 100%;
-    }
-
-    .topic-chip-btn {
-      min-height: 36px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      color: var(--sub);
-      font-size: 0.8rem;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
-    .topic-chip-btn.is-selected {
-      background: var(--sage-soft);
-      border-color: var(--sage-bright);
-      color: #e7f6dc;
-      font-weight: 700;
-    }
-
-    .topic-chip-btn svg,
-    .item-icon-badge svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
-
-    /* Clean Modal Overlays (no jittery height transitions on iOS) */
-    .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(5, 7, 5, 0.84);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      padding: calc(env(safe-area-inset-top, 12px) + 16px) 14px calc(env(safe-area-inset-bottom, 12px) + 24px);
-    }
-
-    .drawer-panel {
-      width: 100%;
-      max-width: 540px;
-      background: var(--card);
-      border: 1.5px solid var(--sage-bright);
-      border-radius: 18px;
-      padding: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      max-height: 85vh;
-      overflow-y: auto;
-    }
-
-    .drawer-head {
+    .item-main {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .drawer-title {
-      font-size: 1.04rem;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .drawer-close-btn {
-      min-width: 40px;
-      min-height: 40px;
-      border-radius: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      color: var(--sub);
-      font-weight: 700;
-    }
-
-    .saved-rooms-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .saved-room-chip {
-      min-height: 36px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      color: var(--ink);
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
-
-    .saved-room-chip.is-active {
-      background: var(--sage-soft);
-      border-color: var(--sage-bright);
-      color: #e6f6da;
-    }
-
-    /* Summary & Tools */
-    .sum-month-card {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
       cursor: pointer;
     }
 
-    .sum-month-card:hover {
-      border-color: var(--sage-bright);
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .tool-row {
+    .item-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--sage-main);
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-note {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-amt {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .item-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-drawer.open {
+      display: flex;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .input-box, .select-box {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      outline: none;
+    }
+
+    .input-box:focus, .select-box:focus {
+      border-color: var(--sage-main);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .chips-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .topic-chip {
+      display: inline-flex;
       align-items: center;
-      width: 100%;
+      gap: 5px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      color: var(--text-primary);
+      cursor: pointer;
     }
 
-    .json-area {
-      width: 100%;
-      min-height: 130px;
-      font-size: 0.82rem;
-      line-height: 1.45;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px;
-      resize: vertical;
+    .topic-chip.selected {
+      background: var(--sage-soft);
+      border-color: var(--sage-main);
+      color: var(--sage-main);
+      font-weight: 600;
     }
 
-    /* Bottom navigation bar */
+    .chip-del {
+      color: var(--text-muted);
+      margin-left: 3px;
+      font-size: 11px;
+      padding: 0 2px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 5, 0.82);
+      z-index: 60;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 16px;
+      margin: auto 0;
+    }
+
     .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
+      background: rgba(12, 15, 12, 0.96);
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 14px calc(env(safe-area-inset-bottom, 8px) + 6px);
       z-index: 40;
-      padding: 8px 14px calc(env(safe-area-inset-bottom, 8px) + 8px);
-      background: rgba(10, 12, 10, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid #222822;
     }
 
     .bottom-nav-inner {
-      max-width: 452px;
-      width: 100%;
+      max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(3, 1fr);
       gap: 8px;
     }
 
-    .nav-item-btn {
-      min-height: 44px;
-      border-radius: 12px;
+    .nav-btn {
       background: transparent;
       border: 1px solid transparent;
-      color: var(--sub);
-      font-size: 0.84rem;
+      border-radius: 12px;
+      padding: 9px 6px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 600;
-      padding: 6px 8px;
-      width: 100%;
+      cursor: pointer;
     }
 
-    .nav-item-btn.active {
-      background: var(--sage-soft);
-      border-color: var(--sage-bright);
-      color: var(--ink);
-      font-weight: 700;
+    .nav-btn.active {
+      background: var(--bg-elevated);
+      border-color: var(--border-strong);
+      color: var(--sage-main);
     }
 
-    .hide {
-      display: none !important;
+    .view-pane {
+      display: none;
+    }
+
+    .view-pane.active {
+      display: block;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      padding: 20px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--sage-main);
+      color: var(--text-primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      z-index: 90;
+      display: none;
     }
   </style>
 </head>
 <body>
-  <div class="wrap app-shell">
-    <!-- Auto-dismissing top toast banner -->
-    <div id="topToast" class="top-toast hide" role="status" aria-live="polite">
-      <div class="top-toast-left">
-        <span class="top-toast-badge" id="topToastBadge">สำเร็จ ✓</span>
-        <span class="top-toast-msg" id="topToastMsg"></span>
-      </div>
-      <button type="button" id="closeToastBtn" class="top-toast-close" aria-label="ปิดแจ้งเตือน">✕</button>
-    </div>
+  <div id="toast" class="toast">บันทึกแล้ว</div>
 
-    <!-- Header -->
-    <header class="head topbar">
-      <div class="brand-lockup">
-        <div class="brand-mark" aria-hidden="true">฿CC</div>
-        <div class="brand-text-wrap">
-          <h1>BUDGET <span class="sage-accent">CC</span></h1>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">฿CC</div>
+        <div>
+          <div class="brand-title">BUDGET <span>CC</span></div>
           <div class="brand-sub">งบประมาณประจำเดือน</div>
         </div>
       </div>
-      <div class="head-actions">
-        <button type="button" id="openRoomConnectBtn" class="room-chip-btn mono" aria-label="เชื่อมต่อห้องรหัส">
-          <span>ห้อง:</span>
-          <span id="headerRoomCodeLabel">MAIN-CC</span>
+      <div class="header-actions">
+        <button type="button" class="room-pill" id="openRoomBtn">
+          <span class="status-dot" id="syncDot"></span>
+          <span>ห้อง: <strong class="mono" id="currentRoomLabel">CHOP27</strong></span>
         </button>
-        <div class="mode-pill mono" id="syncStatusPill">
-          <span class="dot-offline" id="syncStatusDot"></span>
-          <span id="syncStatusText">ออฟไลน์ • บันทึกในเครื่อง</span>
-        </div>
       </div>
     </header>
 
-    <!-- Month selector strip (populated with active month chips + '+ เพิ่มเดือน' pill) -->
-    <nav class="months" id="monthBar" aria-label="เลือกเดือนงบประมาณ"></nav>
+    <div class="months-bar" id="monthsBar"></div>
 
-    <!-- Add month inline panel -->
-    <div class="card hide" id="addMonthCard">
-      <div class="card-title">
-        <span>เพิ่มเดือนงบประมาณใหม่</span>
-        <button type="button" id="closeAddMonthBtn" class="drawer-close-btn" aria-label="ปิด">✕</button>
+    <div class="card" id="addMonthPanel" style="display:none;">
+      <div class="sec-head">
+        <span class="sec-title">เพิ่มเดือนงบประมาณใหม่</span>
+        <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
       </div>
-      <form id="addMonthForm">
-        <div class="editor-grid-2" style="margin-bottom:10px;">
-          <div>
-            <label for="newMonthName" class="editor-field-label">ชื่อเดือน (เช่น Jan2027, Feb2027)</label>
-            <input type="text" id="newMonthName" class="editor-input" required placeholder="Jan2027" />
-          </div>
-          <div>
-            <label for="cloneFromMonth" class="editor-field-label">คัดลอกโครงรายการจาก</label>
-            <select id="cloneFromMonth" class="editor-input"></select>
-          </div>
-        </div>
-        <button type="submit" class="btn-sage btn-rainbow-tactile" style="width:100%;">สร้างเดือนใหม่</button>
-      </form>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Jan2027, Feb2027)</label>
+        <input type="text" id="newMonthInput" class="input-box" placeholder="Jan2027" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="cloneMonthSelect">คัดลอกโครงรายการจาก</label>
+        <select id="cloneMonthSelect" class="select-box"></select>
+      </div>
+      <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
     </div>
 
-    <!-- PRIMARY VIEW 1: Monthly Budget (รายเดือน) -->
-    <section id="monthSection">
-      <!-- Compact 3-metric top summary strip -->
-      <div class="overview-strip mono" aria-label="สรุปยอดเดือนนี้">
-        <div class="overview-box">
-          <div class="overview-label">รายรับรวม</div>
-          <div class="overview-val pos" id="mIncTotal">฿0</div>
+    <main id="viewMonthly" class="view-pane active">
+      <section class="summary-grid">
+        <div class="sum-box">
+          <div class="sum-label">รายรับรวม</div>
+          <div class="sum-val val-inc" id="sumIncome">฿0</div>
         </div>
-        <div class="overview-box">
-          <div class="overview-label">รายจ่ายรวม</div>
-          <div class="overview-val warn-txt" id="mExpTotal">฿0</div>
+        <div class="sum-box">
+          <div class="sum-label">รายจ่ายรวม</div>
+          <div class="sum-val val-exp" id="sumExpense">฿0</div>
         </div>
-        <div class="overview-box">
-          <div class="overview-label">คงเหลือสุทธิ</div>
-          <div class="overview-val pos" id="mNetRemain">฿0</div>
+        <div class="sum-box">
+          <div class="sum-label">คงเหลือสุทธิ</div>
+          <div class="sum-val val-net" id="sumNet">฿0</div>
         </div>
-      </div>
+      </section>
 
-      <!-- Prominent segmented tabs for รายจ่าย and รายได้ showing live totals -->
-      <div class="seg-tabs" role="tablist" aria-label="สลับหมวดรายจ่ายและรายได้">
-        <button type="button" id="segExpBtn" class="seg-btn active-exp" role="tab" aria-selected="true">
-          <span class="seg-btn-title">รายจ่าย (<span id="segExpCount" class="mono">0</span>)</span>
-          <span class="seg-btn-sub mono" id="segExpTotalSub">฿0</span>
+      <section class="seg-tabs">
+        <button type="button" class="seg-btn active-exp" id="tabExpenseBtn">
+          <span class="seg-title" id="tabExpTitle">รายจ่าย (0)</span>
+          <span class="seg-sub val-exp" id="tabExpSub">฿0</span>
         </button>
-        <button type="button" id="segIncBtn" class="seg-btn" role="tab" aria-selected="false">
-          <span class="seg-btn-title">รายได้ (<span id="segIncCount" class="mono">0</span>)</span>
-          <span class="seg-btn-sub mono" id="segIncTotalSub">฿0</span>
+        <button type="button" class="seg-btn" id="tabIncomeBtn">
+          <span class="seg-title" id="tabIncTitle">รายได้ (0)</span>
+          <span class="seg-sub val-inc" id="tabIncSub">฿0</span>
         </button>
-      </div>
+      </section>
 
-      <!-- Proportional Donut Chart ("แผนภูมิวงกลมสัดส่วน") for selected month & active mode -->
-      <div class="card" id="donutChartCard">
-        <div class="card-title">
-          <span>แผนภูมิวงกลมสัดส่วน</span>
-          <span id="donutModeBadge" class="mono sage-txt" style="font-size:0.82rem;">รายจ่าย • Dec2026</span>
+      <section class="card">
+        <div class="sec-head">
+          <span class="sec-title">แผนภูมิวงกลมสัดส่วน</span>
+          <span class="sec-meta" id="donutMeta">รายจ่าย • Dec2026</span>
         </div>
-        <div id="donutChartBody"></div>
-      </div>
-
-      <!-- Active section list & trigger to open Add Item modal/drawer -->
-      <div class="card">
-        <div class="card-title">
-          <span id="activeSectionHeading" class="warn-txt mono">รายจ่าย</span>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="activeSectionTotal" class="mono" style="font-size:0.9rem;color:var(--ink);">฿0</span>
-            <button type="button" id="openAddItemDrawerBtn" class="btn-sage btn-rainbow-tactile" style="min-height:40px;padding:6px 12px;font-size:0.86rem;">
-              + เพิ่มรายการ
-            </button>
+        <div class="donut-wrap">
+          <div class="donut-box">
+            <svg id="donutSvg" width="176" height="176" viewBox="0 0 176 176"></svg>
+            <div class="donut-center">
+              <div class="donut-center-lbl" id="donutCenterLbl">รวมรายจ่าย</div>
+              <div class="donut-center-val" id="donutCenterVal">฿0</div>
+              <div class="donut-center-cnt" id="donutCenterCnt">0 รายการ</div>
+            </div>
           </div>
+          <div class="legend-list" id="donutLegend"></div>
         </div>
+      </section>
 
-        <div class="item-cards-list" id="itemCardsList"></div>
+      <section class="card">
+        <div class="items-head">
+          <div>
+            <span class="sec-title" id="listHeading" style="color:var(--expense-accent);">รายจ่าย</span>
+            <span class="mono" id="listTotalBadge" style="margin-left:8px;font-size:13px;color:var(--text-secondary);">฿0</span>
+          </div>
+          <button type="button" class="btn-sage" id="openAddDrawerBtn">+ เพิ่มรายการ</button>
+        </div>
+        <div class="item-list" id="itemList"></div>
+      </section>
+    </main>
+
+    <section id="viewOverview" class="view-pane">
+      <div class="card">
+        <div class="sec-head">
+          <span class="sec-title">สรุปภาพรวมทุกเดือน</span>
+          <span class="sec-meta mono" id="ovRoomTag">CHOP27</span>
+        </div>
+        <div id="overviewList" class="item-list"></div>
       </div>
     </section>
 
-    <!-- PRIMARY VIEW 2: สรุปภาพรวม -->
-    <section id="summarySection" class="hide">
-      <div class="overview-strip mono">
-        <div class="overview-box">
-          <div class="overview-label">รายรับรวม</div>
-          <div class="overview-val pos" id="sIncTotal">฿0</div>
-        </div>
-        <div class="overview-box">
-          <div class="overview-label">รายจ่ายรวม</div>
-          <div class="overview-val warn-txt" id="sExpTotal">฿0</div>
-        </div>
-        <div class="overview-box">
-          <div class="overview-label">คงเหลือสุทธิ</div>
-          <div class="overview-val pos" id="sNetTotal">฿0</div>
-        </div>
-      </div>
-
+    <section id="viewTools" class="view-pane">
       <div class="card">
-        <div class="card-title">
-          <span>สรุปรายเดือน</span>
-          <span class="mono sage-txt" style="font-size:0.8rem;" id="sMonthCount">0 เดือน</span>
+        <div class="sec-head">
+          <span class="sec-title">สำรองและกู้คืนข้อมูล (JSON)</span>
+          <span class="sec-meta mono" id="toolsRoomTag">CHOP27</span>
         </div>
-        <div id="summaryMonthCards"></div>
-      </div>
-    </section>
-
-    <!-- PRIMARY VIEW 3: เครื่องมือ (Room Code, Firebase Config, JSON Backup/Restore & Reset) -->
-    <section id="toolsSection" class="hide">
-      <div class="card">
-        <div class="card-title">
-          <span>เชื่อมต่อห้อง / รหัสซิงก์</span>
-          <button type="button" id="toolsOpenRoomModalBtn" class="btn-sage" style="min-height:38px;padding:6px 12px;font-size:0.82rem;">เปิดหน้าต่างห้อง</button>
-        </div>
-        <p class="kpi-sub" style="margin-bottom:10px;">
-          ห้องปัจจุบัน: <strong id="toolsRoomCodeText" class="mono sage-txt">MAIN-CC</strong> • ใช้รหัสห้องเดียวกันเพื่อแยกหรือเชื่อมข้อมูลระหว่างเครื่อง
+        <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
+          ส่งออกข้อมูลของห้องปัจจุบันเป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
         </p>
-        <div class="saved-rooms-list" id="toolsSavedRoomsList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>ตั้งค่า Firebase Config (ซิงก์ข้ามอุปกรณ์จริง)</span></div>
-        <p class="kpi-sub" style="margin-bottom:8px;">
-          หากไม่ได้ใส่ Firebase Config แอปจะทำงานแบบออฟไลน์ในเครื่อง (<code>localStorage</code>) ทันที เมื่อวาง JSON ของ Firebase แล้วกดเชื่อมต่อ จะซิงก์รหัสห้องผ่าน Firestore อัตโนมัติ
-        </p>
-        <textarea id="firebaseConfigInput" class="json-area mono" style="min-height:92px;margin-bottom:8px;" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-        <div class="tool-row">
-          <button type="button" id="saveFirebaseConfigBtn" class="btn-sage">บันทึกและเชื่อมต่อ Firebase</button>
-          <button type="button" id="clearFirebaseConfigBtn" class="btn-danger-soft">ล้างค่า Firebase</button>
+        <div class="row-2">
+          <button type="button" class="btn-sage" id="exportJsonBtn">Export (.json)</button>
+          <label class="btn-ghost" style="text-align:center;display:inline-block;">
+            Import (.json)
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </label>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>สำรองและกู้คืนข้อมูล JSON</span></div>
-        <p class="kpi-sub" style="margin-bottom:10px;">
-          ส่งออกหรือนำเข้าข้อมูลของห้องปัจจุบันเป็น JSON เพื่อสำรองไฟล์หรือย้ายเครื่องได้ทุกเมื่อ
-        </p>
-        <div class="tool-row" style="margin-bottom:10px;">
-          <button type="button" id="exportJsonBtn" class="btn-rainbow-tactile">ส่งออก JSON</button>
-          <button type="button" id="copyJsonBtn">คัดลอก JSON</button>
-          <button type="button" id="restoreJsonBtn" class="btn-sage">กู้คืนจากกล่อง JSON</button>
+        <div class="sec-head">
+          <span class="sec-title">ซิงก์ออนไลน์ Firebase (ไม่บังคับ)</span>
+          <span class="sec-meta" id="fbStatusText">โหมดออฟไลน์</span>
         </div>
-        <textarea id="jsonBackupBox" class="json-area mono" placeholder="กด 'ส่งออก JSON' หรือ 'คัดลอก JSON' เพื่อดูข้อมูล หรือวางโค้ด JSON สำรองที่นี่แล้วกด 'กู้คืนจากกล่อง JSON'..."></textarea>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span class="neg">รีเซ็ตข้อมูลเริ่มต้นของห้องนี้</span></div>
-        <p class="kpi-sub" style="margin-bottom:10px;">
-          คืนค่าข้อมูลตัวอย่างเริ่มต้นเฉพาะห้องรหัสที่กำลังเปิดอยู่ (กด 2 ครั้งเพื่อยืนยัน)
+        <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
+          วาง Firebase Config JSON เพื่อซิงก์ข้อมูลตามรหัสห้องข้ามอุปกรณ์ (เว้นว่างไว้เพื่อเก็บในเครื่องอย่างเดียว)
         </p>
-        <button type="button" id="resetSeedBtn" class="btn-danger-soft">รีเซ็ตเป็นข้อมูลเริ่มต้น</button>
+        <textarea id="firebaseCfgInput" class="input-box mono" rows="4" placeholder='{"apiKey":"...","databaseURL":"...","projectId":"..."}' style="font-size:12px;margin-bottom:8px;"></textarea>
+        <div class="row-2">
+          <button type="button" class="btn-sage" id="saveFbCfgBtn">บันทึกการซิงก์</button>
+          <button type="button" class="btn-danger-soft" id="clearFbCfgBtn">ตัดการเชื่อมต่อ</button>
+        </div>
       </div>
     </section>
   </div>
 
-  <!-- Add Item Modal / Drawer -->
-  <div id="addItemDrawer" class="drawer-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <span id="drawerTitle" class="drawer-title">เพิ่มรายการใหม่</span>
-        <button type="button" id="closeAddItemDrawerBtn" class="drawer-close-btn" aria-label="ปิดหน้าต่างเพิ่มรายการ">✕</button>
+  <div class="modal-backdrop" id="addItemModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title" id="addModalTitle">เพิ่มรายการรายจ่าย</span>
+        <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
       </div>
-      <form id="addItemForm" style="display:flex;flex-direction:column;gap:10px;">
+
+      <label class="field-label">เลือกหัวข้อด่วน (เฉพาะห้อง <span class="mono" id="chipRoomHint">CHOP27</span>)</label>
+      <div class="chips-wrap" id="topicChipsWrap"></div>
+
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่ของห้องนี้..." style="padding:8px 10px;font-size:14px;" />
+        <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="itemTitleInput">ชื่อรายการ</label>
+        <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น ค่าน้ำมัน, เงินเดือน" />
+      </div>
+
+      <div class="row-2" style="margin-bottom:12px;">
         <div>
-          <label for="drawerSectionSelect" class="editor-field-label">หมวดหมู่</label>
-          <select id="drawerSectionSelect" class="editor-input">
-            <option value="expenses">รายจ่าย</option>
-            <option value="incomes">รายได้</option>
-          </select>
+          <label class="field-label" for="itemAmountInput">จำนวนเงิน (บาท)</label>
+          <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
         </div>
         <div>
-          <span class="editor-field-label">เลือกหัวข้อด่วน (หรือพิมพ์เองด้านล่าง)</span>
-          <div id="drawerTopicChips" class="topic-chips-wrap"></div>
+          <label class="field-label" for="itemNoteInput">โน้ตสั้นๆ (ถ้ามี)</label>
+          <input type="text" id="itemNoteInput" class="input-box" placeholder="รายละเอียดเพิ่มเติม" />
         </div>
-        <div>
-          <label for="itemNameInput" class="editor-field-label">ชื่อรายการ</label>
-          <input type="text" id="itemNameInput" class="editor-input" placeholder="เลือกหัวข้อด้านบน หรือพิมพ์ชื่อรายการเอง..." required />
-        </div>
-        <div>
-          <label for="itemAmountInput" class="editor-field-label">จำนวนเงิน (฿)</label>
-          <input type="number" inputmode="decimal" step="any" id="itemAmountInput" class="editor-input mono" placeholder="0" />
-        </div>
-        <div>
-          <label for="itemNoteInput" class="editor-field-label">โน้ตเพิ่มเติม (ไม่บังคับ)</label>
-          <input type="text" id="itemNoteInput" class="editor-input" placeholder="รายละเอียดหรือหมายเหตุ..." />
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px;">
-          <button type="button" id="cancelAddItemBtn" style="width:100%;">ยกเลิก</button>
-          <button type="submit" class="btn-sage btn-rainbow-tactile" style="width:100%;">บันทึกรายการ</button>
-        </div>
-      </form>
+      </div>
+
+      <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
     </div>
   </div>
 
-  <!-- Room Code / Connect Modal ("เชื่อมต่อข้อมูล / สร้างห้องรหัส") -->
-  <div id="roomConnectModal" class="drawer-backdrop hide" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
-    <div class="drawer-panel">
-      <div class="drawer-head">
-        <span id="roomModalTitle" class="drawer-title">เชื่อมต่อข้อมูล / ห้องรหัส</span>
-        <button type="button" id="closeRoomModalBtn" class="drawer-close-btn" aria-label="ปิดหน้าต่างห้อง">✕</button>
+  <div class="modal-backdrop" id="roomModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title">เชื่อมต่อ / สลับห้องข้อมูล</span>
+        <button type="button" class="btn-ghost" id="closeRoomModalBtn" style="padding:4px 10px;">✕</button>
       </div>
-
-      <p class="kpi-sub">
-        กรอกรหัสห้องปัจจุบันเพื่อเข้าหรือเชื่อมข้อมูลห้องนั้น หรือพิมพ์รหัสใหม่เพื่อสร้างห้องเองทันที (ข้อมูลแยกตามรหัสห้องและสำรองในเครื่องอัตโนมัติ)
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
+        แต่ละรหัสห้องแยกฐานข้อมูลและตัวเลือกรายรับ-รายจ่ายออกจากกันอิสระ (เช่น <strong>CHOP27</strong> ของคุณ และ <strong>BELL23</strong> ของแฟน)
       </p>
 
-      <form id="connectRoomForm" style="display:flex;flex-direction:column;gap:10px;">
-        <div>
-          <label for="roomCodeInput" class="editor-field-label">รหัสห้องปัจจุบัน / สร้างห้องใหม่</label>
-          <input type="text" id="roomCodeInput" class="editor-input mono" placeholder="เช่น MAIN-CC หรือ ROOM-PARTNER" required />
-        </div>
-        <div class="tool-row">
-          <button type="button" id="generateNewRoomCodeBtn" style="flex:1;">สุ่มรหัสห้องใหม่</button>
-          <button type="submit" class="btn-sage btn-rainbow-tactile" style="flex:2;">บันทึกและเชื่อมต่อห้องนี้</button>
-        </div>
-      </form>
-
-      <div>
-        <span class="editor-field-label">ห้องที่เคยเปิดใช้งานในเครื่องนี้ (กดเพื่อสลับ)</span>
-        <div id="modalSavedRoomsList" class="saved-rooms-list" style="margin-top:6px;"></div>
+      <div class="chips-wrap" style="margin-bottom:12px;">
+        <button type="button" class="topic-chip" data-preset-room="CHOP27">ห้อง: CHOP27 (ของผม)</button>
+        <button type="button" class="topic-chip" data-preset-room="BELL23">ห้อง: BELL23 (ของแฟน)</button>
       </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="roomCodeInput">รหัสห้องปัจจุบัน</label>
+        <input type="text" id="roomCodeInput" class="input-box mono" placeholder="CHOP27" style="text-transform:uppercase;font-weight:700;" />
+      </div>
+
+      <button type="button" class="btn-sage" id="saveRoomCodeBtn" style="width:100%;">บันทึกและเชื่อมต่อห้องนี้</button>
     </div>
   </div>
 
-  <!-- Bottom navigation bar -->
-  <nav class="bottom-nav" aria-label="แถบนำทางหลัก">
+  <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <button type="button" id="navMonthBtn" class="nav-item-btn active">รายเดือน</button>
-      <button type="button" id="navSummaryBtn" class="nav-item-btn">สรุปภาพรวม</button>
-      <button type="button" id="navToolsBtn" class="nav-item-btn">เครื่องมือ</button>
+      <button type="button" class="nav-btn active" data-view="viewMonthly">รายเดือน</button>
+      <button type="button" class="nav-btn" data-view="viewOverview">สรุปภาพรวม</button>
+      <button type="button" class="nav-btn" data-view="viewTools">เครื่องมือ</button>
     </div>
   </nav>
 
-  <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+  <script>
+    (function () {
+      "use strict";
 
-    const WORKSPACE_STORAGE_KEY = "budget_cc_room_workspace_v2";
-    const LEGACY_KEYS = ["budget_cc_data_v1", "budget_cc_data", "budget_cc_v1"];
-    const ROOM_ITEM_PREFIX = "budget_cc_room_";
-    const FIREBASE_CFG_STORAGE_KEY = "budget_cc_firebase_cfg_v1";
+      const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
+      const ROOM_DATA_PREFIX = "budget_cc_room_data_";
+      const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
+      const FB_CFG_KEY = "budget_cc_fb_cfg_v1";
+      const LEGACY_KEYS = ["budget_cc_room_workspace_v3", "budget_cc_room_workspace_v2", "budget_cc_data_v1", "budget_cc_data", "budget_cc_v1"];
 
-    const EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
-    const INCOME_TOPICS = ["เงินเดือน", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
+      const DEFAULT_ROOM = "CHOP27";
+      const PARTNER_ROOM = "BELL23";
 
-    const DONUT_PALETTE = [
-      "#a3b899",
-      "#e5a95c",
-      "#78a866",
-      "#d4845b",
-      "#89a36f",
-      "#c89d54",
-      "#6d8558",
-      "#b57b6b",
-      "#94ad88",
-      "#d99b66"
-    ];
+      const DEFAULT_EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
+      const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
+      const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
 
-    /**
-     * Create default monthly budget seed data for a room.
-     */
-    function createSeedMonths() {
-      return {
-        Dec2026: {
-          incomes: [
-            { id: "inc-1", name: "เงินเดือน", amount: 28000, note: "" },
-            { id: "inc-2", name: "โบนัส", amount: 5000, note: "" },
-            { id: "inc-3", name: "ฟรีแลนซ์", amount: 4200, note: "" },
-            { id: "inc-4", name: "ขายของ", amount: 2150, note: "" },
-            { id: "inc-5", name: "ดอกเบี้ย", amount: 250, note: "" }
-          ],
-          expenses: [
-            { id: "exp-1", name: "รถ", amount: 6500, note: "" },
-            { id: "exp-2", name: "กิน", amount: 4200, note: "" },
-            { id: "exp-3", name: "ซื้อของ", amount: 2450, note: "" },
-            { id: "exp-4", name: "น้ำมัน", amount: 1600, note: "" }
-          ]
-        }
-      };
-    }
+      const DONUT_COLORS = ["#a3b899", "#e5a95c", "#78a866", "#d4845b", "#89a36f", "#c89d54", "#6d8558", "#b57b6b", "#94ad88", "#d99b66"];
 
-    /**
-     * Normalize any raw month dictionary into clean { incomes: [], expenses: [] } entries.
-     */
-    function normalizeBudgetDb(raw) {
-      if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-        return createSeedMonths();
+      let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
+      let activeTab = "expense";
+      let activeMonth = "Dec2026";
+      let openDrawerId = null;
+
+      function normalizeRoom(code) {
+        const clean = String(code || DEFAULT_ROOM).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+        return clean || DEFAULT_ROOM;
       }
-      const source = raw.months && typeof raw.months === "object" ? raw.months : raw;
-      const out = {};
-      Object.keys(source).forEach((monthKey, mIdx) => {
-        const cleanKey = String(monthKey || "").trim();
-        if (!cleanKey) return;
-        const mObj = source[monthKey] || {};
-        const normList = (arr, prefix) => {
-          if (!Array.isArray(arr)) return [];
-          return arr.map((item, i) => ({
-            id: String(item && item.id ? item.id : `${prefix}-${mIdx}-${i}-${Date.now()}`),
-            name: String(item && item.name ? item.name : "รายการ").trim() || "รายการ",
-            amount: Number.isFinite(Number(item && item.amount)) ? Number(item.amount) : 0,
-            note: String(item && item.note ? item.note : "")
-          }));
-        };
-        out[cleanKey] = {
-          incomes: normList(mObj.incomes, "inc"),
-          expenses: normList(mObj.expenses, "exp")
-        };
-      });
-      return Object.keys(out).length ? out : createSeedMonths();
-    }
 
-    /**
-     * Normalize a room code string into an uppercase clean identifier.
-     */
-    function normalizeRoomCode(rawCode) {
-      const cleaned = String(rawCode || "")
-        .trim()
-        .toUpperCase()
-        .replace(/\s+/g, "-")
-        .replace(/[^A-Z0-9ก-๙_-]/g, "");
-      return cleaned || "MAIN-CC";
-    }
-
-    function createDefaultWorkspace() {
-      const code = "MAIN-CC";
-      return {
-        activeRoomCode: code,
-        savedRoomCodes: [code],
-        rooms: {
-          [code]: {
-            code,
-            updatedAt: Date.now(),
-            months: createSeedMonths()
-          }
+      function getDefaultTopics(roomCode) {
+        const code = normalizeRoom(roomCode);
+        if (code === PARTNER_ROOM) {
+          return {
+            expense: [...DEFAULT_EXPENSE_TOPICS],
+            income: [...BELL23_INCOME_TOPICS]
+          };
         }
-      };
-    }
+        return {
+          expense: [...DEFAULT_EXPENSE_TOPICS],
+          income: [...CHOP27_INCOME_TOPICS]
+        };
+      }
 
-    /**
-     * Load room workspace from localStorage, migrating legacy keys cleanly into MAIN-CC.
-     */
-    function loadWorkspaceLocal() {
-      try {
-        const rawWs = localStorage.getItem(WORKSPACE_STORAGE_KEY);
-        if (rawWs) {
-          const parsed = JSON.parse(rawWs);
-          if (parsed && typeof parsed === "object" && parsed.rooms && typeof parsed.rooms === "object") {
-            const rooms = {};
-            Object.keys(parsed.rooms).forEach((k) => {
-              const rObj = parsed.rooms[k] || {};
-              const code = normalizeRoomCode(rObj.code || k);
-              rooms[code] = {
-                code,
-                updatedAt: Number(rObj.updatedAt) || Date.now(),
-                months: normalizeBudgetDb(rObj.months)
-              };
-            });
-            const activeCode = normalizeRoomCode(parsed.activeRoomCode || Object.keys(rooms)[0] || "MAIN-CC");
-            if (!rooms[activeCode]) {
-              const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${activeCode}`);
-              if (perRoomRaw) {
-                const perRoom = JSON.parse(perRoomRaw);
-                rooms[activeCode] = {
-                  code: activeCode,
-                  updatedAt: Number(perRoom.updatedAt) || Date.now(),
-                  months: normalizeBudgetDb(perRoom.months)
-                };
-              } else {
-                rooms[activeCode] = {
-                  code: activeCode,
-                  updatedAt: Date.now(),
-                  months: createSeedMonths()
-                };
+      function getDefaultRoomPayload(roomCode) {
+        const code = normalizeRoom(roomCode);
+        if (code === PARTNER_ROOM) {
+          return {
+            currentMonth: "Dec2026",
+            months: {
+              Dec2026: {
+                expense: [],
+                income: []
               }
             }
-            const savedSet = new Set(
-              Array.isArray(parsed.savedRoomCodes)
-                ? parsed.savedRoomCodes.map(normalizeRoomCode).filter(Boolean)
-                : []
-            );
-            savedSet.add(activeCode);
-            Object.keys(rooms).forEach((c) => savedSet.add(c));
-            return {
-              activeRoomCode: activeCode,
-              savedRoomCodes: Array.from(savedSet),
-              rooms
-            };
-          }
+          };
         }
-
-        // Migrate any earlier version storage key seamlessly
-        const prevRoomsRaw = localStorage.getItem("budget_cc_rooms_v1");
-        if (prevRoomsRaw) {
-          const prevRooms = JSON.parse(prevRoomsRaw);
-          if (prevRooms && typeof prevRooms === "object") {
-            const firstKey = Object.keys(prevRooms)[0];
-            if (firstKey && prevRooms[firstKey]) {
-              const code = normalizeRoomCode(prevRooms[firstKey].roomCode || prevRooms[firstKey].name || "MAIN-CC");
-              return {
-                activeRoomCode: code,
-                savedRoomCodes: [code],
-                rooms: {
-                  [code]: {
-                    code,
-                    updatedAt: Date.now(),
-                    months: normalizeBudgetDb(prevRooms[firstKey].months)
-                  }
-                }
-              };
+        return {
+          currentMonth: "Dec2026",
+          months: {
+            Dec2026: {
+              expense: [
+                { id: "e1", title: "รถ", amount: 6500, note: "" },
+                { id: "e2", title: "กิน", amount: 4200, note: "" },
+                { id: "e3", title: "น้ำมัน", amount: 2500, note: "" },
+                { id: "e4", title: "ซื้อของ", amount: 1550, note: "" }
+              ],
+              income: [
+                { id: "i1", title: "เงินเดือน", amount: 35000, note: "" },
+                { id: "i2", title: "เบี้ยเลี้ยง", amount: 4600, note: "" }
+              ]
             }
           }
-        }
-
-        for (const legacyKey of LEGACY_KEYS) {
-          const legacyRaw = localStorage.getItem(legacyKey);
-          if (legacyRaw) {
-            const legacyParsed = JSON.parse(legacyRaw);
-            const normalizedLegacy = normalizeBudgetDb(legacyParsed);
-            if (Object.keys(normalizedLegacy).length > 0) {
-              return {
-                activeRoomCode: "MAIN-CC",
-                savedRoomCodes: ["MAIN-CC"],
-                rooms: {
-                  "MAIN-CC": {
-                    code: "MAIN-CC",
-                    updatedAt: Date.now(),
-                    months: normalizedLegacy
-                  }
-                }
-              };
-            }
-          }
-        }
-      } catch (err) {
-        // Fallback to clean workspace
+        };
       }
-      return createDefaultWorkspace();
-    }
 
-    let workspace = loadWorkspaceLocal();
-
-    function getActiveRoom() {
-      const code = normalizeRoomCode(workspace.activeRoomCode || "MAIN-CC");
-      if (!workspace.rooms[code]) {
-        const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${code}`);
-        if (perRoomRaw) {
+      function migrateLegacyIfNeeded() {
+        const chopKey = ROOM_DATA_PREFIX + DEFAULT_ROOM;
+        if (localStorage.getItem(chopKey)) return;
+        for (let i = 0; i < LEGACY_KEYS.length; i++) {
+          const raw = localStorage.getItem(LEGACY_KEYS[i]);
+          if (!raw) continue;
           try {
-            const parsedRoom = JSON.parse(perRoomRaw);
-            workspace.rooms[code] = {
-              code,
-              updatedAt: Number(parsedRoom.updatedAt) || Date.now(),
-              months: normalizeBudgetDb(parsedRoom.months)
-            };
-          } catch (err) {
-            workspace.rooms[code] = { code, updatedAt: Date.now(), months: createSeedMonths() };
-          }
-        } else {
-          workspace.rooms[code] = { code, updatedAt: Date.now(), months: createSeedMonths() };
-        }
-      }
-      if (!workspace.savedRoomCodes.includes(code)) {
-        workspace.savedRoomCodes.push(code);
-      }
-      workspace.activeRoomCode = code;
-      return workspace.rooms[code];
-    }
-
-    let budgetDb = getActiveRoom().months;
-    let monthKeys = Object.keys(budgetDb);
-    let activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : (monthKeys[0] || "Dec2026");
-    let activeSection = "expenses";
-    let activePage = "month";
-    let editingItemId = null;
-    let highlightedSliceIdx = null;
-    let pendingMonthDeleteKey = null;
-    let confirmResetStep = false;
-    let toastTimer = null;
-    let toastFadeTimer = null;
-
-    // Optional Firebase runtime state
-    let fsDb = null;
-    let fsUnsubscribe = null;
-    let suppressRemotePush = false;
-
-    function saveWorkspaceLocal() {
-      const room = getActiveRoom();
-      room.months = budgetDb;
-      room.updatedAt = Date.now();
-      try {
-        localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(workspace));
-        localStorage.setItem(`${ROOM_ITEM_PREFIX}${room.code}`, JSON.stringify(room));
-        if (room.code === "MAIN-CC") {
-          localStorage.setItem("budget_cc_data_v1", JSON.stringify(budgetDb));
-        }
-      } catch (err) {
-        // Ignore storage quota issues
-      }
-    }
-
-    function setSyncStatus(mode, label) {
-      const dot = document.getElementById("syncStatusDot");
-      const txt = document.getElementById("syncStatusText");
-      if (!dot || !txt) return;
-      dot.className = mode === "online" ? "dot-online" : (mode === "syncing" ? "dot-syncing" : "dot-offline");
-      txt.textContent = label;
-    }
-
-    function showNotice(msg, isErr = false) {
-      const toast = document.getElementById("topToast");
-      const badge = document.getElementById("topToastBadge");
-      const msgEl = document.getElementById("topToastMsg");
-      if (!toast || !badge || !msgEl) return;
-
-      clearTimeout(toastTimer);
-      clearTimeout(toastFadeTimer);
-
-      badge.textContent = isErr ? "แจ้งเตือน" : "สำเร็จ ✓";
-      badge.style.background = isErr ? "var(--bad)" : "var(--sage)";
-      badge.style.color = isErr ? "#fff" : "#0a0c0a";
-      msgEl.textContent = String(msg || "");
-
-      toast.classList.remove("is-fading", "hide");
-
-      toastFadeTimer = setTimeout(() => {
-        toast.classList.add("is-fading");
-      }, 2400);
-
-      toastTimer = setTimeout(() => {
-        toast.classList.add("hide");
-        toast.classList.remove("is-fading");
-      }, 2660);
-    }
-
-    function fmtBaht(n) {
-      const num = Number(n) || 0;
-      const absStr = Math.abs(num).toLocaleString("th-TH", {
-        minimumFractionDigits: Number.isInteger(num) ? 0 : 2,
-        maximumFractionDigits: 2
-      });
-      return (num < 0 ? "-฿" : "฿") + absStr;
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    /**
-     * Inline SVG icon for budget topics and expense/income items.
-     */
-    function getTopicIconSvg(name, isExpense) {
-      const label = String(name || "");
-      if (label.includes("รถ")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>`;
-      }
-      if (label.includes("กิน") || label.includes("อาหาร")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>`;
-      }
-      if (label.includes("ซื้อของ") || label.includes("ช้อป")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
-      }
-      if (label.includes("โรงแรม") || label.includes("ที่พัก")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V7a2 2 0 0 1 2-2h6v16"/><path d="M13 11h6a2 2 0 0 1 2 2v8"/><line x1="7" y1="9" x2="7" y2="9.01"/><line x1="7" y1="13" x2="7" y2="13.01"/></svg>`;
-      }
-      if (label.includes("น้ำมัน") || label.includes("แก๊ส")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M15 10h2a2 2 0 0 1 2 2v4a2 2 0 0 0 4 0V8l-3-3"/><line x1="6" y1="9" x2="12" y2="9"/></svg>`;
-      }
-      if (label.includes("เที่ยว") || label.includes("ทริป")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`;
-      }
-      if (label.includes("เงินเดือน") || label.includes("โบนัส") || label.includes("ดอกเบี้ย")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2 5 2 5 4a2.5 2.5 0 0 1-5 0"/><line x1="12" y1="5.5" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="18.5"/></svg>`;
-      }
-      if (label.includes("ฟรีแลนซ์") || label.includes("ขายของ")) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>`;
-      }
-      if (isExpense) {
-        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
-      }
-      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`;
-    }
-
-    function ensureCurrentMonth() {
-      monthKeys = Object.keys(budgetDb);
-      if (!monthKeys.length) {
-        budgetDb = createSeedMonths();
-        monthKeys = Object.keys(budgetDb);
-      }
-      if (!activeMonth || !budgetDb[activeMonth]) {
-        activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : monthKeys[0];
-      }
-      if (!Array.isArray(budgetDb[activeMonth].incomes)) budgetDb[activeMonth].incomes = [];
-      if (!Array.isArray(budgetDb[activeMonth].expenses)) budgetDb[activeMonth].expenses = [];
-    }
-
-    function sumItems(list) {
-      if (!Array.isArray(list)) return 0;
-      return list.reduce((acc, item) => acc + (Number(item && item.amount) || 0), 0);
-    }
-
-    function getMonthTotals(mKey) {
-      const m = budgetDb[mKey] || { incomes: [], expenses: [] };
-      const inc = sumItems(m.incomes);
-      const exp = sumItems(m.expenses);
-      return { inc, exp, net: inc - exp };
-    }
-
-    /**
-     * Optional Firebase Firestore room sync when configured by user.
-     */
-    async function initFirebaseRoomSync() {
-      if (typeof fsUnsubscribe === "function") {
-        try { fsUnsubscribe(); } catch (err) {}
-        fsUnsubscribe = null;
-      }
-
-      const rawCfg = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
-      if (!rawCfg) {
-        fsDb = null;
-        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
-        return;
-      }
-
-      let cfgObj = null;
-      try {
-        cfgObj = JSON.parse(rawCfg);
-      } catch (err) {
-        fsDb = null;
-        setSyncStatus("offline", "ออฟไลน์ • JSON ไม่ถูกต้อง");
-        return;
-      }
-
-      if (!cfgObj || !cfgObj.apiKey || !cfgObj.projectId) {
-        fsDb = null;
-        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
-        return;
-      }
-
-      try {
-        setSyncStatus("syncing", "กำลังเชื่อมต่อคลาวด์...");
-        const appName = "BUDGET_CC_SYNC_APP";
-        const existing = getApps().find((a) => a.name === appName);
-        if (existing) {
-          await deleteApp(existing);
-        }
-        const fbApp = initializeApp(cfgObj, appName);
-        const auth = getAuth(fbApp);
-        if (typeof window.__initial_auth_token === "string" && window.__initial_auth_token) {
-          await signInWithCustomToken(auth, window.__initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        fsDb = getFirestore(fbApp);
-        const roomCode = getActiveRoom().code;
-        const roomDocRef = doc(fsDb, "budget_cc_rooms", roomCode);
-
-        const snap = await getDoc(roomDocRef);
-        if (snap.exists()) {
-          const remoteData = snap.data() || {};
-          const remoteTs = Number(remoteData.updatedAt) || 0;
-          const localTs = Number(getActiveRoom().updatedAt) || 0;
-          if (remoteData.months && remoteTs >= localTs) {
-            suppressRemotePush = true;
-            budgetDb = normalizeBudgetDb(remoteData.months);
-            saveWorkspaceLocal();
-            suppressRemotePush = false;
-            renderAll();
-          } else {
-            await pushRoomToFirebase();
-          }
-        } else {
-          await pushRoomToFirebase();
-        }
-
-        fsUnsubscribe = onSnapshot(roomDocRef, (docSnap) => {
-          if (!docSnap.exists() || suppressRemotePush) return;
-          const remoteData = docSnap.data() || {};
-          const remoteTs = Number(remoteData.updatedAt) || 0;
-          const localTs = Number(getActiveRoom().updatedAt) || 0;
-          if (remoteData.months && remoteTs > localTs + 150) {
-            suppressRemotePush = true;
-            budgetDb = normalizeBudgetDb(remoteData.months);
-            saveWorkspaceLocal();
-            suppressRemotePush = false;
-            renderAll();
-          }
-        });
-
-        setSyncStatus("online", `ออนไลน์ • ห้อง ${roomCode}`);
-      } catch (err) {
-        fsDb = null;
-        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
-      }
-    }
-
-    async function pushRoomToFirebase() {
-      if (!fsDb || suppressRemotePush) return;
-      const room = getActiveRoom();
-      try {
-        setSyncStatus("syncing", "กำลังซิงก์...");
-        await setDoc(doc(fsDb, "budget_cc_rooms", room.code), {
-          code: room.code,
-          updatedAt: room.updatedAt || Date.now(),
-          months: budgetDb
-        }, { merge: true });
-        setSyncStatus("online", `ออนไลน์ • ห้อง ${room.code}`);
-      } catch (err) {
-        setSyncStatus("offline", "ออฟไลน์ • บันทึกในเครื่อง");
-      }
-    }
-
-    function persistAndSync() {
-      saveWorkspaceLocal();
-      pushRoomToFirebase();
-    }
-
-    /**
-     * Render the horizontal month bar (.months) with all active month chips
-     * plus the '+ เพิ่มเดือน' pill button right next to them.
-     */
-    function renderMonthBar() {
-      ensureCurrentMonth();
-      const bar = document.getElementById("monthBar");
-      if (!bar) return;
-      bar.innerHTML = "";
-
-      monthKeys.forEach((mKey) => {
-        const chip = document.createElement("div");
-        chip.className = `m-chip${mKey === activeMonth ? " active" : ""}`;
-
-        const selBtn = document.createElement("button");
-        selBtn.type = "button";
-        selBtn.className = "m-select-btn";
-        selBtn.textContent = mKey;
-        selBtn.addEventListener("click", () => {
-          activeMonth = mKey;
-          editingItemId = null;
-          highlightedSliceIdx = null;
-          pendingMonthDeleteKey = null;
-          renderAll();
-        });
-
-        chip.appendChild(selBtn);
-
-        if (monthKeys.length > 1) {
-          const isConfirming = pendingMonthDeleteKey === mKey;
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = `m-del-btn${isConfirming ? " confirming" : ""}`;
-          delBtn.textContent = isConfirming ? "ยืนยันลบ?" : "✕";
-          delBtn.setAttribute("aria-label", `ลบเดือน ${mKey}`);
-          delBtn.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            if (pendingMonthDeleteKey === mKey) {
-              delete budgetDb[mKey];
-              pendingMonthDeleteKey = null;
-              editingItemId = null;
-              highlightedSliceIdx = null;
-              ensureCurrentMonth();
-              persistAndSync();
-              renderAll();
-              showNotice(`ลบเดือน ${mKey} แล้ว`);
-            } else {
-              pendingMonthDeleteKey = mKey;
-              renderMonthBar();
-              showNotice(`กด ✕ อีกครั้งเพื่อยืนยันลบเดือน ${mKey}`, true);
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.rooms && parsed.rooms["MAIN-CC"]) {
+              localStorage.setItem(chopKey, JSON.stringify(parsed.rooms["MAIN-CC"]));
+              return;
             }
-          });
-          chip.appendChild(delBtn);
+            if (parsed && parsed.months && typeof parsed.months === "object") {
+              localStorage.setItem(chopKey, JSON.stringify({
+                currentMonth: parsed.currentMonth || Object.keys(parsed.months)[0] || "Dec2026",
+                months: parsed.months
+              }));
+              return;
+            }
+          } catch (_) {}
         }
+      }
 
-        bar.appendChild(chip);
-      });
+      function loadRoomData(roomCode) {
+        const code = normalizeRoom(roomCode);
+        const key = ROOM_DATA_PREFIX + code;
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        const fresh = getDefaultRoomPayload(code);
+        localStorage.setItem(key, JSON.stringify(fresh));
+        return fresh;
+      }
 
-      const addPill = document.createElement("button");
-      addPill.type = "button";
-      addPill.id = "addMonthBtn";
-      addPill.className = "m-add-pill";
-      addPill.textContent = "+ เพิ่มเดือน";
-      addPill.addEventListener("click", () => {
-        openAddMonthCard();
-      });
-      bar.appendChild(addPill);
+      function saveRoomData(roomCode, data) {
+        const code = normalizeRoom(roomCode);
+        localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(data));
+      }
 
-      const cloneSelect = document.getElementById("cloneFromMonth");
-      if (cloneSelect) {
-        cloneSelect.innerHTML = `<option value="__EMPTY__">เริ่มต้นว่างเปล่า</option>`;
+      function loadRoomTopics(roomCode) {
+        const code = normalizeRoom(roomCode);
+        const key = ROOM_TOPICS_PREFIX + code;
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.expense) && Array.isArray(parsed.income)) {
+              return parsed;
+            }
+          }
+        } catch (_) {}
+        const defs = getDefaultTopics(code);
+        localStorage.setItem(key, JSON.stringify(defs));
+        return defs;
+      }
+
+      function saveRoomTopics(roomCode, topics) {
+        const code = normalizeRoom(roomCode);
+        localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(topics));
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => {
+          el.style.display = "none";
+        }, 1800);
+      }
+
+      function formatBaht(num) {
+        const n = Number(num) || 0;
+        const sign = n < 0 ? "-" : "";
+        return sign + "฿" + Math.abs(Math.round(n)).toLocaleString("en-US");
+      }
+
+      function getTopicSvg(label) {
+        const t = String(label || "");
+        if (t.includes("รถ") || t.includes("น้ำมัน")) {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
+        }
+        if (t.includes("กิน") || t.includes("อาหาร")) {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
+        }
+        if (t.includes("เงิน") || t.includes("เบี้ย") || t.includes("Job") || t.includes("โบนัส")) {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>';
+        }
+        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+      }
+
+      function renderPiggyIcon() {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="112" fill="#0a0c0a"/>
+          <circle cx="256" cy="272" r="168" fill="#141914"/>
+          <ellipse cx="256" cy="396" rx="138" ry="22" fill="#2d3b2e"/>
+          <circle cx="256" cy="134" r="46" fill="#e5a95c" stroke="#f7d08a" stroke-width="6"/>
+          <text x="256" y="150" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="48" fill="#593a10">฿</text>
+          <rect x="216" y="192" width="80" height="10" rx="5" fill="#1c211c"/>
+          <ellipse cx="264" cy="292" rx="116" ry="92" fill="#f3b6c2"/>
+          <ellipse cx="144" cy="302" rx="34" ry="28" fill="#ea9aa9"/>
+          <circle cx="134" cy="298" r="5" fill="#8f4353"/>
+          <circle cx="152" cy="298" r="5" fill="#8f4353"/>
+          <circle cx="182" cy="264" r="11" fill="#23191b"/>
+          <circle cx="185" cy="261" r="3.5" fill="#ffffff"/>
+          <path d="M202 216 L224 184 L244 212 Z" fill="#ea9aa9"/>
+          <rect x="190" y="362" width="28" height="36" rx="10" fill="#e695a5"/>
+          <rect x="304" y="362" width="28" height="36" rx="10" fill="#e695a5"/>
+          <path d="M378 274 C404 260, 408 292, 386 296" fill="none" stroke="#ea9aa9" stroke-width="10" stroke-linecap="round"/>
+          <text x="282" y="312" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="38" fill="#52694d">งบ</text>
+        </svg>`;
+        const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+        document.getElementById("appleTouchIcon").setAttribute("href", encoded);
+        document.getElementById("faviconIcon").setAttribute("href", encoded);
+      }
+
+      function renderApp() {
+        const roomData = loadRoomData(activeRoom);
+        const monthKeys = Object.keys(roomData.months);
+        if (!roomData.months[activeMonth]) {
+          activeMonth = roomData.currentMonth && roomData.months[roomData.currentMonth]
+            ? roomData.currentMonth
+            : monthKeys[0];
+        }
+        roomData.currentMonth = activeMonth;
+        saveRoomData(activeRoom, roomData);
+
+        document.getElementById("currentRoomLabel").textContent = activeRoom;
+        document.getElementById("ovRoomTag").textContent = activeRoom;
+        document.getElementById("toolsRoomTag").textContent = activeRoom;
+        document.getElementById("chipRoomHint").textContent = activeRoom;
+
+        const monthsBar = document.getElementById("monthsBar");
+        monthsBar.innerHTML = "";
         monthKeys.forEach((mKey) => {
-          const opt = document.createElement("option");
-          opt.value = mKey;
-          opt.textContent = `คัดลอกจาก ${mKey}`;
-          if (mKey === activeMonth) opt.selected = true;
-          cloneSelect.appendChild(opt);
-        });
-      }
-    }
+          const chip = document.createElement("div");
+          chip.className = "m-chip" + (mKey === activeMonth ? " active" : "");
 
-    function openAddMonthCard() {
-      renderMonthBar();
-      const card = document.getElementById("addMonthCard");
-      const input = document.getElementById("newMonthName");
-      if (!card) return;
-      card.classList.remove("hide");
-      if (input) {
-        input.value = "";
-        setTimeout(() => input.focus(), 40);
-      }
-      card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+          const selBtn = document.createElement("button");
+          selBtn.type = "button";
+          selBtn.className = "m-select-btn";
+          selBtn.textContent = mKey;
+          selBtn.onclick = () => {
+            activeMonth = mKey;
+            openDrawerId = null;
+            renderApp();
+          };
+          chip.appendChild(selBtn);
 
-    function closeAddMonthCard() {
-      const card = document.getElementById("addMonthCard");
-      if (card) card.classList.add("hide");
-    }
-
-    /**
-     * Render the 3-metric top strip and live รายจ่าย / รายได้ tabs.
-     */
-    function renderOverviewAndTabs() {
-      ensureCurrentMonth();
-      const mData = budgetDb[activeMonth];
-      const incList = mData.incomes || [];
-      const expList = mData.expenses || [];
-      const incTotal = sumItems(incList);
-      const expTotal = sumItems(expList);
-      const net = incTotal - expTotal;
-
-      document.getElementById("mIncTotal").textContent = fmtBaht(incTotal);
-      document.getElementById("mExpTotal").textContent = fmtBaht(expTotal);
-
-      const netEl = document.getElementById("mNetRemain");
-      netEl.textContent = fmtBaht(net);
-      netEl.className = `overview-val ${net >= 0 ? "pos" : "neg"}`;
-
-      document.getElementById("segExpCount").textContent = String(expList.length);
-      document.getElementById("segExpTotalSub").textContent = fmtBaht(expTotal);
-      document.getElementById("segIncCount").textContent = String(incList.length);
-      document.getElementById("segIncTotalSub").textContent = fmtBaht(incTotal);
-
-      const expBtn = document.getElementById("segExpBtn");
-      const incBtn = document.getElementById("segIncBtn");
-      if (activeSection === "expenses") {
-        expBtn.className = "seg-btn active-exp";
-        expBtn.setAttribute("aria-selected", "true");
-        incBtn.className = "seg-btn";
-        incBtn.setAttribute("aria-selected", "false");
-      } else {
-        incBtn.className = "seg-btn active-inc";
-        incBtn.setAttribute("aria-selected", "true");
-        expBtn.className = "seg-btn";
-        expBtn.setAttribute("aria-selected", "false");
-      }
-    }
-
-    /**
-     * Build SVG arc path for a donut slice.
-     */
-    function polarToCartesian(cx, cy, r, angleInDegrees) {
-      const angleInRadians = ((angleInDegrees - 90) * Math.PI) / 180.0;
-      return {
-        x: cx + r * Math.cos(angleInRadians),
-        y: cy + r * Math.sin(angleInRadians)
-      };
-    }
-
-    function describeDonutSlice(cx, cy, outerR, innerR, startAngle, endAngle) {
-      const clampedEnd = Math.min(endAngle, startAngle + 359.999);
-      const startOuter = polarToCartesian(cx, cy, outerR, clampedEnd);
-      const endOuter = polarToCartesian(cx, cy, outerR, startAngle);
-      const startInner = polarToCartesian(cx, cy, innerR, clampedEnd);
-      const endInner = polarToCartesian(cx, cy, innerR, startAngle);
-      const largeArcFlag = clampedEnd - startAngle <= 180 ? "0" : "1";
-
-      return [
-        "M", startOuter.x.toFixed(2), startOuter.y.toFixed(2),
-        "A", outerR, outerR, 0, largeArcFlag, 0, endOuter.x.toFixed(2), endOuter.y.toFixed(2),
-        "L", endInner.x.toFixed(2), endInner.y.toFixed(2),
-        "A", innerR, innerR, 0, largeArcFlag, 1, startInner.x.toFixed(2), startInner.y.toFixed(2),
-        "Z"
-      ].join(" ");
-    }
-
-    /**
-     * Render the proportional SVG donut chart ("แผนภูมิวงกลมสัดส่วน") and interactive legend.
-     */
-    function renderDonutChart() {
-      ensureCurrentMonth();
-      const isExp = activeSection === "expenses";
-      const modeLabel = isExp ? "รายจ่าย" : "รายได้";
-      document.getElementById("donutModeBadge").textContent = `${modeLabel} • ${activeMonth}`;
-
-      const body = document.getElementById("donutChartBody");
-      if (!body) return;
-
-      const list = isExp ? budgetDb[activeMonth].expenses : budgetDb[activeMonth].incomes;
-      const groupedMap = new Map();
-      (list || []).forEach((item) => {
-        const amt = Number(item && item.amount) || 0;
-        if (amt <= 0) return;
-        const key = String(item && item.name ? item.name : "รายการ").trim() || "รายการ";
-        groupedMap.set(key, (groupedMap.get(key) || 0) + amt);
-      });
-
-      const slices = Array.from(groupedMap.entries())
-        .map(([name, value], idx) => ({
-          name,
-          value,
-          color: DONUT_PALETTE[idx % DONUT_PALETTE.length]
-        }))
-        .sort((a, b) => b.value - a.value);
-
-      const total = slices.reduce((s, x) => s + x.value, 0);
-
-      if (!slices.length || total <= 0) {
-        body.innerHTML = `
-          <div class="kpi-sub" style="text-align:center;padding:18px 8px;">
-            ยังไม่มีรายการ${modeLabel}ที่มีมูลค่าในเดือน ${escapeHtml(activeMonth)}
-          </div>
-        `;
-        return;
-      }
-
-      if (highlightedSliceIdx !== null && (highlightedSliceIdx < 0 || highlightedSliceIdx >= slices.length)) {
-        highlightedSliceIdx = null;
-      }
-
-      const activeSlice = highlightedSliceIdx !== null ? slices[highlightedSliceIdx] : null;
-      const activePct = activeSlice ? ((activeSlice.value / total) * 100).toFixed(1) : "100";
-
-      let currentAngle = 0;
-      const svgPaths = slices.map((sl, idx) => {
-        const sweep = (sl.value / total) * 360;
-        const startA = currentAngle;
-        const endA = currentAngle + sweep;
-        currentAngle = endA;
-
-        const isHi = highlightedSliceIdx === idx;
-        const pathD = describeDonutSlice(88, 88, isHi ? 82 : 78, 46, startA, endA);
-        return `<path class="donut-seg" data-slice-idx="${idx}" d="${pathD}" fill="${sl.color}" stroke="#121512" stroke-width="1.5" opacity="${highlightedSliceIdx === null || isHi ? "1" : "0.45"}"></path>`;
-      }).join("");
-
-      const legendHtml = slices.map((sl, idx) => {
-        const pct = ((sl.value / total) * 100).toFixed(1);
-        const isHi = highlightedSliceIdx === idx;
-        return `
-          <div class="donut-legend-item${isHi ? " is-highlighted" : ""}" data-slice-idx="${idx}">
-            <div class="donut-legend-left">
-              <span class="donut-swatch" style="background:${sl.color};"></span>
-              <span class="donut-legend-name">${escapeHtml(sl.name)}</span>
-            </div>
-            <div class="donut-legend-right mono">
-              <span class="donut-pct-pill">${pct}%</span>
-              <span class="donut-amt-txt ${isExp ? "warn-txt" : "pos"}">${fmtBaht(sl.value)}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      body.innerHTML = `
-        <div class="donut-layout">
-          <div class="donut-stage">
-            <svg class="donut-svg" viewBox="0 0 176 176" role="img" aria-label="แผนภูมิวงกลมสัดส่วน ${modeLabel}">
-              ${svgPaths}
-            </svg>
-            <div class="donut-center">
-              <div class="donut-center-label">${activeSlice ? escapeHtml(activeSlice.name) : `รวม${modeLabel}`}</div>
-              <div class="donut-center-val mono">${fmtBaht(activeSlice ? activeSlice.value : total)}</div>
-              <div class="donut-center-pct mono">${activeSlice ? `${activePct}%` : `${slices.length} หมวด`}</div>
-            </div>
-          </div>
-          <div class="donut-legend">${legendHtml}</div>
-        </div>
-      `;
-
-      body.querySelectorAll("[data-slice-idx]").forEach((el) => {
-        el.addEventListener("click", () => {
-          const idx = Number(el.getAttribute("data-slice-idx"));
-          highlightedSliceIdx = highlightedSliceIdx === idx ? null : idx;
-          renderDonutChart();
-        });
-      });
-    }
-
-    /**
-     * Render clean scannable item rows with inline expand/edit/note/delete drawers.
-     */
-    function renderItemCards() {
-      ensureCurrentMonth();
-      const isExp = activeSection === "expenses";
-      const list = isExp ? budgetDb[activeMonth].expenses : budgetDb[activeMonth].incomes;
-      const headingEl = document.getElementById("activeSectionHeading");
-      const totalEl = document.getElementById("activeSectionTotal");
-      const listEl = document.getElementById("itemCardsList");
-
-      headingEl.textContent = isExp ? `รายจ่าย • ${activeMonth}` : `รายได้ • ${activeMonth}`;
-      headingEl.className = `mono ${isExp ? "warn-txt" : "pos"}`;
-      totalEl.textContent = fmtBaht(sumItems(list));
-
-      if (!list.length) {
-        listEl.innerHTML = `
-          <div class="kpi-sub" style="text-align:center;padding:18px 8px;">
-            ยังไม่มีรายการในหมวดนี้ กดปุ่ม "+ เพิ่มรายการ" เพื่อเริ่มต้น
-          </div>
-        `;
-        return;
-      }
-
-      listEl.innerHTML = list.map((item) => {
-        const isEditing = editingItemId === item.id;
-        const hasNote = Boolean(item.note && String(item.note).trim());
-        return `
-          <div class="item-row" data-item-id="${escapeHtml(item.id)}">
-            <div class="item-row-main">
-              <div class="item-row-info">
-                <span class="item-icon-badge${isExp ? " exp-badge" : ""}">${getTopicIconSvg(item.name, isExp)}</span>
-                <div class="item-row-text">
-                  <div class="item-row-title">${escapeHtml(item.name)}</div>
-                  ${hasNote ? `<div class="item-row-note-preview">โน้ต: ${escapeHtml(item.note)}</div>` : ""}
-                </div>
-              </div>
-              <div class="item-row-right">
-                <span class="item-amount-badge mono ${isExp ? "warn-txt" : "pos"}">${fmtBaht(item.amount)}</span>
-                <button type="button" class="item-action-btn${isEditing ? " active-edit" : ""}" data-action="toggle-edit" data-id="${escapeHtml(item.id)}">
-                  ${isEditing ? "ปิด" : "แก้ไข"}
-                </button>
-                <button type="button" class="item-del-btn" data-action="delete-item" data-id="${escapeHtml(item.id)}" aria-label="ลบรายการ ${escapeHtml(item.name)}">✕</button>
-              </div>
-            </div>
-            ${isEditing ? `
-              <div class="item-editor-drawer">
-                <div class="editor-grid-2">
-                  <div>
-                    <label class="editor-field-label">ชื่อรายการ</label>
-                    <input type="text" class="editor-input edit-name-input" value="${escapeHtml(item.name)}" />
-                  </div>
-                  <div>
-                    <label class="editor-field-label">จำนวนเงิน (฿)</label>
-                    <input type="number" inputmode="decimal" step="any" class="editor-input mono edit-amt-input" value="${Number(item.amount) || 0}" />
-                  </div>
-                </div>
-                <div>
-                  <label class="editor-field-label">โน้ตเพิ่มเติม</label>
-                  <input type="text" class="editor-input edit-note-input" value="${escapeHtml(item.note || "")}" placeholder="รายละเอียดหรือหมายเหตุ..." />
-                </div>
-                <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:2px;">
-                  <button type="button" class="item-action-btn" data-action="cancel-edit">ยกเลิก</button>
-                  <button type="button" class="btn-sage" style="min-height:38px;padding:6px 14px;font-size:0.84rem;" data-action="save-edit" data-id="${escapeHtml(item.id)}">บันทึกการแก้ไข</button>
-                </div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll('[data-action="toggle-edit"]').forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-id");
-          editingItemId = editingItemId === id ? null : id;
-          renderItemCards();
-        });
-      });
-
-      listEl.querySelectorAll('[data-action="cancel-edit"]').forEach((btn) => {
-        btn.addEventListener("click", () => {
-          editingItemId = null;
-          renderItemCards();
-        });
-      });
-
-      listEl.querySelectorAll('[data-action="save-edit"]').forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-id");
-          const row = listEl.querySelector(`.item-row[data-item-id="${id}"]`);
-          if (!row) return;
-          const nameVal = (row.querySelector(".edit-name-input").value || "").trim() || "รายการ";
-          const amtVal = Number(row.querySelector(".edit-amt-input").value);
-          const noteVal = (row.querySelector(".edit-note-input").value || "").trim();
-          const target = list.find((x) => x.id === id);
-          if (target) {
-            target.name = nameVal;
-            target.amount = Number.isFinite(amtVal) ? amtVal : 0;
-            target.note = noteVal;
-            editingItemId = null;
-            highlightedSliceIdx = null;
-            persistAndSync();
-            renderAll();
-            showNotice(`อัปเดตรายการ "${nameVal}" แล้ว`);
+          if (monthKeys.length > 1) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "m-del-btn";
+            delBtn.textContent = "×";
+            delBtn.onclick = () => {
+              delete roomData.months[mKey];
+              activeMonth = Object.keys(roomData.months)[0];
+              saveRoomData(activeRoom, roomData);
+              renderApp();
+              showToast("ลบเดือน " + mKey + " แล้ว");
+            };
+            chip.appendChild(delBtn);
           }
+
+          monthsBar.appendChild(chip);
         });
-      });
 
-      listEl.querySelectorAll('[data-action="delete-item"]').forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-id");
-          const idx = list.findIndex((x) => x.id === id);
-          if (idx !== -1) {
-            const removed = list[idx];
-            list.splice(idx, 1);
-            if (editingItemId === id) editingItemId = null;
-            highlightedSliceIdx = null;
-            persistAndSync();
-            renderAll();
-            showNotice(`ลบรายการ "${removed.name}" แล้ว`);
-          }
-        });
-      });
-    }
-
-    /**
-     * Render the Summary view across all months in the active room.
-     */
-    function renderSummarySection() {
-      ensureCurrentMonth();
-      let totalInc = 0;
-      let totalExp = 0;
-      const cardsHtml = monthKeys.map((mKey) => {
-        const t = getMonthTotals(mKey);
-        totalInc += t.inc;
-        totalExp += t.exp;
-        return `
-          <div class="sum-month-card" data-jump-month="${escapeHtml(mKey)}">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong class="mono" style="font-size:0.96rem;">${escapeHtml(mKey)}</strong>
-              <span class="mono ${t.net >= 0 ? "pos" : "neg"}" style="font-weight:700;">คงเหลือ ${fmtBaht(t.net)}</span>
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.84rem;" class="mono">
-              <span class="pos">รับ ${fmtBaht(t.inc)}</span>
-              <span class="warn-txt">จ่าย ${fmtBaht(t.exp)}</span>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      const totalNet = totalInc - totalExp;
-      document.getElementById("sIncTotal").textContent = fmtBaht(totalInc);
-      document.getElementById("sExpTotal").textContent = fmtBaht(totalExp);
-      const sNetEl = document.getElementById("sNetTotal");
-      sNetEl.textContent = fmtBaht(totalNet);
-      sNetEl.className = `overview-val ${totalNet >= 0 ? "pos" : "neg"}`;
-      document.getElementById("sMonthCount").textContent = `${monthKeys.length} เดือน`;
-
-      const container = document.getElementById("summaryMonthCards");
-      container.innerHTML = cardsHtml;
-      container.querySelectorAll("[data-jump-month]").forEach((card) => {
-        card.addEventListener("click", () => {
-          activeMonth = card.getAttribute("data-jump-month");
-          switchPage("month");
-          renderAll();
-        });
-      });
-    }
-
-    /**
-     * Render room labels and saved room chips in both the Room Connect modal and Tools view.
-     */
-    function renderRoomLabelsAndLists() {
-      const roomCode = getActiveRoom().code;
-      document.getElementById("headerRoomCodeLabel").textContent = roomCode;
-      document.getElementById("toolsRoomCodeText").textContent = roomCode;
-
-      const listSet = new Set([roomCode, ...(workspace.savedRoomCodes || [])]);
-      const renderChips = (targetId) => {
-        const el = document.getElementById(targetId);
-        if (!el) return;
-        el.innerHTML = Array.from(listSet).map((code) => `
-          <button type="button" class="saved-room-chip mono${code === roomCode ? " is-active" : ""}" data-switch-room="${escapeHtml(code)}">
-            ${code === roomCode ? "✓ " : ""}${escapeHtml(code)}
-          </button>
-        `).join("");
-
-        el.querySelectorAll("[data-switch-room]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const targetCode = normalizeRoomCode(btn.getAttribute("data-switch-room"));
-            switchToRoom(targetCode);
-            closeRoomConnectModal();
+        const addMonthBtn = document.createElement("button");
+        addMonthBtn.type = "button";
+        addMonthBtn.className = "m-add-pill";
+        addMonthBtn.textContent = "+ เพิ่มเดือน";
+        addMonthBtn.onclick = () => {
+          const panel = document.getElementById("addMonthPanel");
+          const cloneSel = document.getElementById("cloneMonthSelect");
+          cloneSel.innerHTML = '<option value="">เริ่มต้นว่างเปล่า</option>';
+          monthKeys.forEach((mk) => {
+            const opt = document.createElement("option");
+            opt.value = mk;
+            opt.textContent = "คัดลอกจาก " + mk;
+            cloneSel.appendChild(opt);
           });
+          panel.style.display = panel.style.display === "none" ? "block" : "none";
+        };
+        monthsBar.appendChild(addMonthBtn);
+
+        const mObj = roomData.months[activeMonth] || { expense: [], income: [] };
+        const expList = Array.isArray(mObj.expense) ? mObj.expense : [];
+        const incList = Array.isArray(mObj.income) ? mObj.income : [];
+
+        const totalExp = expList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+        const totalInc = incList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+        const net = totalInc - totalExp;
+
+        document.getElementById("sumIncome").textContent = formatBaht(totalInc);
+        document.getElementById("sumExpense").textContent = formatBaht(totalExp);
+        const netEl = document.getElementById("sumNet");
+        netEl.textContent = formatBaht(net);
+        netEl.className = "sum-val " + (net < 0 ? "val-neg" : "val-net");
+
+        document.getElementById("tabExpTitle").textContent = `รายจ่าย (${expList.length})`;
+        document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
+        document.getElementById("tabIncTitle").textContent = `รายได้ (${incList.length})`;
+        document.getElementById("tabIncSub").textContent = formatBaht(totalInc);
+
+        const expTabBtn = document.getElementById("tabExpenseBtn");
+        const incTabBtn = document.getElementById("tabIncomeBtn");
+        expTabBtn.className = "seg-btn" + (activeTab === "expense" ? " active-exp" : "");
+        incTabBtn.className = "seg-btn" + (activeTab === "income" ? " active-inc" : "");
+
+        const currentList = activeTab === "expense" ? expList : incList;
+        const currentTotal = activeTab === "expense" ? totalExp : totalInc;
+
+        renderDonut(currentList, currentTotal);
+
+        const headingEl = document.getElementById("listHeading");
+        headingEl.textContent = activeTab === "expense" ? "รายจ่าย" : "รายได้";
+        headingEl.style.color = activeTab === "expense" ? "var(--expense-accent)" : "var(--sage-main)";
+        document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
+
+        renderItemList(currentList, roomData);
+        renderOverview(roomData);
+      }
+
+      function renderDonut(list, total) {
+        const isExp = activeTab === "expense";
+        document.getElementById("donutMeta").textContent = `${isExp ? "รายจ่าย" : "รายได้"} • ${activeMonth}`;
+        document.getElementById("donutCenterLbl").textContent = isExp ? "รวมรายจ่าย" : "รวมรายได้";
+        document.getElementById("donutCenterVal").textContent = formatBaht(total);
+        document.getElementById("donutCenterCnt").textContent = `${list.length} รายการ`;
+
+        const svg = document.getElementById("donutSvg");
+        const legend = document.getElementById("donutLegend");
+        svg.innerHTML = "";
+        legend.innerHTML = "";
+
+        const cx = 88, cy = 88, r = 64, strokeW = 22;
+        const circumference = 2 * Math.PI * r;
+
+        const baseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        baseCircle.setAttribute("cx", cx);
+        baseCircle.setAttribute("cy", cy);
+        baseCircle.setAttribute("r", r);
+        baseCircle.setAttribute("fill", "none");
+        baseCircle.setAttribute("stroke", "#1d231d");
+        baseCircle.setAttribute("stroke-width", strokeW);
+        svg.appendChild(baseCircle);
+
+        if (total <= 0 || list.length === 0) {
+          legend.innerHTML = '<div class="empty-msg">ยังไม่มีรายการในหมวดนี้</div>';
+          return;
+        }
+
+        const groupedMap = {};
+        list.forEach((item) => {
+          const key = item.title || "อื่นๆ";
+          groupedMap[key] = (groupedMap[key] || 0) + (Number(item.amount) || 0);
         });
+        const sorted = Object.entries(groupedMap)
+          .map(([title, amount]) => ({ title, amount }))
+          .sort((a, b) => b.amount - a.amount);
+
+        let offset = 0;
+        sorted.forEach((entry, idx) => {
+          const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+          const fraction = entry.amount / total;
+          const dash = fraction * circumference;
+
+          const seg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          seg.setAttribute("cx", cx);
+          seg.setAttribute("cy", cy);
+          seg.setAttribute("r", r);
+          seg.setAttribute("fill", "none");
+          seg.setAttribute("stroke", color);
+          seg.setAttribute("stroke-width", strokeW);
+          seg.setAttribute("stroke-dasharray", `${dash} ${circumference}`);
+          seg.setAttribute("stroke-dashoffset", -offset);
+          seg.setAttribute("transform", `rotate(-90 ${cx} ${cy})`);
+          svg.appendChild(seg);
+          offset += dash;
+
+          const pct = (fraction * 100).toFixed(1);
+          const row = document.createElement("div");
+          row.className = "legend-row";
+          row.innerHTML = `
+            <div class="legend-left">
+              <span class="legend-dot" style="background:${color};"></span>
+              <span>${escapeHtml(entry.title)}</span>
+            </div>
+            <div class="legend-right">
+              <span class="pct-pill">${pct}%</span>
+              <span style="color:${isExp ? "var(--expense-accent)" : "var(--sage-main)"};font-weight:700;">${formatBaht(entry.amount)}</span>
+            </div>
+          `;
+          legend.appendChild(row);
+        });
+      }
+
+      function renderItemList(list, roomData) {
+        const container = document.getElementById("itemList");
+        container.innerHTML = "";
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-msg">ยังไม่มีรายการ กด "+ เพิ่มรายการ" ด้านบนได้เลยครับ</div>';
+          return;
+        }
+
+        const isExp = activeTab === "expense";
+        list.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const main = document.createElement("div");
+          main.className = "item-main";
+          main.innerHTML = `
+            <div class="item-info">
+              <div class="item-icon">${getTopicSvg(item.title)}</div>
+              <div style="min-width:0;">
+                <div class="item-name">${escapeHtml(item.title)}</div>
+                ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ""}
+              </div>
+            </div>
+            <div class="item-amt" style="color:${isExp ? "var(--expense-accent)" : "var(--sage-main)"};">
+              ${formatBaht(item.amount)}
+            </div>
+          `;
+          main.onclick = () => {
+            openDrawerId = openDrawerId === item.id ? null : item.id;
+            renderApp();
+          };
+          card.appendChild(main);
+
+          const drawer = document.createElement("div");
+          drawer.className = "item-drawer" + (openDrawerId === item.id ? " open" : "");
+          drawer.innerHTML = `
+            <div class="row-2">
+              <div>
+                <label class="field-label">แก้ไขชื่อ</label>
+                <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
+              </div>
+              <div>
+                <label class="field-label">แก้ไขยอดเงิน</label>
+                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">โน้ต</label>
+              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" placeholder="รายละเอียดเพิ่มเติม" style="padding:8px 10px;font-size:14px;" />
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
+              <button type="button" class="btn-sage save-edit-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
+            </div>
+          `;
+
+          drawer.querySelector(".save-edit-btn").onclick = () => {
+            item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
+            item.amount = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+            item.note = drawer.querySelector(".edit-note").value.trim();
+            openDrawerId = null;
+            saveRoomData(activeRoom, roomData);
+            renderApp();
+            showToast("อัปเดตรายการแล้ว");
+          };
+
+          drawer.querySelector(".del-item-btn").onclick = () => {
+            const arr = roomData.months[activeMonth][activeTab];
+            const idx = arr.findIndex((x) => x.id === item.id);
+            if (idx !== -1) arr.splice(idx, 1);
+            openDrawerId = null;
+            saveRoomData(activeRoom, roomData);
+            renderApp();
+            showToast("ลบรายการแล้ว");
+          };
+
+          card.appendChild(drawer);
+          container.appendChild(card);
+        });
+      }
+
+      function renderOverview(roomData) {
+        const wrap = document.getElementById("overviewList");
+        wrap.innerHTML = "";
+        Object.keys(roomData.months).forEach((mKey) => {
+          const m = roomData.months[mKey];
+          const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const net = inc - exp;
+          const row = document.createElement("div");
+          row.className = "item-card";
+          row.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong class="mono" style="font-size:14px;">${escapeHtml(mKey)}</strong>
+              <span class="mono" style="font-weight:700;color:${net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(net)}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+              <span>รายรับ: <strong class="mono val-inc">${formatBaht(inc)}</strong></span>
+              <span>รายจ่าย: <strong class="mono val-exp">${formatBaht(exp)}</strong></span>
+            </div>
+          `;
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderTopicChips() {
+        const topicsObj = loadRoomTopics(activeRoom);
+        const list = topicsObj[activeTab] || [];
+        const wrap = document.getElementById("topicChipsWrap");
+        wrap.innerHTML = "";
+        list.forEach((topic) => {
+          const chip = document.createElement("div");
+          chip.className = "topic-chip";
+          chip.innerHTML = `${getTopicSvg(topic)}<span>${escapeHtml(topic)}</span><span class="chip-del" title="ลบปุ่มนี้">✕</span>`;
+          chip.onclick = (e) => {
+            if (e.target.classList.contains("chip-del")) {
+              topicsObj[activeTab] = list.filter((x) => x !== topic);
+              saveRoomTopics(activeRoom, topicsObj);
+              renderTopicChips();
+              return;
+            }
+            document.getElementById("itemTitleInput").value = topic;
+            wrap.querySelectorAll(".topic-chip").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+          };
+          wrap.appendChild(chip);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      document.getElementById("tabExpenseBtn").onclick = () => {
+        activeTab = "expense";
+        openDrawerId = null;
+        renderApp();
       };
 
-      renderChips("modalSavedRoomsList");
-      renderChips("toolsSavedRoomsList");
-    }
+      document.getElementById("tabIncomeBtn").onclick = () => {
+        activeTab = "income";
+        openDrawerId = null;
+        renderApp();
+      };
 
-    /**
-     * Switch or create a room workspace by room code.
-     */
-    async function switchToRoom(rawCode) {
-      const targetCode = normalizeRoomCode(rawCode);
-      saveWorkspaceLocal();
+      document.getElementById("closeAddMonthBtn").onclick = () => {
+        document.getElementById("addMonthPanel").style.display = "none";
+      };
 
-      workspace.activeRoomCode = targetCode;
-      if (!workspace.savedRoomCodes.includes(targetCode)) {
-        workspace.savedRoomCodes.push(targetCode);
-      }
-
-      if (!workspace.rooms[targetCode]) {
-        const perRoomRaw = localStorage.getItem(`${ROOM_ITEM_PREFIX}${targetCode}`);
-        if (perRoomRaw) {
-          try {
-            const parsed = JSON.parse(perRoomRaw);
-            workspace.rooms[targetCode] = {
-              code: targetCode,
-              updatedAt: Number(parsed.updatedAt) || Date.now(),
-              months: normalizeBudgetDb(parsed.months)
-            };
-          } catch (err) {
-            workspace.rooms[targetCode] = {
-              code: targetCode,
-              updatedAt: Date.now(),
-              months: createSeedMonths()
-            };
-          }
-        } else {
-          workspace.rooms[targetCode] = {
-            code: targetCode,
-            updatedAt: Date.now(),
-            months: createSeedMonths()
-          };
+      document.getElementById("confirmAddMonthBtn").onclick = () => {
+        const name = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
+        if (!name) {
+          showToast("กรุณากรอกชื่อเดือน");
+          return;
         }
-      }
+        const roomData = loadRoomData(activeRoom);
+        if (roomData.months[name]) {
+          activeMonth = name;
+          document.getElementById("addMonthPanel").style.display = "none";
+          renderApp();
+          return;
+        }
+        const cloneFrom = document.getElementById("cloneMonthSelect").value;
+        if (cloneFrom && roomData.months[cloneFrom]) {
+          const src = roomData.months[cloneFrom];
+          roomData.months[name] = {
+            expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + Date.now() + "_" + i })),
+            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i }))
+          };
+        } else {
+          roomData.months[name] = { expense: [], income: [] };
+        }
+        activeMonth = name;
+        document.getElementById("newMonthInput").value = "";
+        document.getElementById("addMonthPanel").style.display = "none";
+        saveRoomData(activeRoom, roomData);
+        renderApp();
+        showToast("สร้างเดือน " + name + " แล้ว");
+      };
 
-      budgetDb = workspace.rooms[targetCode].months;
-      monthKeys = Object.keys(budgetDb);
-      activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : (monthKeys[0] || "Dec2026");
-      editingItemId = null;
-      highlightedSliceIdx = null;
-      pendingMonthDeleteKey = null;
+      document.getElementById("openAddDrawerBtn").onclick = () => {
+        document.getElementById("addModalTitle").textContent =
+          activeTab === "expense" ? "เพิ่มรายการรายจ่าย" : "เพิ่มรายการรายได้";
+        document.getElementById("itemTitleInput").value = "";
+        document.getElementById("itemAmountInput").value = "";
+        document.getElementById("itemNoteInput").value = "";
+        renderTopicChips();
+        document.getElementById("addItemModal").classList.add("open");
+      };
 
-      saveWorkspaceLocal();
-      renderAll();
-      showNotice(`เข้าใช้งานห้อง ${targetCode} แล้ว`);
+      document.getElementById("closeAddModalBtn").onclick = () => {
+        document.getElementById("addItemModal").classList.remove("open");
+      };
 
-      if (fsDb) {
-        await initFirebaseRoomSync();
-      }
-    }
+      document.getElementById("addCustomChipBtn").onclick = () => {
+        const val = document.getElementById("newChipInput").value.trim();
+        if (!val) return;
+        const topicsObj = loadRoomTopics(activeRoom);
+        if (!topicsObj[activeTab].includes(val)) {
+          topicsObj[activeTab].push(val);
+          saveRoomTopics(activeRoom, topicsObj);
+          renderTopicChips();
+        }
+        document.getElementById("newChipInput").value = "";
+        document.getElementById("itemTitleInput").value = val;
+      };
 
-    function openRoomConnectModal() {
-      renderRoomLabelsAndLists();
-      const input = document.getElementById("roomCodeInput");
-      if (input) {
-        input.value = getActiveRoom().code;
-        setTimeout(() => input.focus(), 40);
-      }
-      document.getElementById("roomConnectModal").classList.remove("hide");
-    }
-
-    function closeRoomConnectModal() {
-      document.getElementById("roomConnectModal").classList.add("hide");
-    }
-
-    /**
-     * Render quick topic chips with inline SVG icons inside the Add Item drawer.
-     */
-    function renderDrawerTopicChips() {
-      const secSelect = document.getElementById("drawerSectionSelect");
-      const chipsWrap = document.getElementById("drawerTopicChips");
-      const nameInput = document.getElementById("itemNameInput");
-      if (!secSelect || !chipsWrap || !nameInput) return;
-
-      const isExp = secSelect.value === "expenses";
-      const topics = isExp ? EXPENSE_TOPICS : INCOME_TOPICS;
-      const currentVal = (nameInput.value || "").trim();
-
-      chipsWrap.innerHTML = topics.map((t) => {
-        const selected = currentVal === t;
-        return `
-          <button type="button" class="topic-chip-btn${selected ? " is-selected" : ""}" data-topic-val="${escapeHtml(t)}">
-            ${getTopicIconSvg(t, isExp)}
-            <span>${escapeHtml(t)}</span>
-          </button>
-        `;
-      }).join("");
-
-      chipsWrap.querySelectorAll("[data-topic-val]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const picked = btn.getAttribute("data-topic-val");
-          nameInput.value = picked;
-          renderDrawerTopicChips();
-          document.getElementById("itemAmountInput").focus();
+      document.getElementById("saveNewItemBtn").onclick = () => {
+        const title = document.getElementById("itemTitleInput").value.trim();
+        const amount = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
+        const note = document.getElementById("itemNoteInput").value.trim();
+        if (!title) {
+          showToast("กรุณาเลือกหรือกรอกชื่อรายการ");
+          return;
+        }
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months[activeMonth]) {
+          roomData.months[activeMonth] = { expense: [], income: [] };
+        }
+        roomData.months[activeMonth][activeTab].push({
+          id: (activeTab === "expense" ? "e_" : "i_") + Date.now(),
+          title,
+          amount,
+          note
         });
-      });
-    }
+        saveRoomData(activeRoom, roomData);
+        document.getElementById("addItemModal").classList.remove("open");
+        renderApp();
+        showToast("บันทึกรายการแล้ว");
+      };
 
-    function openAddItemDrawer() {
-      const secSelect = document.getElementById("drawerSectionSelect");
-      const titleEl = document.getElementById("drawerTitle");
-      secSelect.value = activeSection;
-      titleEl.textContent = activeSection === "expenses"
-        ? `เพิ่มรายการจ่าย • ${activeMonth}`
-        : `เพิ่มรายการรับ • ${activeMonth}`;
+      document.getElementById("openRoomBtn").onclick = () => {
+        document.getElementById("roomCodeInput").value = activeRoom;
+        document.getElementById("roomModal").classList.add("open");
+      };
 
-      document.getElementById("itemNameInput").value = "";
-      document.getElementById("itemAmountInput").value = "";
-      document.getElementById("itemNoteInput").value = "";
+      document.getElementById("closeRoomModalBtn").onclick = () => {
+        document.getElementById("roomModal").classList.remove("open");
+      };
 
-      renderDrawerTopicChips();
-      document.getElementById("addItemDrawer").classList.remove("hide");
-      setTimeout(() => document.getElementById("itemNameInput").focus(), 40);
-    }
-
-    function closeAddItemDrawer() {
-      document.getElementById("addItemDrawer").classList.add("hide");
-    }
-
-    function switchPage(pageName) {
-      activePage = pageName;
-      document.getElementById("monthSection").classList.toggle("hide", pageName !== "month");
-      document.getElementById("summarySection").classList.toggle("hide", pageName !== "summary");
-      document.getElementById("toolsSection").classList.toggle("hide", pageName !== "tools");
-
-      document.getElementById("navMonthBtn").classList.toggle("active", pageName === "month");
-      document.getElementById("navSummaryBtn").classList.toggle("active", pageName === "summary");
-      document.getElementById("navToolsBtn").classList.toggle("active", pageName === "tools");
-
-      if (pageName === "summary") {
-        renderSummarySection();
-      } else if (pageName === "tools") {
-        renderRoomLabelsAndLists();
-      }
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-
-    function renderAll() {
-      ensureCurrentMonth();
-      renderMonthBar();
-      renderOverviewAndTabs();
-      renderDonutChart();
-      renderItemCards();
-      renderRoomLabelsAndLists();
-      if (activePage === "summary") {
-        renderSummarySection();
-      }
-    }
-
-    function bindEvents() {
-      document.getElementById("closeToastBtn").addEventListener("click", () => {
-        clearTimeout(toastTimer);
-        clearTimeout(toastFadeTimer);
-        const toast = document.getElementById("topToast");
-        toast.classList.add("hide");
-        toast.classList.remove("is-fading");
-      });
-
-      document.getElementById("openRoomConnectBtn").addEventListener("click", openRoomConnectModal);
-      document.getElementById("toolsOpenRoomModalBtn").addEventListener("click", openRoomConnectModal);
-      document.getElementById("closeRoomModalBtn").addEventListener("click", closeRoomConnectModal);
-
-      document.getElementById("roomConnectModal").addEventListener("click", (e) => {
-        if (e.target.id === "roomConnectModal") closeRoomConnectModal();
-      });
-
-      document.getElementById("generateNewRoomCodeBtn").addEventListener("click", () => {
-        const randSuffix = Math.floor(1000 + Math.random() * 9000);
-        document.getElementById("roomCodeInput").value = `ROOM-${randSuffix}`;
-      });
-
-      document.getElementById("connectRoomForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const codeInput = document.getElementById("roomCodeInput");
-        const normalized = normalizeRoomCode(codeInput.value);
-        closeRoomConnectModal();
-        await switchToRoom(normalized);
-      });
-
-      // Add Month Form
-      document.getElementById("closeAddMonthBtn").addEventListener("click", closeAddMonthCard);
-      document.getElementById("addMonthForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const nameEl = document.getElementById("newMonthName");
-        const cloneEl = document.getElementById("cloneFromMonth");
-        const mName = (nameEl.value || "").trim();
-        if (!mName) return;
-
-        if (budgetDb[mName]) {
-          showNotice(`มีเดือน "${mName}" อยู่แล้ว`, true);
-          return;
-        }
-
-        const sourceKey = cloneEl.value;
-        if (sourceKey && sourceKey !== "__EMPTY__" && budgetDb[sourceKey]) {
-          const src = budgetDb[sourceKey];
-          const stamp = Date.now();
-          budgetDb[mName] = {
-            incomes: (src.incomes || []).map((it, idx) => ({
-              id: `inc-${stamp}-${idx}`,
-              name: it.name,
-              amount: Number(it.amount) || 0,
-              note: it.note || ""
-            })),
-            expenses: (src.expenses || []).map((it, idx) => ({
-              id: `exp-${stamp}-${idx}`,
-              name: it.name,
-              amount: Number(it.amount) || 0,
-              note: it.note || ""
-            }))
-          };
-        } else {
-          budgetDb[mName] = { incomes: [], expenses: [] };
-        }
-
-        activeMonth = mName;
-        editingItemId = null;
-        highlightedSliceIdx = null;
-        pendingMonthDeleteKey = null;
-        closeAddMonthCard();
-        persistAndSync();
-        renderAll();
-        showNotice(`สร้างเดือน "${mName}" แล้ว`);
-      });
-
-      // Segmented tabs: รายจ่าย / รายได้
-      document.getElementById("segExpBtn").addEventListener("click", () => {
-        activeSection = "expenses";
-        editingItemId = null;
-        highlightedSliceIdx = null;
-        renderOverviewAndTabs();
-        renderDonutChart();
-        renderItemCards();
-      });
-
-      document.getElementById("segIncBtn").addEventListener("click", () => {
-        activeSection = "incomes";
-        editingItemId = null;
-        highlightedSliceIdx = null;
-        renderOverviewAndTabs();
-        renderDonutChart();
-        renderItemCards();
-      });
-
-      // Add Item Drawer
-      document.getElementById("openAddItemDrawerBtn").addEventListener("click", openAddItemDrawer);
-      document.getElementById("closeAddItemDrawerBtn").addEventListener("click", closeAddItemDrawer);
-      document.getElementById("cancelAddItemBtn").addEventListener("click", closeAddItemDrawer);
-      document.getElementById("addItemDrawer").addEventListener("click", (e) => {
-        if (e.target.id === "addItemDrawer") closeAddItemDrawer();
-      });
-
-      document.getElementById("drawerSectionSelect").addEventListener("change", () => {
-        document.getElementById("itemNameInput").value = "";
-        renderDrawerTopicChips();
-      });
-
-      document.getElementById("itemNameInput").addEventListener("input", renderDrawerTopicChips);
-
-      document.getElementById("addItemForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        ensureCurrentMonth();
-        const secKey = document.getElementById("drawerSectionSelect").value === "incomes" ? "incomes" : "expenses";
-        const nameVal = (document.getElementById("itemNameInput").value || "").trim();
-        const amtVal = Number(document.getElementById("itemAmountInput").value);
-        const noteVal = (document.getElementById("itemNoteInput").value || "").trim();
-
-        if (!nameVal) {
-          showNotice("กรุณาเลือกหัวข้อหรือกรอกชื่อรายการ", true);
-          return;
-        }
-
-        const newItem = {
-          id: `${secKey === "expenses" ? "exp" : "inc"}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-          name: nameVal,
-          amount: Number.isFinite(amtVal) ? amtVal : 0,
-          note: noteVal
+      document.querySelectorAll("[data-preset-room]").forEach((btn) => {
+        btn.onclick = () => {
+          document.getElementById("roomCodeInput").value = btn.getAttribute("data-preset-room");
         };
-
-        budgetDb[activeMonth][secKey].push(newItem);
-        activeSection = secKey;
-        highlightedSliceIdx = null;
-        closeAddItemDrawer();
-        persistAndSync();
-        renderAll();
-        showNotice(`เพิ่มรายการ "${nameVal}" แล้ว`);
       });
 
-      // Bottom Nav
-      document.getElementById("navMonthBtn").addEventListener("click", () => switchPage("month"));
-      document.getElementById("navSummaryBtn").addEventListener("click", () => switchPage("summary"));
-      document.getElementById("navToolsBtn").addEventListener("click", () => switchPage("tools"));
+      document.getElementById("saveRoomCodeBtn").onclick = () => {
+        const nextRoom = normalizeRoom(document.getElementById("roomCodeInput").value);
+        activeRoom = nextRoom;
+        localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
+        const d = loadRoomData(activeRoom);
+        activeMonth = d.currentMonth || Object.keys(d.months)[0];
+        openDrawerId = null;
+        document.getElementById("roomModal").classList.remove("open");
+        renderApp();
+        showToast("สลับไปห้อง " + activeRoom + " แล้ว");
+      };
 
-      // Tools: Firebase Config
-      const fbInput = document.getElementById("firebaseConfigInput");
-      const savedFbRaw = localStorage.getItem(FIREBASE_CFG_STORAGE_KEY);
-      if (savedFbRaw && fbInput) fbInput.value = savedFbRaw;
-
-      document.getElementById("saveFirebaseConfigBtn").addEventListener("click", async () => {
-        const raw = (fbInput.value || "").trim();
-        if (!raw) {
-          showNotice("กรุณาวาง JSON ของ Firebase Config ก่อน", true);
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.apiKey || !parsed.projectId) {
-            showNotice("Firebase Config ต้องมี apiKey และ projectId", true);
-            return;
-          }
-          localStorage.setItem(FIREBASE_CFG_STORAGE_KEY, JSON.stringify(parsed, null, 2));
-          showNotice("บันทึกค่า Firebase Config แล้ว");
-          await initFirebaseRoomSync();
-        } catch (err) {
-          showNotice("รูปแบบ JSON ของ Firebase ไม่ถูกต้อง", true);
-        }
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.getAttribute("data-view");
+          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.querySelectorAll(".view-pane").forEach((p) => p.classList.remove("active"));
+          document.getElementById(target).classList.add("active");
+        };
       });
 
-      document.getElementById("clearFirebaseConfigBtn").addEventListener("click", async () => {
-        localStorage.removeItem(FIREBASE_CFG_STORAGE_KEY);
-        fbInput.value = "";
-        await initFirebaseRoomSync();
-        showNotice("ล้างค่า Firebase และกลับสู่โหมดออฟไลน์ในเครื่องแล้ว");
-      });
-
-      // Tools: JSON Export / Copy / Restore
-      document.getElementById("exportJsonBtn").addEventListener("click", () => {
-        const room = getActiveRoom();
+      document.getElementById("exportJsonBtn").onclick = () => {
         const payload = {
-          app: "BUDGET CC",
-          roomCode: room.code,
+          room: activeRoom,
           exportedAt: new Date().toISOString(),
-          months: budgetDb
+          data: loadRoomData(activeRoom),
+          topics: loadRoomTopics(activeRoom)
         };
-        const box = document.getElementById("jsonBackupBox");
-        box.value = JSON.stringify(payload, null, 2);
-        showNotice(`ส่งออก JSON ของห้อง ${room.code} แล้ว`);
-      });
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `BUDGET_CC_${activeRoom}_${activeMonth}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("ส่งออกไฟล์ JSON แล้ว");
+      };
 
-      document.getElementById("copyJsonBtn").addEventListener("click", () => {
-        const box = document.getElementById("jsonBackupBox");
-        if (!box.value.trim()) {
-          const room = getActiveRoom();
-          box.value = JSON.stringify({
-            app: "BUDGET CC",
-            roomCode: room.code,
-            exportedAt: new Date().toISOString(),
-            months: budgetDb
-          }, null, 2);
-        }
-        box.select();
-        box.setSelectionRange(0, box.value.length);
+      document.getElementById("importJsonInput").onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || "{}"));
+            const targetData = parsed.data && parsed.data.months ? parsed.data : parsed;
+            if (targetData && targetData.months) {
+              saveRoomData(activeRoom, targetData);
+              if (parsed.topics && parsed.topics.expense && parsed.topics.income) {
+                saveRoomTopics(activeRoom, parsed.topics);
+              }
+              activeMonth = targetData.currentMonth || Object.keys(targetData.months)[0];
+              renderApp();
+              showToast("นำเข้าข้อมูลเรียบร้อย");
+            } else {
+              showToast("รูปแบบไฟล์ JSON ไม่ถูกต้อง");
+            }
+          } catch (_) {
+            showToast("อ่านไฟล์ JSON ไม่สำเร็จ");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      };
+
+      const savedFb = localStorage.getItem(FB_CFG_KEY) || "";
+      if (savedFb) {
+        document.getElementById("firebaseCfgInput").value = savedFb;
+        document.getElementById("fbStatusText").textContent = "บันทึก Config แล้ว";
+        document.getElementById("syncDot").classList.add("online");
+      }
+
+      document.getElementById("saveFbCfgBtn").onclick = () => {
+        const raw = document.getElementById("firebaseCfgInput").value.trim();
+        if (!raw) return;
         try {
-          document.execCommand("copy");
-          showNotice("คัดลอก JSON ลงคลิปบอร์ดแล้ว");
-        } catch (err) {
-          showNotice("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกในกล่องข้อความ", true);
+          JSON.parse(raw);
+          localStorage.setItem(FB_CFG_KEY, raw);
+          document.getElementById("fbStatusText").textContent = "บันทึก Config แล้ว";
+          document.getElementById("syncDot").classList.add("online");
+          showToast("บันทึก Firebase Config แล้ว");
+        } catch (_) {
+          showToast("JSON ไม่ถูกต้อง");
         }
-      });
+      };
 
-      document.getElementById("restoreJsonBtn").addEventListener("click", () => {
-        const box = document.getElementById("jsonBackupBox");
-        const raw = (box.value || "").trim();
-        if (!raw) {
-          showNotice("กรุณาวางโค้ด JSON สำรองในกล่องก่อน", true);
-          return;
-        }
-        try {
-          const parsed = JSON.parse(raw);
-          const restoredMonths = normalizeBudgetDb(parsed);
-          budgetDb = restoredMonths;
-          monthKeys = Object.keys(budgetDb);
-          activeMonth = monthKeys.includes("Dec2026") ? "Dec2026" : monthKeys[0];
-          editingItemId = null;
-          highlightedSliceIdx = null;
-          persistAndSync();
-          renderAll();
-          showNotice("กู้คืนข้อมูลจาก JSON สำเร็จแล้ว");
-        } catch (err) {
-          showNotice("รูปแบบ JSON ไม่ถูกต้อง ไม่สามารถกู้คืนได้", true);
-        }
-      });
+      document.getElementById("clearFbCfgBtn").onclick = () => {
+        localStorage.removeItem(FB_CFG_KEY);
+        document.getElementById("firebaseCfgInput").value = "";
+        document.getElementById("fbStatusText").textContent = "โหมดออฟไลน์";
+        document.getElementById("syncDot").classList.remove("online");
+        showToast("ตัดการเชื่อมต่อแล้ว");
+      };
 
-      // Tools: Reset active room to default seed (2-step confirmation)
-      const resetBtn = document.getElementById("resetSeedBtn");
-      resetBtn.addEventListener("click", () => {
-        if (!confirmResetStep) {
-          confirmResetStep = true;
-          resetBtn.textContent = "กดอีกครั้งเพื่อยืนยันรีเซ็ตห้องนี้";
-          showNotice("กดปุ่มรีเซ็ตอีกครั้งเพื่อยืนยัน", true);
-          return;
-        }
-        confirmResetStep = false;
-        resetBtn.textContent = "รีเซ็ตเป็นข้อมูลเริ่มต้น";
-        budgetDb = createSeedMonths();
-        monthKeys = Object.keys(budgetDb);
-        activeMonth = "Dec2026";
-        editingItemId = null;
-        highlightedSliceIdx = null;
-        persistAndSync();
-        renderAll();
-        showNotice("รีเซ็ตข้อมูลเริ่มต้นของห้องเรียบร้อยแล้ว");
-      });
-    }
-
-    // Boot application safely
-    saveWorkspaceLocal();
-    bindEvents();
-    renderAll();
-    initFirebaseRoomSync();
+      migrateLegacyIfNeeded();
+      renderPiggyIcon();
+      renderApp();
+    })();
   </script>
 </body>
 </html>
