@@ -22,10 +22,16 @@
       --border-subtle: #263029;
       --border-strong: #37463a;
       --sage-main: #a3b899;
+      --sage-bright: #d2ecc4;
+      --sage-border-bright: #b6d4a6;
       --sage-deep: #6d8558;
       --sage-soft: rgba(163, 184, 153, 0.14);
+      --sage-active-bg: rgba(182, 212, 166, 0.28);
       --expense-accent: #e5a95c;
+      --expense-bright: #ffd28a;
+      --expense-border-bright: #f5b95f;
       --expense-soft: rgba(229, 169, 92, 0.14);
+      --expense-active-bg: rgba(245, 185, 95, 0.28);
       --danger-accent: #d4845b;
       --text-primary: #eef2ec;
       --text-secondary: #9ba696;
@@ -185,7 +191,7 @@
       font-family: var(--font-mono);
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 10px;
+      padding: 6px 8px 6px 10px;
       cursor: pointer;
     }
 
@@ -194,11 +200,14 @@
     }
 
     .m-del-btn {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 13px;
-      padding: 4px 8px 4px 2px;
+      background: rgba(212, 132, 91, 0.14);
+      border: 1px solid rgba(212, 132, 91, 0.3);
+      border-radius: 8px;
+      color: var(--danger-accent);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 7px;
+      margin-right: 2px;
       cursor: pointer;
     }
 
@@ -264,6 +273,7 @@
     .val-net { color: var(--text-primary); }
     .val-neg { color: var(--danger-accent); }
 
+    /* Segmented Tabs — Brighter Active States */
     .seg-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -275,23 +285,48 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       text-align: center;
       cursor: pointer;
       color: var(--text-secondary);
       font-family: var(--font-sans);
+      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+    }
+
+    .seg-btn:active {
+      transform: scale(0.98);
     }
 
     .seg-btn.active-exp {
-      background: var(--expense-soft);
-      border-color: var(--expense-accent);
-      color: var(--text-primary);
+      background: linear-gradient(180deg, rgba(245, 185, 95, 0.34), rgba(229, 169, 92, 0.22));
+      border-color: var(--expense-border-bright);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(245, 185, 95, 0.24), inset 0 1px 0 rgba(255, 240, 205, 0.35);
+    }
+
+    .seg-btn.active-exp .seg-title {
+      color: #ffffff;
+    }
+
+    .seg-btn.active-exp .seg-sub {
+      color: var(--expense-bright);
+      font-weight: 700;
     }
 
     .seg-btn.active-inc {
-      background: var(--sage-soft);
-      border-color: var(--sage-main);
-      color: var(--text-primary);
+      background: linear-gradient(180deg, rgba(182, 212, 166, 0.34), rgba(163, 184, 153, 0.22));
+      border-color: var(--sage-border-bright);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(182, 212, 166, 0.24), inset 0 1px 0 rgba(235, 250, 226, 0.35);
+    }
+
+    .seg-btn.active-inc .seg-title {
+      color: #ffffff;
+    }
+
+    .seg-btn.active-inc .seg-sub {
+      color: var(--sage-bright);
+      font-weight: 700;
     }
 
     .seg-title {
@@ -835,6 +870,22 @@
     </section>
   </div>
 
+  <div class="modal-backdrop" id="deleteMonthModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title" style="color:var(--danger-accent);">ยืนยันการลบเดือน</span>
+        <button type="button" class="btn-ghost" id="cancelDeleteMonthXBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:13px;color:var(--text-primary);margin-top:0;margin-bottom:14px;">
+        ต้องการลบเดือน <strong class="mono" id="deleteMonthTargetLabel"></strong> และรายการทั้งหมดในเดือนนี้ใช่หรือไม่?
+      </p>
+      <div class="row-2">
+        <button type="button" class="btn-ghost" id="cancelDeleteMonthBtn">ยกเลิก</button>
+        <button type="button" class="btn-danger-soft" id="confirmDeleteMonthBtn" style="font-weight:700;">ยืนยันลบเดือน</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -925,6 +976,7 @@
       let activeTab = "expense";
       let activeMonth = "Dec2026";
       let openDrawerId = null;
+      let pendingDeleteMonth = null;
 
       function normalizeRoom(code) {
         const clean = String(code || DEFAULT_ROOM).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "");
@@ -1007,7 +1059,11 @@
           const raw = localStorage.getItem(key);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.months && Object.keys(parsed.months).length > 0) {
+            if (parsed && parsed.months && typeof parsed.months === "object") {
+              if (Object.keys(parsed.months).length === 0) {
+                parsed.months["Dec2026"] = { expense: [], income: [] };
+                parsed.currentMonth = "Dec2026";
+              }
               return parsed;
             }
           }
@@ -1099,6 +1155,40 @@
         document.getElementById("faviconIcon").setAttribute("href", encoded);
       }
 
+      function openDeleteMonthModal(mKey) {
+        pendingDeleteMonth = mKey;
+        document.getElementById("deleteMonthTargetLabel").textContent = mKey;
+        document.getElementById("deleteMonthModal").classList.add("open");
+      }
+
+      function closeDeleteMonthModal() {
+        pendingDeleteMonth = null;
+        document.getElementById("deleteMonthModal").classList.remove("open");
+      }
+
+      function performDeleteMonth(mKey) {
+        if (!mKey) return;
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months || !roomData.months[mKey]) return;
+
+        delete roomData.months[mKey];
+        const remainingKeys = Object.keys(roomData.months);
+
+        if (remainingKeys.length === 0) {
+          const fallbackMonth = "Dec2026";
+          roomData.months[fallbackMonth] = { expense: [], income: [] };
+          activeMonth = fallbackMonth;
+        } else if (activeMonth === mKey) {
+          activeMonth = remainingKeys[remainingKeys.length - 1];
+        }
+
+        roomData.currentMonth = activeMonth;
+        openDrawerId = null;
+        saveRoomData(activeRoom, roomData);
+        renderApp();
+        showToast("ลบเดือน " + mKey + " แล้ว");
+      }
+
       function renderApp() {
         const roomData = loadRoomData(activeRoom);
         const monthKeys = Object.keys(roomData.months);
@@ -1132,20 +1222,16 @@
           };
           chip.appendChild(selBtn);
 
-          if (monthKeys.length > 1) {
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "m-del-btn";
-            delBtn.textContent = "×";
-            delBtn.onclick = () => {
-              delete roomData.months[mKey];
-              activeMonth = Object.keys(roomData.months)[0];
-              saveRoomData(activeRoom, roomData);
-              renderApp();
-              showToast("ลบเดือน " + mKey + " แล้ว");
-            };
-            chip.appendChild(delBtn);
-          }
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "m-del-btn";
+          delBtn.title = "ลบเดือน " + mKey;
+          delBtn.textContent = "×";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            openDeleteMonthModal(mKey);
+          };
+          chip.appendChild(delBtn);
 
           monthsBar.appendChild(chip);
         });
@@ -1420,6 +1506,15 @@
       function escapeAttr(str) {
         return escapeHtml(str).replace(/'/g, "&#39;");
       }
+
+      document.getElementById("confirmDeleteMonthBtn").onclick = () => {
+        const target = pendingDeleteMonth;
+        closeDeleteMonthModal();
+        performDeleteMonth(target);
+      };
+
+      document.getElementById("cancelDeleteMonthBtn").onclick = closeDeleteMonthModal;
+      document.getElementById("cancelDeleteMonthXBtn").onclick = closeDeleteMonthModal;
 
       document.getElementById("tabExpenseBtn").onclick = () => {
         activeTab = "expense";
