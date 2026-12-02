@@ -8,54 +8,337 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUDGET CC" />
   <link id="pwaManifestLink" rel="manifest" href="" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
-  <link id="favIcon" rel="icon" type="image/png" sizes="180x180" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
+  <link id="favIcon" rel="icon" type="image/png" sizes="512x512" href="" />
   <title>BUDGET CC — งบประมาณประจำเดือน</title>
   <script>
     /**
-     * Generate a self-contained dark olive-sage canvas icon and dynamic PWA manifest
-     * so standalone Home Screen installation works offline without external asset URLs.
+     * Generate a self-contained 512x512 cute piggy bank icon on a dark olive-sage
+     * canvas and inject it into apple-touch-icon, favicon, and the dynamic PWA manifest
+     * so iOS Safari "Add to Home Screen" displays the cute piggy bank icon offline.
      */
     (function setupDarkPwaAssets() {
       try {
-        const size = 180;
+        const size = 512;
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
 
-        ctx.fillStyle = "#0a0c0a";
+        // 1. Dark olive-sage radial gradient background
+        const bgGrad = ctx.createRadialGradient(size * 0.5, size * 0.34, 24, size * 0.5, size * 0.52, size * 0.72);
+        bgGrad.addColorStop(0, "#1d241c");
+        bgGrad.addColorStop(0.55, "#101410");
+        bgGrad.addColorStop(1, "#080a08");
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        ctx.strokeStyle = "#263029";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(10, 10, size - 20, size - 20);
+        // Soft sage ambient glow behind piggy bank
+        const glowGrad = ctx.createRadialGradient(size * 0.5, size * 0.5, 16, size * 0.5, size * 0.5, size * 0.38);
+        glowGrad.addColorStop(0, "rgba(163, 184, 153, 0.20)");
+        glowGrad.addColorStop(1, "rgba(10, 12, 10, 0)");
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(size * 0.5, size * 0.5, size * 0.38, 0, Math.PI * 2);
+        ctx.fill();
 
-        ctx.strokeStyle = "#6d8558";
-        ctx.lineWidth = 2.5;
-        ctx.strokeRect(18, 18, size - 36, size - 36);
+        // Helper for drawing sage foliage leaves at the base
+        function drawLeaf(cx, cy, rx, ry, rotRad, fillTop, fillBot) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rotRad);
+          const lGrad = ctx.createLinearGradient(0, -ry, 0, ry);
+          lGrad.addColorStop(0, fillTop);
+          lGrad.addColorStop(1, fillBot);
+          ctx.fillStyle = lGrad;
+          ctx.strokeStyle = "#222b21";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
 
-        ctx.fillStyle = "#171c18";
-        ctx.fillRect(34, 34, 112, 18);
-        ctx.fillStyle = "#6d8558";
-        ctx.fillRect(34, 34, 78, 18);
+          ctx.strokeStyle = "rgba(218, 232, 210, 0.38)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(-rx * 0.65, 0);
+          ctx.lineTo(rx * 0.65, 0);
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        ctx.fillStyle = "#171c18";
-        ctx.fillRect(34, 62, 112, 18);
-        ctx.fillStyle = "#89a36f";
-        ctx.fillRect(34, 62, 96, 18);
+        // Helper for drawing gold coins around base
+        function drawBaseCoin(cx, cy, rx, ry) {
+          ctx.save();
+          ctx.fillStyle = "#9c6725";
+          ctx.strokeStyle = "#2a1b0c";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy + 5, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
 
-        ctx.fillStyle = "#111512";
-        ctx.fillRect(24, 104, size - 48, 48);
+          const cGrad = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry);
+          cGrad.addColorStop(0, "#ffe494");
+          cGrad.addColorStop(0.55, "#e5a94c");
+          cGrad.addColorStop(1, "#b87a28");
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
 
-        ctx.fillStyle = "#89a36f";
-        ctx.fillRect(24, 104, size - 48, 3);
+        // 2. Sage leaves cluster under the piggy bank
+        drawLeaf(136, 386, 44, 18, -0.42, "#8ca382", "#4e6248");
+        drawLeaf(126, 408, 48, 19, -0.15, "#a3b899", "#5c7255");
+        drawLeaf(178, 424, 46, 17, 0.08, "#7e9675", "#475942");
+        drawLeaf(376, 386, 44, 18, 0.42, "#8ca382", "#4e6248");
+        drawLeaf(386, 408, 48, 19, 0.15, "#a3b899", "#5c7255");
+        drawLeaf(334, 424, 46, 17, -0.08, "#7e9675", "#475942");
+        drawLeaf(256, 430, 56, 18, 0, "#95ad8b", "#52674c");
 
-        ctx.fillStyle = "#f1f5f1";
-        ctx.font = "700 20px 'JetBrains Mono', monospace";
+        // 3. Cute curly tail on the right
+        ctx.save();
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(356, 250);
+        ctx.bezierCurveTo(395, 246, 408, 214, 386, 206);
+        ctx.bezierCurveTo(368, 200, 366, 226, 388, 228);
+        ctx.bezierCurveTo(408, 230, 418, 212, 412, 198);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#f4b9bd";
+        ctx.lineWidth = 7.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Back ear (left-top)
+        ctx.save();
+        ctx.fillStyle = "#f5c2c6";
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.moveTo(154, 218);
+        ctx.quadraticCurveTo(132, 170, 166, 168);
+        ctx.quadraticCurveTo(198, 168, 200, 202);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#f9e3e4";
+        ctx.beginPath();
+        ctx.moveTo(160, 208);
+        ctx.quadraticCurveTo(146, 179, 168, 178);
+        ctx.quadraticCurveTo(186, 178, 188, 198);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 5. Back legs (slightly darker pink for depth)
+        function drawLeg(x, y, w, h, isFront) {
+          ctx.save();
+          const legGrad = ctx.createLinearGradient(x, y, x, y + h);
+          if (isFront) {
+            legGrad.addColorStop(0, "#f2b0b5");
+            legGrad.addColorStop(1, "#df9096");
+          } else {
+            legGrad.addColorStop(0, "#d98990");
+            legGrad.addColorStop(1, "#be6f76");
+          }
+          ctx.fillStyle = legGrad;
+          ctx.strokeStyle = "#3a2224";
+          ctx.lineWidth = 5.5;
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, [8, 8, 16, 16]);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+        drawLeg(188, 356, 36, 46, false);
+        drawLeg(292, 356, 36, 46, false);
+
+        // 6. Main piggy body
+        ctx.save();
+        const bodyGrad = ctx.createRadialGradient(226, 232, 24, 260, 282, 156);
+        bodyGrad.addColorStop(0, "#fff2f3");
+        bodyGrad.addColorStop(0.42, "#f8c7cb");
+        bodyGrad.addColorStop(0.85, "#e79ea4");
+        bodyGrad.addColorStop(1, "#cf8087");
+
+        ctx.fillStyle = bodyGrad;
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.ellipse(262, 280, 112, 92, -0.04, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Soft top rim highlight on piggy back
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.lineWidth = 5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(262, 280, 102, -2.25, -0.55);
+        ctx.stroke();
+        ctx.restore();
+
+        // 7. Front legs
+        drawLeg(224, 366, 40, 50, true);
+        drawLeg(322, 358, 38, 48, true);
+
+        // 8. Coin slot on top of the piggy bank + dropping Gold Baht Coin (฿)
+        ctx.save();
+        ctx.fillStyle = "#3a2224";
+        ctx.beginPath();
+        ctx.ellipse(274, 193, 38, 7.5, -0.03, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Clip coin bottom inside the slot so it looks tucked into the piggy bank
+        ctx.beginPath();
+        ctx.rect(190, 64, 170, 130);
+        ctx.clip();
+
+        const coinX = 274;
+        const coinY = 148;
+        const coinR = 45;
+
+        // Coin rim thickness
+        ctx.fillStyle = "#b57424";
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(coinX + 4, coinY, coinR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Coin front face
+        const coinGrad = ctx.createLinearGradient(coinX - coinR, coinY - coinR, coinX + coinR, coinY + coinR);
+        coinGrad.addColorStop(0, "#fff0a8");
+        coinGrad.addColorStop(0.5, "#f0b752");
+        coinGrad.addColorStop(1, "#c68229");
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath();
+        ctx.arc(coinX, coinY, coinR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner coin ring
+        ctx.strokeStyle = "#9c621c";
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(coinX, coinY, coinR - 8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Crisp Thai Baht symbol (฿)
+        ctx.fillStyle = "#7b4810";
+        ctx.font = "700 44px 'Prompt', sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("BUDGET CC", size / 2, 129);
+        ctx.fillText("฿", coinX, coinY + 2);
+        ctx.restore();
+
+        // 9. Cute head & snout on the left-front
+        ctx.save();
+        const headGrad = ctx.createRadialGradient(184, 246, 14, 198, 276, 86);
+        headGrad.addColorStop(0, "#fff4f5");
+        headGrad.addColorStop(0.55, "#f8c7cb");
+        headGrad.addColorStop(1, "#e59aa1");
+        ctx.fillStyle = headGrad;
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.ellipse(202, 278, 66, 62, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Front ear (folded cute ear on right side of head)
+        ctx.fillStyle = "#f6c4c8";
+        ctx.beginPath();
+        ctx.moveTo(222, 216);
+        ctx.quadraticCurveTo(256, 192, 272, 224);
+        ctx.quadraticCurveTo(278, 248, 252, 258);
+        ctx.quadraticCurveTo(234, 240, 222, 216);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fff1f2";
+        ctx.beginPath();
+        ctx.moveTo(230, 222);
+        ctx.quadraticCurveTo(250, 206, 260, 226);
+        ctx.quadraticCurveTo(263, 242, 248, 248);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cute glossy eye
+        ctx.fillStyle = "#2b191b";
+        ctx.beginPath();
+        ctx.ellipse(202, 260, 10.5, 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(198, 255, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(205, 264, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rosy blush cheek
+        ctx.fillStyle = "rgba(232, 114, 128, 0.48)";
+        ctx.beginPath();
+        ctx.ellipse(216, 286, 15, 8.5, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cute happy smile
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 4.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(178, 302, 17, 0.18 * Math.PI, 0.78 * Math.PI);
+        ctx.stroke();
+
+        // Piggy snout
+        const snoutGrad = ctx.createLinearGradient(126, 266, 176, 314);
+        snoutGrad.addColorStop(0, "#fbd5d8");
+        snoutGrad.addColorStop(1, "#e3949b");
+        ctx.fillStyle = snoutGrad;
+        ctx.strokeStyle = "#3a2224";
+        ctx.lineWidth = 5.5;
+        ctx.beginPath();
+        ctx.ellipse(150, 290, 25, 22, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Nostrils
+        ctx.fillStyle = "#6c393e";
+        ctx.beginPath();
+        ctx.ellipse(142, 290, 3.6, 5.8, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(156, 289, 3.6, 5.8, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 10. Subtle sage-green Thai text "งบ" stamped on the piggy bank's side
+        ctx.save();
+        ctx.translate(310, 284);
+        ctx.rotate(-0.06);
+        ctx.fillStyle = "#5f7858";
+        ctx.font = "700 44px 'Prompt', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("งบ", 0, 0);
+        ctx.restore();
+
+        // 11. Foreground gold coins resting on the sage leaves
+        drawBaseCoin(194, 424, 24, 9.5);
+        drawBaseCoin(296, 422, 25, 9.5);
+        drawBaseCoin(354, 408, 20, 8);
 
         const iconDataUrl = canvas.toDataURL("image/png");
         const appleLink = document.getElementById("appleTouchIcon");
@@ -73,7 +356,7 @@
           icons: [
             {
               src: iconDataUrl,
-              sizes: "180x180",
+              sizes: "512x512",
               type: "image/png",
               purpose: "any maskable"
             }
