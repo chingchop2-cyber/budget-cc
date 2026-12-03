@@ -827,8 +827,8 @@
         <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
       </div>
       <div style="margin-bottom:10px;">
-        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Jan2027, Feb2027)</label>
-        <input type="text" id="newMonthInput" class="input-box" placeholder="Jan2027" />
+        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27, Feb27)</label>
+        <input type="text" id="newMonthInput" class="input-box" placeholder="Jan27" />
       </div>
       <div style="margin-bottom:12px;">
         <label class="field-label" for="cloneMonthSelect">คัดลอกโครงรายการจาก</label>
@@ -876,7 +876,7 @@
       <section class="card">
         <div class="sec-head">
           <span class="sec-title">แผนภูมิวงกลมสัดส่วน</span>
-          <span class="sec-meta" id="donutMeta">รายจ่าย • Dec2026</span>
+          <span class="sec-meta" id="donutMeta">รายจ่าย • Dec26</span>
         </div>
         <div class="donut-wrap">
           <div class="donut-box">
@@ -1067,6 +1067,63 @@
 
       const DEFAULT_ROOM = "CHOP27";
       const PARTNER_ROOM = "BELL23";
+      const DEFAULT_MONTH = "Dec26";
+
+      const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const MONTH_INDEX = {
+        jan: 0, january: 0,
+        feb: 1, february: 1,
+        mar: 2, march: 2,
+        apr: 3, april: 3,
+        may: 4,
+        jun: 5, june: 5,
+        jul: 6, july: 6,
+        aug: 7, august: 7,
+        sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9,
+        nov: 10, november: 10,
+        dec: 11, december: 11
+      };
+
+      function normalizeMonthKey(rawKey) {
+        const clean = String(rawKey || "").trim();
+        if (!clean) return DEFAULT_MONTH;
+        const m = clean.match(/^([a-zA-Z]+)[\s\-_/]*(\d{2,4})$/);
+        if (m) {
+          const monthIdx = MONTH_INDEX[m[1].toLowerCase()];
+          if (monthIdx !== undefined) {
+            let yr = Number(m[2]);
+            if (yr >= 2500) yr -= 543;
+            if (yr >= 100) yr = yr % 100;
+            const yy = String(yr).padStart(2, "0");
+            return MONTH_NAMES[monthIdx] + yy;
+          }
+        }
+        return clean;
+      }
+
+      function getMonthSortRank(monthKey) {
+        const norm = normalizeMonthKey(monthKey);
+        const m = norm.match(/^([A-Za-z]{3})(\d{2})$/);
+        if (m) {
+          const idx = MONTH_INDEX[m[1].toLowerCase()];
+          if (idx !== undefined) {
+            const yy = Number(m[2]);
+            const fullYear = yy >= 70 ? 1900 + yy : 2000 + yy;
+            return fullYear * 100 + idx;
+          }
+        }
+        return Number.MAX_SAFE_INTEGER;
+      }
+
+      function sortMonthKeys(keys) {
+        return [...keys].sort((a, b) => {
+          const rankA = getMonthSortRank(a);
+          const rankB = getMonthSortRank(b);
+          if (rankA !== rankB) return rankA - rankB;
+          return String(a).localeCompare(String(b));
+        });
+      }
 
       const DEFAULT_EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
       const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
@@ -1077,8 +1134,8 @@
 
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
-      let activeTab = "expense"; // "expense" | "income" | "saving"
-      let activeMonth = "Dec2026";
+      let activeTab = "expense";
+      let activeMonth = DEFAULT_MONTH;
       let openDrawerId = null;
       let pendingDeleteMonth = null;
 
@@ -1138,9 +1195,9 @@
         const code = normalizeRoom(roomCode);
         if (code === PARTNER_ROOM) {
           return {
-            currentMonth: "Dec2026",
+            currentMonth: DEFAULT_MONTH,
             months: {
-              Dec2026: {
+              [DEFAULT_MONTH]: {
                 expense: [],
                 income: [],
                 saving: []
@@ -1149,9 +1206,9 @@
           };
         }
         return {
-          currentMonth: "Dec2026",
+          currentMonth: DEFAULT_MONTH,
           months: {
-            Dec2026: {
+            [DEFAULT_MONTH]: {
               expense: [
                 { id: "e1", title: "รถ", amount: 6500, note: "" },
                 { id: "e2", title: "กิน", amount: 4200, note: "" },
@@ -1174,12 +1231,14 @@
         if (!monthsSrc) return null;
 
         const cleanMonths = {};
-        Object.keys(monthsSrc).forEach((mk) => {
-          const mVal = monthsSrc[mk];
+        sortMonthKeys(Object.keys(monthsSrc)).forEach((origKey) => {
+          const mVal = monthsSrc[origKey];
           if (!mVal || typeof mVal !== "object") return;
+          const normKey = normalizeMonthKey(origKey);
+
           const expArr = Array.isArray(mVal.expense)
             ? mVal.expense.map((it, idx) => ({
-                id: String((it && it.id) || ("e_" + mk + "_" + idx)),
+                id: String((it && it.id) || ("e_" + normKey + "_" + idx)),
                 title: String((it && it.title) || "อื่นๆ"),
                 amount: Math.max(0, Number(it && it.amount) || 0),
                 note: String((it && it.note) || "")
@@ -1187,7 +1246,7 @@
             : [];
           const incArr = Array.isArray(mVal.income)
             ? mVal.income.map((it, idx) => ({
-                id: String((it && it.id) || ("i_" + mk + "_" + idx)),
+                id: String((it && it.id) || ("i_" + normKey + "_" + idx)),
                 title: String((it && it.title) || "เงินเดือน"),
                 amount: Math.max(0, Number(it && it.amount) || 0),
                 note: String((it && it.note) || "")
@@ -1195,27 +1254,40 @@
             : [];
           const savArr = Array.isArray(mVal.saving)
             ? mVal.saving.map((it, idx) => ({
-                id: String((it && it.id) || ("s_" + mk + "_" + idx)),
+                id: String((it && it.id) || ("s_" + normKey + "_" + idx)),
                 title: String((it && it.title) || "สำรองฉุกเฉิน"),
                 amount: Math.max(0, Number(it && it.amount) || 0),
                 note: String((it && it.note) || "")
               }))
             : [];
-          cleanMonths[String(mk)] = { expense: expArr, income: incArr, saving: savArr };
+
+          if (!cleanMonths[normKey]) {
+            cleanMonths[normKey] = { expense: expArr, income: incArr, saving: savArr };
+          } else {
+            cleanMonths[normKey].expense = cleanMonths[normKey].expense.concat(expArr);
+            cleanMonths[normKey].income = cleanMonths[normKey].income.concat(incArr);
+            cleanMonths[normKey].saving = cleanMonths[normKey].saving.concat(savArr);
+          }
         });
 
         const keys = Object.keys(cleanMonths);
         if (keys.length === 0) {
-          cleanMonths["Dec2026"] = { expense: [], income: [], saving: [] };
+          cleanMonths[DEFAULT_MONTH] = { expense: [], income: [], saving: [] };
         }
-        const finalKeys = Object.keys(cleanMonths);
-        const cur = rawObj.currentMonth && cleanMonths[rawObj.currentMonth]
-          ? rawObj.currentMonth
-          : finalKeys[0];
+        const sortedFinalKeys = sortMonthKeys(Object.keys(cleanMonths));
+        const orderedMonths = {};
+        sortedFinalKeys.forEach((k) => {
+          orderedMonths[k] = cleanMonths[k];
+        });
+
+        const normCurrent = rawObj.currentMonth ? normalizeMonthKey(rawObj.currentMonth) : "";
+        const cur = normCurrent && orderedMonths[normCurrent]
+          ? normCurrent
+          : sortedFinalKeys[sortedFinalKeys.length - 1];
 
         return {
           currentMonth: cur,
-          months: cleanMonths,
+          months: orderedMonths,
           room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
         };
       }
@@ -1514,12 +1586,11 @@
         if (!roomData.months || !roomData.months[mKey]) return;
 
         delete roomData.months[mKey];
-        const remainingKeys = Object.keys(roomData.months);
+        const remainingKeys = sortMonthKeys(Object.keys(roomData.months));
 
         if (remainingKeys.length === 0) {
-          const fallbackMonth = "Dec2026";
-          roomData.months[fallbackMonth] = { expense: [], income: [], saving: [] };
-          activeMonth = fallbackMonth;
+          roomData.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [] };
+          activeMonth = DEFAULT_MONTH;
         } else if (activeMonth === mKey) {
           activeMonth = remainingKeys[remainingKeys.length - 1];
         }
@@ -1547,7 +1618,7 @@
         updateRoomBadgeText();
 
         const roomData = loadRoomData(activeRoom);
-        const monthKeys = Object.keys(roomData.months);
+        const monthKeys = sortMonthKeys(Object.keys(roomData.months));
         if (!roomData.months[activeMonth]) {
           activeMonth = roomData.currentMonth && roomData.months[roomData.currentMonth]
             ? roomData.currentMonth
@@ -1809,8 +1880,8 @@
       function renderOverview(roomData) {
         const wrap = document.getElementById("overviewList");
         wrap.innerHTML = "";
-        const newestFirstKeys = Object.keys(roomData.months).reverse();
-        newestFirstKeys.forEach((mKey) => {
+        const sortedKeys = sortMonthKeys(Object.keys(roomData.months)).reverse();
+        sortedKeys.forEach((mKey) => {
           const m = roomData.months[mKey];
           const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
@@ -1906,11 +1977,12 @@
       };
 
       document.getElementById("confirmAddMonthBtn").onclick = () => {
-        const name = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
-        if (!name) {
+        const rawName = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
+        if (!rawName) {
           showToast("กรุณากรอกชื่อเดือน");
           return;
         }
+        const name = normalizeMonthKey(rawName);
         const roomData = loadRoomData(activeRoom);
         if (roomData.months[name]) {
           activeMonth = name;
@@ -2024,7 +2096,8 @@
         activeRoom = nextRoom;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
         const d = loadRoomData(activeRoom);
-        activeMonth = d.currentMonth || Object.keys(d.months)[0];
+        const keys = sortMonthKeys(Object.keys(d.months));
+        activeMonth = d.currentMonth || keys[keys.length - 1];
         openDrawerId = null;
         roomCodeInput.value = "";
         document.getElementById("roomModal").classList.remove("open");
@@ -2069,11 +2142,13 @@
             const parsed = JSON.parse(String(reader.result || "{}"));
             const targetData = parsed.data && parsed.data.months ? parsed.data : parsed;
             if (targetData && targetData.months) {
-              saveRoomData(activeRoom, targetData);
+              const cleaned = sanitizeRoomPayload(targetData, activeRoom);
+              saveRoomData(activeRoom, cleaned);
               if (parsed.topics && parsed.topics.expense && parsed.topics.income) {
                 saveRoomTopics(activeRoom, parsed.topics);
               }
-              activeMonth = targetData.currentMonth || Object.keys(targetData.months)[0];
+              const keys = sortMonthKeys(Object.keys(cleaned.months));
+              activeMonth = cleaned.currentMonth || keys[keys.length - 1];
               renderApp();
               showToast("นำเข้าข้อมูลเรียบร้อย");
             } else {
