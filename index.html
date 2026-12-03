@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0a0c0a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="BUDGET CC" />
-  <title>BUDGET CC — งบประมาณประจำเดือน</title>
+  <meta name="apple-mobile-web-app-title" content="BUDGET BC" />
+  <title>BUDGET BC — งบประมาณประจำเดือน</title>
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <link id="faviconIcon" rel="icon" type="image/png" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -865,9 +865,9 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-badge">฿CC</div>
+        <div class="brand-badge">฿BC</div>
         <div>
-          <div class="brand-title">BUDGET <span>CC</span></div>
+          <div class="brand-title">BUDGET <span>BC</span></div>
           <div class="brand-sub">งบประมาณประจำเดือน</div>
         </div>
       </div>
@@ -973,7 +973,7 @@
       <div class="card">
         <div class="sec-head">
           <span class="sec-title">สำรองและกู้คืนข้อมูล (JSON)</span>
-          <span class="sec-meta" id="toolsRoomTag">สำรองข้อมูล</span>
+          <span class="sec-meta" id="toolsRoomTag">BUDGET BC</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
           ส่งออกข้อมูลของห้องปัจจุบันเป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
@@ -1782,7 +1782,7 @@
 
         ctx.fillStyle = "rgba(110, 42, 58, 0.72)";
         ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText("฿CC", 282, 308);
+        ctx.fillText("฿BC", 282, 308);
 
         const pngDataUrl = canvas.toDataURL("image/png");
         document.getElementById("appleTouchIcon").setAttribute("href", pngDataUrl);
@@ -2493,6 +2493,7 @@
 
       document.getElementById("exportJsonBtn").onclick = () => {
         const payload = {
+          app: "BUDGET BC",
           room: activeRoom,
           exportedAt: new Date().toISOString(),
           data: loadRoomData(activeRoom),
@@ -2502,7 +2503,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `BUDGET_CC_${activeRoom}_${activeMonth}.json`;
+        a.download = `BUDGET_BC_${activeRoom}_${activeMonth}.json`;
         a.click();
         URL.revokeObjectURL(url);
         showToast("ส่งออกไฟล์ JSON แล้ว");
