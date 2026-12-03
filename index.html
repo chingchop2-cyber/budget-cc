@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUDGET CC" />
   <title>BUDGET CC — งบประมาณประจำเดือน</title>
-  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <link id="faviconIcon" rel="icon" type="image/png" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1544,29 +1544,151 @@
         return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
       }
 
-      function renderPiggyIcon() {
-        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-          <rect width="512" height="512" rx="112" fill="#0a0c0a"/>
-          <circle cx="256" cy="272" r="168" fill="#141914"/>
-          <ellipse cx="256" cy="396" rx="138" ry="22" fill="#2d3b2e"/>
-          <circle cx="256" cy="134" r="46" fill="#e5a95c" stroke="#f7d08a" stroke-width="6"/>
-          <text x="256" y="150" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="48" fill="#593a10">฿</text>
-          <rect x="216" y="192" width="80" height="10" rx="5" fill="#1c211c"/>
-          <ellipse cx="264" cy="292" rx="116" ry="92" fill="#f3b6c2"/>
-          <ellipse cx="144" cy="302" rx="34" ry="28" fill="#ea9aa9"/>
-          <circle cx="134" cy="298" r="5" fill="#8f4353"/>
-          <circle cx="152" cy="298" r="5" fill="#8f4353"/>
-          <circle cx="182" cy="264" r="11" fill="#23191b"/>
-          <circle cx="185" cy="261" r="3.5" fill="#ffffff"/>
-          <path d="M202 216 L224 184 L244 212 Z" fill="#ea9aa9"/>
-          <rect x="190" y="362" width="28" height="36" rx="10" fill="#e695a5"/>
-          <rect x="304" y="362" width="28" height="36" rx="10" fill="#e695a5"/>
-          <path d="M378 274 C404 260, 408 292, 386 296" fill="none" stroke="#ea9aa9" stroke-width="10" stroke-linecap="round"/>
-          <text x="282" y="312" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="38" fill="#52694d">งบ</text>
-        </svg>`;
-        const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-        document.getElementById("appleTouchIcon").setAttribute("href", encoded);
-        document.getElementById("faviconIcon").setAttribute("href", encoded);
+      function renderPiggyIconPNG() {
+        const size = 512;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+
+        // พื้นหลังไอคอนเต็มกรอบ (iOS จะตัดมุมโค้งให้อัตโนมัติ)
+        const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+        bgGrad.addColorStop(0, "#192219");
+        bgGrad.addColorStop(1, "#0b0e0b");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, size, size);
+
+        // วงกลมออร่าด้านหลัง
+        const glow = ctx.createRadialGradient(256, 275, 30, 256, 275, 210);
+        glow.addColorStop(0, "rgba(163, 184, 153, 0.24)");
+        glow.addColorStop(1, "rgba(163, 184, 153, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(256, 275, 210, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เงาใต้ตัวหมู
+        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
+        ctx.beginPath();
+        ctx.ellipse(264, 412, 132, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // เหรียญทองด้านบน (กำลังหยอดลงกระปุก)
+        const coinGrad = ctx.createLinearGradient(215, 72, 298, 165);
+        coinGrad.addColorStop(0, "#ffe08c");
+        coinGrad.addColorStop(1, "#d9923b");
+        ctx.fillStyle = coinGrad;
+        ctx.beginPath();
+        ctx.arc(258, 118, 46, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#fff1bd";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(258, 118, 37, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#5c390c";
+        ctx.font = "bold 46px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("฿", 258, 121);
+
+        // หางม้วนน่ารักด้านขวา
+        ctx.strokeStyle = "#f29cb0";
+        ctx.lineWidth = 12;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(382, 276);
+        ctx.bezierCurveTo(426, 250, 434, 294, 404, 296);
+        ctx.bezierCurveTo(382, 298, 392, 266, 428, 268);
+        ctx.stroke();
+
+        // ขาหมู 4 ขา
+        ctx.fillStyle = "#e38c9f";
+        ctx.beginPath();
+        ctx.roundRect(184, 358, 34, 46, 14);
+        ctx.roundRect(306, 358, 34, 46, 14);
+        ctx.fill();
+
+        // หูหลัง
+        ctx.fillStyle = "#e38c9f";
+        ctx.beginPath();
+        ctx.moveTo(222, 212);
+        ctx.quadraticCurveTo(242, 160, 266, 206);
+        ctx.closePath();
+        ctx.fill();
+
+        // ลำตัวกระปุกหมูอ้วนกลม
+        const bodyGrad = ctx.createRadialGradient(232, 248, 25, 264, 296, 145);
+        bodyGrad.addColorStop(0, "#ffd4de");
+        bodyGrad.addColorStop(0.65, "#f7a8ba");
+        bodyGrad.addColorStop(1, "#e5899e");
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(266, 296, 126, 102, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ช่องหยอดเหรียญด้านบนหลังหมู
+        ctx.fillStyle = "#3a1e26";
+        ctx.beginPath();
+        ctx.roundRect(222, 198, 74, 11, 5.5);
+        ctx.fill();
+
+        // หูหน้า
+        ctx.fillStyle = "#f49eb2";
+        ctx.beginPath();
+        ctx.moveTo(192, 224);
+        ctx.quadraticCurveTo(206, 166, 238, 212);
+        ctx.closePath();
+        ctx.fill();
+
+        // จมูกหมูด้านซ้าย
+        ctx.fillStyle = "#eb8ea3";
+        ctx.beginPath();
+        ctx.ellipse(142, 304, 32, 28, -0.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#8a384b";
+        ctx.beginPath();
+        ctx.ellipse(133, 302, 5.5, 8.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(151, 302, 5.5, 8.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // ตากลมโตเป็นประกาย
+        ctx.fillStyle = "#24161a";
+        ctx.beginPath();
+        ctx.arc(182, 266, 13, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(186, 262, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // แก้มชมพูระเรื่อ
+        ctx.fillStyle = "rgba(255, 110, 145, 0.42)";
+        ctx.beginPath();
+        ctx.ellipse(194, 295, 16, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // รอยยิ้มเล็กๆ
+        ctx.strokeStyle = "#8a384b";
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.arc(174, 314, 12, 0.2, Math.PI * 0.85);
+        ctx.stroke();
+
+        // สัญลักษณ์ ฿CC เล็กๆ บนตัวกระปุก
+        ctx.fillStyle = "rgba(110, 42, 58, 0.72)";
+        ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("฿CC", 282, 308);
+
+        const pngDataUrl = canvas.toDataURL("image/png");
+        document.getElementById("appleTouchIcon").setAttribute("href", pngDataUrl);
+        document.getElementById("faviconIcon").setAttribute("href", pngDataUrl);
       }
 
       function openDeleteMonthModal(mKey) {
@@ -2195,7 +2317,7 @@
         }
       };
 
-      renderPiggyIcon();
+      renderPiggyIconPNG();
       renderApp();
       initFirebaseSync(defaultFbText);
     })();
