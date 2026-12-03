@@ -29,6 +29,9 @@
       --expense-accent: #e5a95c;
       --expense-bright: #ffd28a;
       --expense-border-bright: #f5b95f;
+      --saving-accent: #68b5a8;
+      --saving-bright: #a8ece0;
+      --saving-border-bright: #7fd4c6;
       --danger-accent: #d4845b;
       --text-primary: #eef2ec;
       --text-secondary: #9ba696;
@@ -253,7 +256,7 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .sum-box {
@@ -282,15 +285,40 @@
       text-overflow: ellipsis;
     }
 
+    .saving-banner {
+      background: var(--bg-card);
+      border: 1px solid rgba(104, 181, 168, 0.35);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saving-banner-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .saving-banner-val {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--saving-accent);
+    }
+
     .val-inc { color: var(--sage-main); }
     .val-exp { color: var(--expense-accent); }
+    .val-sav { color: var(--saving-accent); }
     .val-net { color: var(--text-primary); }
     .val-neg { color: var(--danger-accent); }
 
     .seg-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
       margin-bottom: 12px;
     }
 
@@ -298,7 +326,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 11px 12px;
+      padding: 10px 8px;
       text-align: center;
       cursor: pointer;
       color: var(--text-secondary);
@@ -317,14 +345,8 @@
       box-shadow: 0 0 18px rgba(245, 185, 95, 0.24), inset 0 1px 0 rgba(255, 240, 205, 0.35);
     }
 
-    .seg-btn.active-exp .seg-title {
-      color: #ffffff;
-    }
-
-    .seg-btn.active-exp .seg-sub {
-      color: var(--expense-bright);
-      font-weight: 700;
-    }
+    .seg-btn.active-exp .seg-title { color: #ffffff; }
+    .seg-btn.active-exp .seg-sub { color: var(--expense-bright); font-weight: 700; }
 
     .seg-btn.active-inc {
       background: linear-gradient(180deg, rgba(182, 212, 166, 0.34), rgba(163, 184, 153, 0.22));
@@ -333,26 +355,36 @@
       box-shadow: 0 0 18px rgba(182, 212, 166, 0.24), inset 0 1px 0 rgba(235, 250, 226, 0.35);
     }
 
-    .seg-btn.active-inc .seg-title {
+    .seg-btn.active-inc .seg-title { color: #ffffff; }
+    .seg-btn.active-inc .seg-sub { color: var(--sage-bright); font-weight: 700; }
+
+    .seg-btn.active-sav {
+      background: linear-gradient(180deg, rgba(127, 212, 198, 0.34), rgba(104, 181, 168, 0.22));
+      border-color: var(--saving-border-bright);
       color: #ffffff;
+      box-shadow: 0 0 18px rgba(127, 212, 198, 0.24), inset 0 1px 0 rgba(225, 252, 247, 0.35);
     }
 
-    .seg-btn.active-inc .seg-sub {
-      color: var(--sage-bright);
-      font-weight: 700;
-    }
+    .seg-btn.active-sav .seg-title { color: #ffffff; }
+    .seg-btn.active-sav .seg-sub { color: var(--saving-bright); font-weight: 700; }
 
     .seg-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .seg-sub {
       font-family: var(--font-mono);
-      font-size: 12px;
+      font-size: 11px;
       margin-top: 2px;
       display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .sec-head {
@@ -821,6 +853,11 @@
         </div>
       </section>
 
+      <section class="saving-banner">
+        <span class="saving-banner-label">เงินเก็บเดือนนี้ (แยกหมวดไม่นับรวมรายจ่าย)</span>
+        <span class="saving-banner-val" id="sumSaving">฿0</span>
+      </section>
+
       <section class="seg-tabs">
         <button type="button" class="seg-btn active-exp" id="tabExpenseBtn">
           <span class="seg-title" id="tabExpTitle">รายจ่าย (0)</span>
@@ -829,6 +866,10 @@
         <button type="button" class="seg-btn" id="tabIncomeBtn">
           <span class="seg-title" id="tabIncTitle">รายได้ (0)</span>
           <span class="seg-sub val-inc" id="tabIncSub">฿0</span>
+        </button>
+        <button type="button" class="seg-btn" id="tabSavingBtn">
+          <span class="seg-title" id="tabSavTitle">เงินเก็บ (0)</span>
+          <span class="seg-sub val-sav" id="tabSavSub">฿0</span>
         </button>
       </section>
 
@@ -940,7 +981,7 @@
 
       <div style="margin-bottom:10px;">
         <label class="field-label" for="itemTitleInput">ชื่อรายการ</label>
-        <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น ค่าน้ำมัน, เงินเดือน" />
+        <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น ค่าน้ำมัน, เงินเดือน, กองทุนฉุกเฉิน" />
       </div>
 
       <div class="row-2" style="margin-bottom:12px;">
@@ -1020,7 +1061,6 @@
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
-      // ล้างค่าแคชการเชื่อมต่อเก่าที่อาจค้างอยู่ในเครื่องให้พร้อมซิงก์อัตโนมัติเสมอ
       localStorage.removeItem("budget_cc_fb_disabled_v1");
       localStorage.removeItem("budget_cc_fb_cfg_v1");
       localStorage.removeItem("budget_cc_fb_cfg_v2");
@@ -1031,12 +1071,13 @@
       const DEFAULT_EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
       const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
+      const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
-      const DONUT_COLORS = ["#a3b899", "#e5a95c", "#78a866", "#d4845b", "#89a36f", "#c89d54", "#6d8558", "#b57b6b", "#94ad88", "#d99b66"];
+      const DONUT_COLORS = ["#a3b899", "#e5a95c", "#68b5a8", "#d4845b", "#89a36f", "#c89d54", "#6d8558", "#b57b6b", "#94ad88", "#d99b66"];
 
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
-      let activeTab = "expense";
+      let activeTab = "expense"; // "expense" | "income" | "saving"
       let activeMonth = "Dec2026";
       let openDrawerId = null;
       let pendingDeleteMonth = null;
@@ -1082,12 +1123,14 @@
         if (code === PARTNER_ROOM) {
           return {
             expense: [...DEFAULT_EXPENSE_TOPICS],
-            income: [...BELL23_INCOME_TOPICS]
+            income: [...BELL23_INCOME_TOPICS],
+            saving: [...DEFAULT_SAVING_TOPICS]
           };
         }
         return {
           expense: [...DEFAULT_EXPENSE_TOPICS],
-          income: [...CHOP27_INCOME_TOPICS]
+          income: [...CHOP27_INCOME_TOPICS],
+          saving: [...DEFAULT_SAVING_TOPICS]
         };
       }
 
@@ -1099,7 +1142,8 @@
             months: {
               Dec2026: {
                 expense: [],
-                income: []
+                income: [],
+                saving: []
               }
             }
           };
@@ -1117,7 +1161,8 @@
               income: [
                 { id: "i1", title: "เงินเดือน", amount: 35000, note: "" },
                 { id: "i2", title: "เบี้ยเลี้ยง", amount: 4600, note: "" }
-              ]
+              ],
+              saving: []
             }
           }
         };
@@ -1148,12 +1193,20 @@
                 note: String((it && it.note) || "")
               }))
             : [];
-          cleanMonths[String(mk)] = { expense: expArr, income: incArr };
+          const savArr = Array.isArray(mVal.saving)
+            ? mVal.saving.map((it, idx) => ({
+                id: String((it && it.id) || ("s_" + mk + "_" + idx)),
+                title: String((it && it.title) || "สำรองฉุกเฉิน"),
+                amount: Math.max(0, Number(it && it.amount) || 0),
+                note: String((it && it.note) || "")
+              }))
+            : [];
+          cleanMonths[String(mk)] = { expense: expArr, income: incArr, saving: savArr };
         });
 
         const keys = Object.keys(cleanMonths);
         if (keys.length === 0) {
-          cleanMonths["Dec2026"] = { expense: [], income: [] };
+          cleanMonths["Dec2026"] = { expense: [], income: [], saving: [] };
         }
         const finalKeys = Object.keys(cleanMonths);
         const cur = rawObj.currentMonth && cleanMonths[rawObj.currentMonth]
@@ -1271,16 +1324,20 @@
       function loadRoomTopics(roomCode) {
         const code = normalizeRoom(roomCode);
         const key = ROOM_TOPICS_PREFIX + code;
+        const defs = getDefaultTopics(code);
         try {
           const raw = localStorage.getItem(key);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.expense) && Array.isArray(parsed.income)) {
-              return parsed;
+              return {
+                expense: parsed.expense,
+                income: parsed.income,
+                saving: Array.isArray(parsed.saving) ? parsed.saving : [...defs.saving]
+              };
             }
           }
         } catch (_) {}
-        const defs = getDefaultTopics(code);
         localStorage.setItem(key, JSON.stringify(defs));
         return defs;
       }
@@ -1328,7 +1385,13 @@
           isApplyingRemoteUpdate = true;
           try {
             if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
-              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(val.topics));
+              const defs = getDefaultTopics(code);
+              const mergedTopics = {
+                expense: val.topics.expense,
+                income: val.topics.income,
+                saving: Array.isArray(val.topics.saving) ? val.topics.saving : [...defs.saving]
+              };
+              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(mergedTopics));
             }
             const cleanRemote = sanitizeRoomPayload(val.data, code);
             if (cleanRemote) {
@@ -1403,6 +1466,9 @@
         if (t.includes("เงิน") || t.includes("เบี้ย") || t.includes("Job") || t.includes("โบนัส")) {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>';
         }
+        if (t.includes("สำรอง") || t.includes("ลงทุน") || t.includes("เก็บ") || t.includes("บ้าน")) {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5-1.5-3-1.5-4.5 0L12 7.5 9.5 5C8 3.5 6.5 3.5 5 5s-1.5 3 0 4.5l7 7 7-7c1.5-1.5 1.5-3 0-4.5z"/></svg>';
+        }
         return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
       }
 
@@ -1452,7 +1518,7 @@
 
         if (remainingKeys.length === 0) {
           const fallbackMonth = "Dec2026";
-          roomData.months[fallbackMonth] = { expense: [], income: [] };
+          roomData.months[fallbackMonth] = { expense: [], income: [], saving: [] };
           activeMonth = fallbackMonth;
         } else if (activeMonth === mKey) {
           activeMonth = remainingKeys[remainingKeys.length - 1];
@@ -1463,6 +1529,18 @@
         saveRoomData(activeRoom, roomData);
         renderApp();
         showToast("ลบเดือน " + mKey + " แล้ว");
+      }
+
+      function getTabAccentColor(tabKey) {
+        if (tabKey === "expense") return "var(--expense-accent)";
+        if (tabKey === "saving") return "var(--saving-accent)";
+        return "var(--sage-main)";
+      }
+
+      function getTabThaiName(tabKey) {
+        if (tabKey === "expense") return "รายจ่าย";
+        if (tabKey === "saving") return "เงินเก็บ";
+        return "รายได้";
       }
 
       function renderApp() {
@@ -1527,16 +1605,19 @@
         };
         monthsBar.appendChild(addMonthBtn);
 
-        const mObj = roomData.months[activeMonth] || { expense: [], income: [] };
+        const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [] };
         const expList = Array.isArray(mObj.expense) ? mObj.expense : [];
         const incList = Array.isArray(mObj.income) ? mObj.income : [];
+        const savList = Array.isArray(mObj.saving) ? mObj.saving : [];
 
         const totalExp = expList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalInc = incList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+        const totalSav = savList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const net = totalInc - totalExp;
 
         document.getElementById("sumIncome").textContent = formatBaht(totalInc);
         document.getElementById("sumExpense").textContent = formatBaht(totalExp);
+        document.getElementById("sumSaving").textContent = formatBaht(totalSav);
         const netEl = document.getElementById("sumNet");
         netEl.textContent = formatBaht(net);
         netEl.className = "sum-val " + (net < 0 ? "val-neg" : "val-net");
@@ -1545,20 +1626,24 @@
         document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
         document.getElementById("tabIncTitle").textContent = `รายได้ (${incList.length})`;
         document.getElementById("tabIncSub").textContent = formatBaht(totalInc);
+        document.getElementById("tabSavTitle").textContent = `เงินเก็บ (${savList.length})`;
+        document.getElementById("tabSavSub").textContent = formatBaht(totalSav);
 
         const expTabBtn = document.getElementById("tabExpenseBtn");
         const incTabBtn = document.getElementById("tabIncomeBtn");
+        const savTabBtn = document.getElementById("tabSavingBtn");
         expTabBtn.className = "seg-btn" + (activeTab === "expense" ? " active-exp" : "");
         incTabBtn.className = "seg-btn" + (activeTab === "income" ? " active-inc" : "");
+        savTabBtn.className = "seg-btn" + (activeTab === "saving" ? " active-sav" : "");
 
-        const currentList = activeTab === "expense" ? expList : incList;
-        const currentTotal = activeTab === "expense" ? totalExp : totalInc;
+        const currentList = activeTab === "expense" ? expList : (activeTab === "saving" ? savList : incList);
+        const currentTotal = activeTab === "expense" ? totalExp : (activeTab === "saving" ? totalSav : totalInc);
 
         renderDonut(currentList, currentTotal);
 
         const headingEl = document.getElementById("listHeading");
-        headingEl.textContent = activeTab === "expense" ? "รายจ่าย" : "รายได้";
-        headingEl.style.color = activeTab === "expense" ? "var(--expense-accent)" : "var(--sage-main)";
+        headingEl.textContent = getTabThaiName(activeTab);
+        headingEl.style.color = getTabAccentColor(activeTab);
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
         renderItemList(currentList, roomData);
@@ -1566,9 +1651,10 @@
       }
 
       function renderDonut(list, total) {
-        const isExp = activeTab === "expense";
-        document.getElementById("donutMeta").textContent = `${isExp ? "รายจ่าย" : "รายได้"} • ${activeMonth}`;
-        document.getElementById("donutCenterLbl").textContent = isExp ? "รวมรายจ่าย" : "รวมรายได้";
+        const labelText = getTabThaiName(activeTab);
+        const accentColor = getTabAccentColor(activeTab);
+        document.getElementById("donutMeta").textContent = `${labelText} • ${activeMonth}`;
+        document.getElementById("donutCenterLbl").textContent = `รวม${labelText}`;
         document.getElementById("donutCenterVal").textContent = formatBaht(total);
         document.getElementById("donutCenterCnt").textContent = `${list.length} รายการ`;
 
@@ -1632,7 +1718,7 @@
             </div>
             <div class="legend-right">
               <span class="pct-pill">${pct}%</span>
-              <span style="color:${isExp ? "var(--expense-accent)" : "var(--sage-main)"};font-weight:700;">${formatBaht(entry.amount)}</span>
+              <span style="color:${accentColor};font-weight:700;">${formatBaht(entry.amount)}</span>
             </div>
           `;
           legend.appendChild(row);
@@ -1647,7 +1733,7 @@
           return;
         }
 
-        const isExp = activeTab === "expense";
+        const accentColor = getTabAccentColor(activeTab);
         list.forEach((item) => {
           const card = document.createElement("div");
           card.className = "item-card";
@@ -1662,7 +1748,7 @@
                 ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ""}
               </div>
             </div>
-            <div class="item-amt" style="color:${isExp ? "var(--expense-accent)" : "var(--sage-main)"};">
+            <div class="item-amt" style="color:${accentColor};">
               ${formatBaht(item.amount)}
             </div>
           `;
@@ -1728,6 +1814,7 @@
           const m = roomData.months[mKey];
           const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const sav = (m.saving || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const net = inc - exp;
           const row = document.createElement("div");
           row.className = "item-card";
@@ -1736,9 +1823,10 @@
               <strong class="mono" style="font-size:14px;">${escapeHtml(mKey)}</strong>
               <span class="mono" style="font-weight:700;color:${net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(net)}</span>
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);">
+            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
               <span>รายรับ: <strong class="mono val-inc">${formatBaht(inc)}</strong></span>
               <span>รายจ่าย: <strong class="mono val-exp">${formatBaht(exp)}</strong></span>
+              <span>เงินเก็บ: <strong class="mono val-sav">${formatBaht(sav)}</strong></span>
             </div>
           `;
           wrap.appendChild(row);
@@ -1807,6 +1895,12 @@
         renderApp();
       };
 
+      document.getElementById("tabSavingBtn").onclick = () => {
+        activeTab = "saving";
+        openDrawerId = null;
+        renderApp();
+      };
+
       document.getElementById("closeAddMonthBtn").onclick = () => {
         document.getElementById("addMonthPanel").style.display = "none";
       };
@@ -1829,10 +1923,11 @@
           const src = roomData.months[cloneFrom];
           roomData.months[name] = {
             expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + Date.now() + "_" + i })),
-            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i }))
+            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i })),
+            saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + Date.now() + "_" + i }))
           };
         } else {
-          roomData.months[name] = { expense: [], income: [] };
+          roomData.months[name] = { expense: [], income: [], saving: [] };
         }
         activeMonth = name;
         document.getElementById("newMonthInput").value = "";
@@ -1843,8 +1938,7 @@
       };
 
       document.getElementById("openAddDrawerBtn").onclick = () => {
-        document.getElementById("addModalTitle").textContent =
-          activeTab === "expense" ? "เพิ่มรายการรายจ่าย" : "เพิ่มรายการรายได้";
+        document.getElementById("addModalTitle").textContent = "เพิ่มรายการ" + getTabThaiName(activeTab);
         document.getElementById("itemTitleInput").value = "";
         document.getElementById("itemAmountInput").value = "";
         document.getElementById("itemNoteInput").value = "";
@@ -1860,6 +1954,7 @@
         const val = document.getElementById("newChipInput").value.trim();
         if (!val) return;
         const topicsObj = loadRoomTopics(activeRoom);
+        if (!Array.isArray(topicsObj[activeTab])) topicsObj[activeTab] = [];
         if (!topicsObj[activeTab].includes(val)) {
           topicsObj[activeTab].push(val);
           saveRoomTopics(activeRoom, topicsObj);
@@ -1879,10 +1974,14 @@
         }
         const roomData = loadRoomData(activeRoom);
         if (!roomData.months[activeMonth]) {
-          roomData.months[activeMonth] = { expense: [], income: [] };
+          roomData.months[activeMonth] = { expense: [], income: [], saving: [] };
         }
+        if (!Array.isArray(roomData.months[activeMonth][activeTab])) {
+          roomData.months[activeMonth][activeTab] = [];
+        }
+        const prefix = activeTab === "expense" ? "e_" : (activeTab === "saving" ? "s_" : "i_");
         roomData.months[activeMonth][activeTab].push({
-          id: (activeTab === "expense" ? "e_" : "i_") + Date.now(),
+          id: prefix + Date.now(),
           title,
           amount,
           note
