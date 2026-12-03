@@ -415,11 +415,17 @@
 
     .donut-box {
       position: relative;
-      width: 176px;
-      height: 176px;
+      width: 196px;
+      height: 196px;
       display: flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
+    }
+
+    .donut-seg {
+      cursor: pointer;
+      transition: stroke-width 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
     }
 
     .donut-center {
@@ -427,11 +433,15 @@
       text-align: center;
       pointer-events: none;
       max-width: 112px;
+      padding: 0 4px;
     }
 
     .donut-center-lbl {
       font-size: 11px;
       color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .donut-center-val {
@@ -445,6 +455,13 @@
     .donut-center-cnt {
       font-size: 11px;
       color: var(--text-muted);
+    }
+
+    .donut-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: -6px;
+      text-align: center;
     }
 
     .legend-list {
@@ -463,6 +480,17 @@
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease;
+    }
+
+    .legend-row:active {
+      transform: scale(0.99);
+    }
+
+    .legend-row.active {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--sage-main);
     }
 
     .legend-left {
@@ -473,8 +501,8 @@
     }
 
     .legend-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 4px;
       flex-shrink: 0;
     }
@@ -552,6 +580,40 @@
       padding: 11px 12px;
     }
 
+    .year-summary-box {
+      background: linear-gradient(160deg, #171e18, #111512);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .year-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .year-stat-cell {
+      background: rgba(10, 12, 10, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .year-stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .year-stat-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
     .item-main {
       display: flex;
       align-items: center;
@@ -576,7 +638,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--sage-main);
       flex-shrink: 0;
     }
 
@@ -854,7 +915,7 @@
       </section>
 
       <section class="saving-banner">
-        <span class="saving-banner-label">เงินเก็บเดือนนี้ (แยกหมวดไม่นับรวมรายจ่าย)</span>
+        <span class="saving-banner-label">เงินเก็บเดือนนี้ (หักจากคงเหลือสุทธิแล้ว)</span>
         <span class="saving-banner-val" id="sumSaving">฿0</span>
       </section>
 
@@ -880,13 +941,14 @@
         </div>
         <div class="donut-wrap">
           <div class="donut-box">
-            <svg id="donutSvg" width="176" height="176" viewBox="0 0 176 176"></svg>
+            <svg id="donutSvg" width="196" height="196" viewBox="0 0 196 196"></svg>
             <div class="donut-center">
               <div class="donut-center-lbl" id="donutCenterLbl">รวมรายจ่าย</div>
               <div class="donut-center-val" id="donutCenterVal">฿0</div>
               <div class="donut-center-cnt" id="donutCenterCnt">0 รายการ</div>
             </div>
           </div>
+          <div class="donut-hint" id="donutHint">แตะที่สีบนวงกลมหรือรายการเพื่อดูรายละเอียด</div>
           <div class="legend-list" id="donutLegend"></div>
         </div>
       </section>
@@ -904,13 +966,7 @@
     </main>
 
     <section id="viewOverview" class="view-pane">
-      <div class="card">
-        <div class="sec-head">
-          <span class="sec-title">สรุปภาพรวมทุกเดือน</span>
-          <span class="sec-meta" id="ovRoomTag">budget-61778</span>
-        </div>
-        <div id="overviewList" class="item-list"></div>
-      </div>
+      <div id="overviewList"></div>
     </section>
 
     <section id="viewTools" class="view-pane">
@@ -1085,6 +1141,47 @@
         dec: 11, december: 11
       };
 
+      const FIXED_TOPIC_COLORS = {
+        "รถ": "#e5a95c",
+        "กิน": "#7bc47f",
+        "ซื้อของ": "#c484d4",
+        "โรงแรม": "#6ba6e5",
+        "น้ำมัน": "#e07a5f",
+        "เที่ยว": "#5ec2b7",
+        "เงินเดือน": "#8ecae6",
+        "เบี้ยเลี้ยง": "#a3b899",
+        "โบนัส": "#f4d35e",
+        "ฟรีแลนซ์": "#f28482",
+        "ขายของ": "#90be6d",
+        "ดอกเบี้ย": "#4cc9f0",
+        "Job": "#b5838d",
+        "สำรองฉุกเฉิน": "#68b5a8",
+        "ลงทุน": "#72efdd",
+        "บ้าน/ที่ดิน": "#f6bd60",
+        "เที่ยว/เป้าหมาย": "#a8dadc",
+        "อื่นๆ": "#9b9ece"
+      };
+
+      const FALLBACK_COLOR_POOL = [
+        "#f28482", "#84a59d", "#f6bd60", "#72efdd", "#bdb2ff",
+        "#ffadad", "#ffd6a5", "#caffbf", "#9bf6ff", "#a0c4ff",
+        "#ffc6ff", "#e5989b", "#80ed99", "#f4a261", "#48cae4"
+      ];
+
+      function getFixedColorForTitle(title) {
+        const key = String(title || "อื่นๆ").trim();
+        if (FIXED_TOPIC_COLORS[key]) {
+          return FIXED_TOPIC_COLORS[key];
+        }
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+          hash ^= key.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        const idx = Math.abs(hash) % FALLBACK_COLOR_POOL.length;
+        return FALLBACK_COLOR_POOL[idx];
+      }
+
       function normalizeMonthKey(rawKey) {
         const clean = String(rawKey || "").trim();
         if (!clean) return DEFAULT_MONTH;
@@ -1100,6 +1197,23 @@
           }
         }
         return clean;
+      }
+
+      function getMonthYearGroup(monthKey) {
+        const norm = normalizeMonthKey(monthKey);
+        const m = norm.match(/^([A-Za-z]{3})(\d{2})$/);
+        if (m) {
+          const yy = Number(m[2]);
+          const fullYear = yy >= 70 ? 1900 + yy : 2000 + yy;
+          return {
+            yearNum: fullYear,
+            label: "ปี " + fullYear
+          };
+        }
+        return {
+          yearNum: 0,
+          label: "อื่นๆ"
+        };
       }
 
       function getMonthSortRank(monthKey) {
@@ -1130,14 +1244,13 @@
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
       const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
-      const DONUT_COLORS = ["#a3b899", "#e5a95c", "#68b5a8", "#d4845b", "#89a36f", "#c89d54", "#6d8558", "#b57b6b", "#94ad88", "#d99b66"];
-
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
       let activeTab = "expense";
       let activeMonth = DEFAULT_MONTH;
       let openDrawerId = null;
       let pendingDeleteMonth = null;
+      let selectedDonutTitle = null;
 
       let fbDbRef = null;
       let fbCurrentRoomPath = "";
@@ -1552,14 +1665,12 @@
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
 
-        // พื้นหลังไอคอนเต็มกรอบ (iOS จะตัดมุมโค้งให้อัตโนมัติ)
         const bgGrad = ctx.createLinearGradient(0, 0, size, size);
         bgGrad.addColorStop(0, "#192219");
         bgGrad.addColorStop(1, "#0b0e0b");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        // วงกลมออร่าด้านหลัง
         const glow = ctx.createRadialGradient(256, 275, 30, 256, 275, 210);
         glow.addColorStop(0, "rgba(163, 184, 153, 0.24)");
         glow.addColorStop(1, "rgba(163, 184, 153, 0)");
@@ -1568,13 +1679,11 @@
         ctx.arc(256, 275, 210, 0, Math.PI * 2);
         ctx.fill();
 
-        // เงาใต้ตัวหมู
         ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
         ctx.beginPath();
         ctx.ellipse(264, 412, 132, 20, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // เหรียญทองด้านบน (กำลังหยอดลงกระปุก)
         const coinGrad = ctx.createLinearGradient(215, 72, 298, 165);
         coinGrad.addColorStop(0, "#ffe08c");
         coinGrad.addColorStop(1, "#d9923b");
@@ -1595,7 +1704,6 @@
         ctx.textBaseline = "middle";
         ctx.fillText("฿", 258, 121);
 
-        // หางม้วนน่ารักด้านขวา
         ctx.strokeStyle = "#f29cb0";
         ctx.lineWidth = 12;
         ctx.lineCap = "round";
@@ -1605,14 +1713,12 @@
         ctx.bezierCurveTo(382, 298, 392, 266, 428, 268);
         ctx.stroke();
 
-        // ขาหมู 4 ขา
         ctx.fillStyle = "#e38c9f";
         ctx.beginPath();
         ctx.roundRect(184, 358, 34, 46, 14);
         ctx.roundRect(306, 358, 34, 46, 14);
         ctx.fill();
 
-        // หูหลัง
         ctx.fillStyle = "#e38c9f";
         ctx.beginPath();
         ctx.moveTo(222, 212);
@@ -1620,7 +1726,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // ลำตัวกระปุกหมูอ้วนกลม
         const bodyGrad = ctx.createRadialGradient(232, 248, 25, 264, 296, 145);
         bodyGrad.addColorStop(0, "#ffd4de");
         bodyGrad.addColorStop(0.65, "#f7a8ba");
@@ -1630,13 +1735,11 @@
         ctx.ellipse(266, 296, 126, 102, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // ช่องหยอดเหรียญด้านบนหลังหมู
         ctx.fillStyle = "#3a1e26";
         ctx.beginPath();
         ctx.roundRect(222, 198, 74, 11, 5.5);
         ctx.fill();
 
-        // หูหน้า
         ctx.fillStyle = "#f49eb2";
         ctx.beginPath();
         ctx.moveTo(192, 224);
@@ -1644,7 +1747,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // จมูกหมูด้านซ้าย
         ctx.fillStyle = "#eb8ea3";
         ctx.beginPath();
         ctx.ellipse(142, 304, 32, 28, -0.1, 0, Math.PI * 2);
@@ -1656,7 +1758,6 @@
         ctx.ellipse(151, 302, 5.5, 8.5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // ตากลมโตเป็นประกาย
         ctx.fillStyle = "#24161a";
         ctx.beginPath();
         ctx.arc(182, 266, 13, 0, Math.PI * 2);
@@ -1667,13 +1768,11 @@
         ctx.arc(186, 262, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // แก้มชมพูระเรื่อ
         ctx.fillStyle = "rgba(255, 110, 145, 0.42)";
         ctx.beginPath();
         ctx.ellipse(194, 295, 16, 10, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // รอยยิ้มเล็กๆ
         ctx.strokeStyle = "#8a384b";
         ctx.lineWidth = 4.5;
         ctx.lineCap = "round";
@@ -1681,7 +1780,6 @@
         ctx.arc(174, 314, 12, 0.2, Math.PI * 0.85);
         ctx.stroke();
 
-        // สัญลักษณ์ ฿CC เล็กๆ บนตัวกระปุก
         ctx.fillStyle = "rgba(110, 42, 58, 0.72)";
         ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, sans-serif";
         ctx.fillText("฿CC", 282, 308);
@@ -1719,6 +1817,7 @@
 
         roomData.currentMonth = activeMonth;
         openDrawerId = null;
+        selectedDonutTitle = null;
         saveRoomData(activeRoom, roomData);
         renderApp();
         showToast("ลบเดือน " + mKey + " แล้ว");
@@ -1762,6 +1861,7 @@
           selBtn.onclick = () => {
             activeMonth = mKey;
             openDrawerId = null;
+            selectedDonutTitle = null;
             renderApp();
           };
           chip.appendChild(selBtn);
@@ -1806,7 +1906,7 @@
         const totalExp = expList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalInc = incList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalSav = savList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
-        const net = totalInc - totalExp;
+        const net = totalInc - totalExp - totalSav;
 
         document.getElementById("sumIncome").textContent = formatBaht(totalInc);
         document.getElementById("sumExpense").textContent = formatBaht(totalExp);
@@ -1847,16 +1947,18 @@
         const labelText = getTabThaiName(activeTab);
         const accentColor = getTabAccentColor(activeTab);
         document.getElementById("donutMeta").textContent = `${labelText} • ${activeMonth}`;
-        document.getElementById("donutCenterLbl").textContent = `รวม${labelText}`;
-        document.getElementById("donutCenterVal").textContent = formatBaht(total);
-        document.getElementById("donutCenterCnt").textContent = `${list.length} รายการ`;
 
         const svg = document.getElementById("donutSvg");
         const legend = document.getElementById("donutLegend");
+        const hintEl = document.getElementById("donutHint");
+        const centerLbl = document.getElementById("donutCenterLbl");
+        const centerVal = document.getElementById("donutCenterVal");
+        const centerCnt = document.getElementById("donutCenterCnt");
+
         svg.innerHTML = "";
         legend.innerHTML = "";
 
-        const cx = 88, cy = 88, r = 64, strokeW = 22;
+        const cx = 98, cy = 98, r = 68, strokeW = 24;
         const circumference = 2 * Math.PI * r;
 
         const baseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1866,44 +1968,108 @@
         baseCircle.setAttribute("fill", "none");
         baseCircle.setAttribute("stroke", "#1d231d");
         baseCircle.setAttribute("stroke-width", strokeW);
+        baseCircle.style.cursor = "pointer";
+        baseCircle.onclick = () => {
+          if (selectedDonutTitle) {
+            selectedDonutTitle = null;
+            renderDonut(list, total);
+          }
+        };
         svg.appendChild(baseCircle);
 
         if (total <= 0 || list.length === 0) {
+          selectedDonutTitle = null;
+          centerLbl.textContent = `รวม${labelText}`;
+          centerLbl.style.color = "var(--text-secondary)";
+          centerVal.textContent = formatBaht(0);
+          centerCnt.textContent = "0 รายการ";
+          hintEl.style.display = "none";
           legend.innerHTML = '<div class="empty-msg">ยังไม่มีรายการในหมวดนี้</div>';
           return;
         }
 
+        hintEl.style.display = "block";
+
         const groupedMap = {};
         list.forEach((item) => {
           const key = item.title || "อื่นๆ";
-          groupedMap[key] = (groupedMap[key] || 0) + (Number(item.amount) || 0);
+          if (!groupedMap[key]) {
+            groupedMap[key] = { amount: 0, count: 0 };
+          }
+          groupedMap[key].amount += (Number(item.amount) || 0);
+          groupedMap[key].count += 1;
         });
+
         const sorted = Object.entries(groupedMap)
-          .map(([title, amount]) => ({ title, amount }))
+          .map(([title, info]) => ({
+            title,
+            amount: info.amount,
+            count: info.count,
+            color: getFixedColorForTitle(title)
+          }))
           .sort((a, b) => b.amount - a.amount);
 
+        const activeEntry = selectedDonutTitle
+          ? sorted.find((x) => x.title === selectedDonutTitle) || null
+          : null;
+        if (!activeEntry) {
+          selectedDonutTitle = null;
+        }
+
+        if (activeEntry) {
+          const pctStr = ((activeEntry.amount / total) * 100).toFixed(1);
+          centerLbl.textContent = activeEntry.title;
+          centerLbl.style.color = activeEntry.color;
+          centerVal.textContent = formatBaht(activeEntry.amount);
+          centerCnt.textContent = `${pctStr}% (${activeEntry.count} รายการ)`;
+          hintEl.textContent = `กำลังดู: ${activeEntry.title} • แตะซ้ำเพื่อดูทั้งหมด`;
+        } else {
+          centerLbl.textContent = `รวม${labelText}`;
+          centerLbl.style.color = "var(--text-secondary)";
+          centerVal.textContent = formatBaht(total);
+          centerCnt.textContent = `${list.length} รายการ`;
+          hintEl.textContent = "แตะที่สีบนวงกลมหรือรายการเพื่อดูรายละเอียด";
+        }
+
         let offset = 0;
-        sorted.forEach((entry, idx) => {
-          const color = DONUT_COLORS[idx % DONUT_COLORS.length];
+        sorted.forEach((entry) => {
+          const color = entry.color;
           const fraction = entry.amount / total;
           const dash = fraction * circumference;
+          const isSelected = selectedDonutTitle === entry.title;
+          const hasSelection = selectedDonutTitle !== null;
 
           const seg = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          seg.setAttribute("class", "donut-seg");
           seg.setAttribute("cx", cx);
           seg.setAttribute("cy", cy);
           seg.setAttribute("r", r);
           seg.setAttribute("fill", "none");
           seg.setAttribute("stroke", color);
-          seg.setAttribute("stroke-width", strokeW);
+          seg.setAttribute("stroke-width", isSelected ? strokeW + 7 : strokeW);
           seg.setAttribute("stroke-dasharray", `${dash} ${circumference}`);
           seg.setAttribute("stroke-dashoffset", -offset);
           seg.setAttribute("transform", `rotate(-90 ${cx} ${cy})`);
+          seg.style.opacity = hasSelection && !isSelected ? "0.35" : "1";
+          if (isSelected) {
+            seg.style.filter = `drop-shadow(0 0 8px ${color})`;
+          }
+
+          seg.onclick = (e) => {
+            e.stopPropagation();
+            selectedDonutTitle = isSelected ? null : entry.title;
+            renderDonut(list, total);
+          };
+
           svg.appendChild(seg);
           offset += dash;
 
           const pct = (fraction * 100).toFixed(1);
           const row = document.createElement("div");
-          row.className = "legend-row";
+          row.className = "legend-row" + (isSelected ? " active" : "");
+          if (isSelected) {
+            row.style.borderColor = color;
+          }
           row.innerHTML = `
             <div class="legend-left">
               <span class="legend-dot" style="background:${color};"></span>
@@ -1914,6 +2080,10 @@
               <span style="color:${accentColor};font-weight:700;">${formatBaht(entry.amount)}</span>
             </div>
           `;
+          row.onclick = () => {
+            selectedDonutTitle = isSelected ? null : entry.title;
+            renderDonut(list, total);
+          };
           legend.appendChild(row);
         });
       }
@@ -1928,6 +2098,7 @@
 
         const accentColor = getTabAccentColor(activeTab);
         list.forEach((item) => {
+          const itemFixedColor = getFixedColorForTitle(item.title);
           const card = document.createElement("div");
           card.className = "item-card";
 
@@ -1935,7 +2106,7 @@
           main.className = "item-main";
           main.innerHTML = `
             <div class="item-info">
-              <div class="item-icon">${getTopicSvg(item.title)}</div>
+              <div class="item-icon" style="color:${itemFixedColor};border-color:${itemFixedColor}44;">${getTopicSvg(item.title)}</div>
               <div style="min-width:0;">
                 <div class="item-name">${escapeHtml(item.title)}</div>
                 ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ""}
@@ -2003,26 +2174,101 @@
         const wrap = document.getElementById("overviewList");
         wrap.innerHTML = "";
         const sortedKeys = sortMonthKeys(Object.keys(roomData.months)).reverse();
+        if (sortedKeys.length === 0) {
+          wrap.innerHTML = '<div class="card"><div class="empty-msg">ยังไม่มีข้อมูลรายเดือน</div></div>';
+          return;
+        }
+
+        const yearGroupsMap = {};
         sortedKeys.forEach((mKey) => {
-          const m = roomData.months[mKey];
+          const grp = getMonthYearGroup(mKey);
+          if (!yearGroupsMap[grp.label]) {
+            yearGroupsMap[grp.label] = {
+              yearNum: grp.yearNum,
+              label: grp.label,
+              months: [],
+              totalInc: 0,
+              totalExp: 0,
+              totalSav: 0
+            };
+          }
+          const m = roomData.months[mKey] || { expense: [], income: [], saving: [] };
           const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const sav = (m.saving || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const net = inc - exp;
-          const row = document.createElement("div");
-          row.className = "item-card";
-          row.innerHTML = `
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <strong class="mono" style="font-size:14px;">${escapeHtml(mKey)}</strong>
-              <span class="mono" style="font-weight:700;color:${net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(net)}</span>
+          const net = inc - exp - sav;
+
+          yearGroupsMap[grp.label].months.push({ mKey, inc, exp, sav, net });
+          yearGroupsMap[grp.label].totalInc += inc;
+          yearGroupsMap[grp.label].totalExp += exp;
+          yearGroupsMap[grp.label].totalSav += sav;
+        });
+
+        const yearGroups = Object.values(yearGroupsMap).sort((a, b) => b.yearNum - a.yearNum);
+
+        yearGroups.forEach((yg) => {
+          const yearNet = yg.totalInc - yg.totalExp - yg.totalSav;
+          const sectionCard = document.createElement("div");
+          sectionCard.className = "card";
+
+          sectionCard.innerHTML = `
+            <div class="sec-head" style="margin-bottom:8px;">
+              <span class="sec-title" style="font-size:15px;">สรุป${escapeHtml(yg.label)}</span>
+              <span class="sec-meta">${yg.months.length} เดือน</span>
             </div>
-            <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
-              <span>รายรับ: <strong class="mono val-inc">${formatBaht(inc)}</strong></span>
-              <span>รายจ่าย: <strong class="mono val-exp">${formatBaht(exp)}</strong></span>
-              <span>เงินเก็บ: <strong class="mono val-sav">${formatBaht(sav)}</strong></span>
+            <div class="year-summary-box">
+              <div style="font-size:11px;color:var(--text-secondary);">ยอดรวมทั้ง${escapeHtml(yg.label)}</div>
+              <div class="year-grid-4">
+                <div class="year-stat-cell">
+                  <div class="year-stat-lbl">ได้ทั้งปี (รายรับ)</div>
+                  <div class="year-stat-num val-inc">${formatBaht(yg.totalInc)}</div>
+                </div>
+                <div class="year-stat-cell">
+                  <div class="year-stat-lbl">จ่ายทั้งปี (รายจ่าย)</div>
+                  <div class="year-stat-num val-exp">${formatBaht(yg.totalExp)}</div>
+                </div>
+                <div class="year-stat-cell">
+                  <div class="year-stat-lbl">เก็บทั้งปี (เงินเก็บ)</div>
+                  <div class="year-stat-num val-sav">${formatBaht(yg.totalSav)}</div>
+                </div>
+                <div class="year-stat-cell">
+                  <div class="year-stat-lbl">คงเหลือสุทธิทั้งปี</div>
+                  <div class="year-stat-num ${yearNet < 0 ? "val-neg" : "val-net"}">${formatBaht(yearNet)}</div>
+                </div>
+              </div>
             </div>
+            <div class="item-list year-months-list"></div>
           `;
-          wrap.appendChild(row);
+
+          const monthsContainer = sectionCard.querySelector(".year-months-list");
+          yg.months.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "item-card";
+            row.style.cursor = "pointer";
+            row.innerHTML = `
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <strong class="mono" style="font-size:14px;">${escapeHtml(item.mKey)}</strong>
+                <span class="mono" style="font-weight:700;color:${item.net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(item.net)}</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
+                <span>ได้: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></span>
+                <span>จ่าย: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></span>
+                <span>เก็บ: <strong class="mono val-sav">${formatBaht(item.sav)}</strong></span>
+              </div>
+            `;
+            row.onclick = () => {
+              activeMonth = item.mKey;
+              selectedDonutTitle = null;
+              document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+              document.querySelector('.nav-btn[data-view="viewMonthly"]').classList.add("active");
+              document.querySelectorAll(".view-pane").forEach((p) => p.classList.remove("active"));
+              document.getElementById("viewMonthly").classList.add("active");
+              renderApp();
+            };
+            monthsContainer.appendChild(row);
+          });
+
+          wrap.appendChild(sectionCard);
         });
       }
 
@@ -2032,9 +2278,10 @@
         const wrap = document.getElementById("topicChipsWrap");
         wrap.innerHTML = "";
         list.forEach((topic) => {
+          const fixedCol = getFixedColorForTitle(topic);
           const chip = document.createElement("div");
           chip.className = "topic-chip";
-          chip.innerHTML = `${getTopicSvg(topic)}<span>${escapeHtml(topic)}</span><span class="chip-del" title="ลบปุ่มนี้">✕</span>`;
+          chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${fixedCol};display:inline-block;"></span><span>${escapeHtml(topic)}</span><span class="chip-del" title="ลบปุ่มนี้">✕</span>`;
           chip.onclick = (e) => {
             if (e.target.classList.contains("chip-del")) {
               topicsObj[activeTab] = list.filter((x) => x !== topic);
@@ -2079,18 +2326,21 @@
       document.getElementById("tabExpenseBtn").onclick = () => {
         activeTab = "expense";
         openDrawerId = null;
+        selectedDonutTitle = null;
         renderApp();
       };
 
       document.getElementById("tabIncomeBtn").onclick = () => {
         activeTab = "income";
         openDrawerId = null;
+        selectedDonutTitle = null;
         renderApp();
       };
 
       document.getElementById("tabSavingBtn").onclick = () => {
         activeTab = "saving";
         openDrawerId = null;
+        selectedDonutTitle = null;
         renderApp();
       };
 
@@ -2108,6 +2358,7 @@
         const roomData = loadRoomData(activeRoom);
         if (roomData.months[name]) {
           activeMonth = name;
+          selectedDonutTitle = null;
           document.getElementById("addMonthPanel").style.display = "none";
           renderApp();
           return;
@@ -2124,6 +2375,7 @@
           roomData.months[name] = { expense: [], income: [], saving: [] };
         }
         activeMonth = name;
+        selectedDonutTitle = null;
         document.getElementById("newMonthInput").value = "";
         document.getElementById("addMonthPanel").style.display = "none";
         saveRoomData(activeRoom, roomData);
@@ -2221,6 +2473,7 @@
         const keys = sortMonthKeys(Object.keys(d.months));
         activeMonth = d.currentMonth || keys[keys.length - 1];
         openDrawerId = null;
+        selectedDonutTitle = null;
         roomCodeInput.value = "";
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
@@ -2271,6 +2524,7 @@
               }
               const keys = sortMonthKeys(Object.keys(cleaned.months));
               activeMonth = cleaned.currentMonth || keys[keys.length - 1];
+              selectedDonutTitle = null;
               renderApp();
               showToast("นำเข้าข้อมูลเรียบร้อย");
             } else {
