@@ -1117,7 +1117,7 @@
       </div>
     </header>
 
-    <!-- หน้า 1: รายเดือน (แยกอิสระสำหรับวางแผน/ดูงบรายเดือนคร่าวๆ) -->
+    <!-- หน้า 1: รายเดือน -->
     <main id="viewMonthly" class="view-pane active">
       <div class="months-bar" id="monthsBar"></div>
 
@@ -1225,7 +1225,7 @@
       </section>
     </main>
 
-    <!-- หน้า 2: รายวัน (จดรายรับ-รายจ่ายรายวันอิสระ ไม่กระทบงบรายเดือน) -->
+    <!-- หน้า 2: รายวัน -->
     <section id="viewDaily" class="view-pane">
       <div class="card" style="padding:12px;">
         <div class="daily-nav-bar">
@@ -1364,7 +1364,7 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่มรายการรายวัน (แยกอิสระ ไม่กระทบงบรายเดือน) -->
+  <!-- Modal เพิ่มรายการรายวัน -->
   <div class="modal-backdrop" id="addDailyModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1491,8 +1491,11 @@
 
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
       const ROOM_DATA_PREFIX = "budget_cc_room_data_v3_";
+      const ROOM_DATA_LEGACY_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_v1_";
+      const ROOM_TOPICS_LEGACY_PREFIX = "budget_cc_room_topics_";
       const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v3";
+      const BACKUP_SNAPSHOT_LEGACY_KEY = "budget_cc_last_good_snapshot_v1";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
@@ -1657,6 +1660,7 @@
       let selectedDonutTitle = null;
 
       let fbDbRef = null;
+      let fbLegacyDbRef = null;
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
 
@@ -1693,7 +1697,6 @@
         };
       }
 
-      // โครงสร้างแยกอิสระ: months (งบรายเดือนคร่าวๆ) กับ dailyEntries (จดยิบย่อยรายวัน)
       function getDefaultRoomPayload(roomCode) {
         const code = normalizeRoom(roomCode);
         return {
@@ -1806,49 +1809,102 @@
         };
       }
 
-      function loadRoomData(roomCode) {
+      function hasAnyMeaningfulData(payload) {
+        if (!payload || !payload.months) return false;
+        const hasMonthItems = Object.values(payload.months).some((m) =>
+          (m.expense && m.expense.length > 0) ||
+          (m.income && m.income.length > 0) ||
+          (m.saving && m.saving.length > 0) ||
+          (m.debtpay && m.debtpay.length > 0)
+        );
+        const hasMoreThanDefaultMonth = Object.keys(payload.months).length > 1 ||
+          (Object.keys(payload.months).length === 1 && !payload.months[DEFAULT_MONTH]);
+        const hasDaily = payload.dailyEntries && Object.keys(payload.dailyEntries).length > 0;
+        const hasDebts = Array.isArray(payload.debtAccounts) && payload.debtAccounts.length > 0;
+        return hasMonthItems || hasMoreThanDefaultMonth || hasDaily || hasDebts;
+      }
+
+      // ค้นหาข้อมูลจากทุกคีย์เดิม (v3, v1 และ snapshot) เพื่อไม่ให้ข้อมูลที่ลงไว้หาย
+      function recoverFromStorage(roomCode) {
         const code = normalizeRoom(roomCode);
-        const key = ROOM_DATA_PREFIX + code;
-        try {
-          const raw = localStorage.getItem(key);
-          if (raw) {
-            const parsed = JSON.parse(raw);
+        const candidates = [];
+
+        const tryParseCandidate = (rawStr) => {
+          if (!rawStr) return;
+          try {
+            const parsed = JSON.parse(rawStr);
             const clean = sanitizeRoomPayload(parsed, code);
-            if (clean) {
-              localStorage.setItem(key, JSON.stringify(clean));
-              return clean;
-            }
+            if (clean) candidates.push(clean);
+          } catch (_) {}
+        };
+
+        tryParseCandidate(localStorage.getItem(ROOM_DATA_PREFIX + code));
+        tryParseCandidate(localStorage.getItem(ROOM_DATA_LEGACY_PREFIX + code));
+
+        try {
+          const snapV3 = JSON.parse(localStorage.getItem(BACKUP_SNAPSHOT_KEY) || "{}");
+          if (snapV3 && snapV3.rooms && snapV3.rooms[code]) {
+            const c = sanitizeRoomPayload(snapV3.rooms[code], code);
+            if (c) candidates.push(c);
           }
         } catch (_) {}
+
+        try {
+          const snapV1 = JSON.parse(localStorage.getItem(BACKUP_SNAPSHOT_LEGACY_KEY) || "{}");
+          if (snapV1 && snapV1.rooms && snapV1.rooms[code]) {
+            const c = sanitizeRoomPayload(snapV1.rooms[code], code);
+            if (c) candidates.push(c);
+          }
+        } catch (_) {}
+
+        const richCandidate = candidates.find((c) => hasAnyMeaningfulData(c));
+        return richCandidate || candidates[0] || null;
+      }
+
+      function loadRoomData(roomCode) {
+        const code = normalizeRoom(roomCode);
+        const recovered = recoverFromStorage(code);
+        if (recovered) {
+          localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(recovered));
+          return recovered;
+        }
         const fresh = getDefaultRoomPayload(code);
-        localStorage.setItem(key, JSON.stringify(fresh));
+        localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(fresh));
         return fresh;
       }
 
       function pushRoomToCloud(roomCode, dataObj, topicsObj) {
-        if (!fbDbRef || isApplyingRemoteUpdate) return;
+        if (isApplyingRemoteUpdate) return;
         const code = normalizeRoom(roomCode);
-        setSyncStatus("syncing");
         const cloudPayload = {
           ...dataObj,
           debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : [],
           dailyEntries: dataObj.dailyEntries && typeof dataObj.dailyEntries === "object" ? dataObj.dailyEntries : {}
         };
-        fbDbRef.child("rooms/" + code).set({
+        const record = {
           data: cloudPayload,
           topics: topicsObj || loadRoomTopics(code),
           updatedAt: Date.now()
-        }).then(() => {
-          setSyncStatus("online");
-        }).catch(() => {
-          setSyncStatus("offline");
-        });
+        };
+
+        if (fbDbRef) {
+          setSyncStatus("syncing");
+          fbDbRef.child("rooms/" + code).set(record).then(() => {
+            setSyncStatus("online");
+          }).catch(() => {
+            setSyncStatus("offline");
+          });
+        }
+        if (fbLegacyDbRef) {
+          fbLegacyDbRef.child("rooms/" + code).set(record).catch(() => {});
+        }
       }
 
       function saveRoomData(roomCode, data, skipCloudPush) {
         const code = normalizeRoom(roomCode);
         const clean = sanitizeRoomPayload(data, code) || getDefaultRoomPayload(code);
         localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(clean));
+        localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + code, JSON.stringify(clean));
         localStorage.setItem(ROOM_ACTIVE_KEY, code);
 
         try {
@@ -1867,28 +1923,30 @@
 
       function loadRoomTopics(roomCode) {
         const code = normalizeRoom(roomCode);
-        const key = ROOM_TOPICS_PREFIX + code;
         const defs = getDefaultTopics(code);
+        const raw = localStorage.getItem(ROOM_TOPICS_PREFIX + code) || localStorage.getItem(ROOM_TOPICS_LEGACY_PREFIX + code);
         try {
-          const raw = localStorage.getItem(key);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && Array.isArray(parsed.expense) && Array.isArray(parsed.income)) {
-              return {
+              const obj = {
                 expense: parsed.expense,
                 income: parsed.income,
                 saving: Array.isArray(parsed.saving) ? parsed.saving : [...defs.saving]
               };
+              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(obj));
+              return obj;
             }
           }
         } catch (_) {}
-        localStorage.setItem(key, JSON.stringify(defs));
+        localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(defs));
         return defs;
       }
 
       function saveRoomTopics(roomCode, topics) {
         const code = normalizeRoom(roomCode);
         localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(topics));
+        localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + code, JSON.stringify(topics));
         pushRoomToCloud(code, loadRoomData(code), topics);
       }
 
@@ -1907,44 +1965,72 @@
         });
       }
 
+      function applyCloudSnapshot(val, code) {
+        if (!val || typeof val !== "object") return false;
+        isApplyingRemoteUpdate = true;
+        try {
+          if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
+            const defs = getDefaultTopics(code);
+            const tObj = {
+              expense: val.topics.expense,
+              income: val.topics.income,
+              saving: Array.isArray(val.topics.saving) ? val.topics.saving : [...defs.saving]
+            };
+            localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(tObj));
+            localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + code, JSON.stringify(tObj));
+          }
+          const cleanRemote = sanitizeRoomPayload(val.data, code);
+          if (cleanRemote) {
+            localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
+            localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + code, JSON.stringify(cleanRemote));
+            if (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]) {
+              activeMonth = cleanRemote.currentMonth;
+            }
+            renderApp();
+            return true;
+          }
+        } finally {
+          isApplyingRemoteUpdate = false;
+        }
+        return false;
+      }
+
       function bindFirebaseRoomListener(roomCode) {
         if (!fbDbRef) return;
         const code = normalizeRoom(roomCode);
         const roomNode = fbDbRef.child("rooms/" + code);
+        const legacyNode = fbLegacyDbRef ? fbLegacyDbRef.child("rooms/" + code) : null;
+
         if (fbCurrentRoomPath && fbCurrentRoomPath !== code) {
           fbDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
+          if (fbLegacyDbRef) fbLegacyDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
         }
         fbCurrentRoomPath = code;
         roomNode.off("value");
+        if (legacyNode) legacyNode.off("value");
 
         roomNode.on("value", (snap) => {
           const val = snap.val();
-          if (!val || typeof val !== "object") {
-            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
+          if (val && typeof val === "object") {
+            applyCloudSnapshot(val, code);
+            setSyncStatus("online");
             return;
           }
-
-          isApplyingRemoteUpdate = true;
-          try {
-            if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
-              const defs = getDefaultTopics(code);
-              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify({
-                expense: val.topics.expense,
-                income: val.topics.income,
-                saving: Array.isArray(val.topics.saving) ? val.topics.saving : [...defs.saving]
-              }));
-            }
-            const cleanRemote = sanitizeRoomPayload(val.data, code);
-            if (cleanRemote) {
-              localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
-              if (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]) {
-                activeMonth = cleanRemote.currentMonth;
+          // ถ้าใน v3 ยังไม่มี ให้ลองดึงข้อมูลจาก v1 ของเดิมขึ้นมาซ่อมให้ทันที
+          if (legacyNode) {
+            legacyNode.once("value", (oldSnap) => {
+              const oldVal = oldSnap.val();
+              if (oldVal && typeof oldVal === "object") {
+                applyCloudSnapshot(oldVal, code);
+                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
+              } else {
+                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
               }
-              renderApp();
-            }
+              setSyncStatus("online");
+            });
+          } else {
+            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
             setSyncStatus("online");
-          } finally {
-            isApplyingRemoteUpdate = false;
           }
         });
       }
@@ -1957,11 +2043,14 @@
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
-          fbDbRef = window.firebase.database().ref("budget_cc_v3");
+          const db = window.firebase.database();
+          fbDbRef = db.ref("budget_cc_v3");
+          fbLegacyDbRef = db.ref("budget_cc_v1");
           bindFirebaseRoomListener(activeRoom);
           setSyncStatus("online");
         } catch (_) {
           fbDbRef = null;
+          fbLegacyDbRef = null;
           setSyncStatus("offline");
         }
       }
@@ -2172,7 +2261,6 @@
         };
         monthsBar.appendChild(addMonthBtn);
 
-        // หน้ารายเดือนใช้ข้อมูลเฉพาะของเดือนนั้นโดยไม่รวมรายการรายวัน
         const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [], debtpay: [] };
         const expList = Array.isArray(mObj.expense) ? mObj.expense : [];
         const incList = Array.isArray(mObj.income) ? mObj.income : [];
@@ -2228,7 +2316,6 @@
         renderOverview(roomData);
       }
 
-      // แสดงเฉพาะรายการรายวันของวันที่เลือก ไม่ยุ่งกับงบประมาณรายเดือน
       function renderDailyView(roomData) {
         document.getElementById("dailyDatePicker").value = selectedDailyDate;
         document.getElementById("dailyThaiDateLabel").textContent = formatThaiFullDate(selectedDailyDate);
@@ -2835,7 +2922,6 @@
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
 
-      // ควบคุมหน้ารายวัน (อิสระจากรายเดือน)
       document.getElementById("dailyDatePicker").onchange = (e) => {
         if (e.target.value) {
           selectedDailyDate = e.target.value;
@@ -2912,7 +2998,6 @@
         showToast("บันทึกรายการรายวันแล้ว (ไม่กระทบงบรายเดือน)");
       };
 
-      // บันทึกรายการงบประมาณรายเดือน (ไม่กระทบรายวัน)
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
       document.getElementById("closeAddModalBtn").onclick = () => document.getElementById("addItemModal").classList.remove("open");
