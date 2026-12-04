@@ -942,6 +942,17 @@
         return `${hh}:${mm}:${ss}`;
       }
 
+      function hasAnyRoomEntries(dataObj) {
+        if (!dataObj || typeof dataObj !== "object" || !dataObj.months) return false;
+        const hasDebts = Array.isArray(dataObj.debtAccounts) && dataObj.debtAccounts.length > 0;
+        const hasBudgets = dataObj.customBudgets && Object.values(dataObj.customBudgets).some((arr) => Array.isArray(arr) && arr.length > 0);
+        const hasMonthItems = Object.values(dataObj.months).some((m) => {
+          if (!m || typeof m !== "object") return false;
+          return ["expense", "income", "saving", "debtpay"].some((k) => Array.isArray(m[k]) && m[k].length > 0);
+        });
+        return hasDebts || hasBudgets || hasMonthItems;
+      }
+
       function loadColorRegistry(roomCode) {
         const code = normalizeRoom(roomCode);
         try {
@@ -1291,7 +1302,7 @@
         return fresh;
       }
 
-      function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj) {
+      async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj) {
         if (isApplyingRemoteUpdate) return Promise.resolve();
         const code = normalizeRoom(roomCode);
         const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
@@ -1300,24 +1311,36 @@
         lastAppliedTs = ts;
         localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanData));
 
-        const record = {
-          data: cleanData,
-          topics: topicsObj || loadRoomTopics(code),
-          colors: colorsObj || loadColorRegistry(code),
-          updatedAt: ts
-        };
-
         if (!fbDbRef) {
           setSyncStatus("offline", "ออฟไลน์");
           return Promise.resolve();
         }
 
         setSyncStatus("syncing", "ส่ง...");
-        return fbDbRef.child("rooms/" + code).set(record).then(() => {
+        try {
+          // ป้องกันกรณีเครื่องที่ว่างเปล่าบังเอิญเขียนทับข้อมูลที่มีอยู่แล้วบนคลาวด์
+          if (!hasAnyRoomEntries(cleanData)) {
+            const snap = await fbDbRef.child("rooms/" + code).once("value");
+            const existingVal = snap.val();
+            const existingClean = existingVal && sanitizeRoomPayload(existingVal.data, code);
+            if (existingClean && hasAnyRoomEntries(existingClean)) {
+              applyCloudSnapshot(existingVal, code, false, true);
+              return;
+            }
+          }
+
+          const record = {
+            data: cleanData,
+            topics: topicsObj || loadRoomTopics(code),
+            colors: colorsObj || loadColorRegistry(code),
+            updatedAt: ts
+          };
+
+          await fbDbRef.child("rooms/" + code).set(record);
           setSyncStatus("online", formatTimeClock(ts));
-        }).catch(() => {
+        } catch (_) {
           setSyncStatus("offline", "เช็ก Rules");
-        });
+        }
       }
 
       function saveRoomData(roomCode, data, skipCloudPush) {
@@ -1379,10 +1402,8 @@
         if (!cleanRemote) return false;
 
         const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || Date.now();
-        if (!forceRender && remoteTs === lastAppliedTs && code === activeRoom) {
-          setSyncStatus("online", formatTimeClock(remoteTs));
-          return false;
-        }
+        const localData = loadRoomData(code);
+        const shouldApply = forceRender || remoteTs !== lastAppliedTs || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
 
         const wasDifferent = remoteTs !== lastAppliedTs;
         lastAppliedTs = remoteTs;
@@ -1405,7 +1426,7 @@
           cleanRemote.updatedAt = remoteTs;
           localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
 
-          if (code === activeRoom) {
+          if (code === activeRoom && shouldApply) {
             if (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]) {
               activeMonth = cleanRemote.currentMonth;
             }
@@ -1414,6 +1435,8 @@
             renderApp();
             setSyncStatus("online", formatTimeClock(remoteTs));
             if (notifyLive && wasDifferent) showToast("อัปเดตข้อมูลสดแล้ว");
+          } else if (code === activeRoom) {
+            setSyncStatus("online", formatTimeClock(remoteTs));
           }
           return true;
         } finally {
@@ -1438,10 +1461,14 @@
         const handleSnap = (snap) => {
           const val = snap.val();
           if (val && typeof val === "object") {
-            applyCloudSnapshot(val, code, firstSnapshotDone, false);
+            applyCloudSnapshot(val, code, firstSnapshotDone, !firstSnapshotDone);
           } else if (!firstSnapshotDone) {
             const localData = loadRoomData(code);
-            pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code));
+            if (hasAnyRoomEntries(localData)) {
+              pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code));
+            } else {
+              setSyncStatus("online", "ห้องว่าง");
+            }
           }
           firstSnapshotDone = true;
         };
@@ -1467,8 +1494,14 @@
             applyCloudSnapshot(val, activeRoom, false, true);
             if (!silent) showToast("ซิงก์ข้อมูลล่าสุดแล้ว");
           } else {
-            await pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
-            if (!silent) showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
+            const localData = loadRoomData(activeRoom);
+            if (hasAnyRoomEntries(localData)) {
+              await pushRoomToCloud(activeRoom, localData, loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
+              if (!silent) showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
+            } else {
+              setSyncStatus("online", "ห้องว่าง");
+              if (!silent) showToast("ยังไม่มีข้อมูลในห้องนี้บนคลาวด์");
+            }
           }
         } catch (_) {
           setSyncStatus("offline", "เช็ก Rules");
