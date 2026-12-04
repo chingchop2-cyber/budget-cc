@@ -1101,7 +1101,6 @@
         </div>
       </section>
 
-      <!-- กรอบงบ: กำหนดกองเองได้อิสระ + ตั้งยอดและกรอกยอดใช้ไปตอนปลายเดือนได้ -->
       <section class="card" id="budgetBarsCard">
         <div class="budget-header-row">
           <div>
@@ -1183,13 +1182,13 @@
       </div>
     </section>
 
-    <!-- หน้า 3: สรุปปี (แยก "ตัดหนี้" กับ "เงินเก็บ" ชัดเจน) -->
+    <!-- หน้า 3: สรุปปี -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
   </div>
 
-  <!-- Modal ตั้งกรอบงบ & กรอกยอดใช้ไปปลายเดือน (กำหนดกองเองได้อิสระ) -->
+  <!-- Modal ตั้งกรอบงบ & กรอกยอดใช้ไปปลายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1244,17 +1243,34 @@
         <label class="field-label" for="targetDebtSelect">เลือกก้อนหนี้ที่ต้องการโอนตัดยอด</label>
         <select id="targetDebtSelect" class="select-box"></select>
         <div id="selectedDebtBalanceHint" style="font-size:11px;color:var(--debt-accent);margin-top:4px;"></div>
-        <div style="font-size:11px;color:var(--sage-main);margin-top:3px;">* ระบบจะดึงยอดตัดหนี้ไปรวมใน "กองใช้จ่าย" เพื่อคำนวณเปอร์เซ็นต์ให้ด้วย</div>
+        <div style="font-size:11px;color:var(--sage-main);margin-top:3px;">* ยอดเงินต้นจะหักลดหนี้ และยอดจ่ายรวม (ต้น+ดอก) จะดึงไปรวมใน "กองใช้จ่าย" เพื่อคำนวณเปอร์เซ็นต์</div>
       </div>
 
       <div class="row-2" style="margin-bottom:10px;">
         <div>
-          <label class="field-label" for="itemAmountInput">ยอดจัดสรร (บาท)</label>
+          <label class="field-label" for="itemAmountInput" id="amountFieldLabel">ยอดจัดสรร (บาท)</label>
           <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
         </div>
-        <div>
+        <div id="interestFieldBox" style="display:none;">
+          <label class="field-label" for="debtInterestInput" style="color:var(--expense-accent);">ดอกเบี้ย (บาท)</label>
+          <input type="number" inputmode="decimal" id="debtInterestInput" class="input-box mono" placeholder="0" />
+        </div>
+        <div id="normalDateFieldBox">
           <label class="field-label" for="itemDateInput">วันที่อ้างอิง</label>
           <input type="date" id="itemDateInput" class="input-box mono" style="font-size:14px;" />
+        </div>
+      </div>
+
+      <div id="debtDateAndTotalRow" style="display:none;margin-bottom:10px;">
+        <div class="row-2" style="align-items:end;">
+          <div>
+            <label class="field-label" for="debtDateInput">วันที่อ้างอิง</label>
+            <input type="date" id="debtDateInput" class="input-box mono" style="font-size:14px;" />
+          </div>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:11px;padding:8px 10px;">
+            <div style="font-size:11px;color:var(--text-secondary);">ยอดจ่ายรวม (ต้น+ดอก)</div>
+            <div class="mono" id="debtTotalPreview" style="font-size:15px;font-weight:700;color:var(--expense-accent);">฿0</div>
+          </div>
         </div>
       </div>
 
@@ -1267,7 +1283,7 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ (ไม่มี placeholder ตัวอย่างจางๆ) -->
+  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ -->
   <div class="modal-backdrop" id="debtAccountModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1376,32 +1392,11 @@
         oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
       };
 
-      // จานสีเฉพาะตัวที่แยกกันชัดเจน ไม่ซ้ำกันง่าย และผูกติดกับชื่อรายการแบบถาวร (persisted)
       const DISTINCT_COLOR_PALETTE = [
-        "#ff7b54", // ส้มปะการัง
-        "#4ecdc4", // เขียวมิ้นต์เทอร์ควอยซ์
-        "#ffd166", // เหลืองทอง
-        "#9b5de5", // ม่วงอเมทิสต์
-        "#00bbf9", // ฟ้าสด
-        "#f15bb5", // ชมพูบานเย็น
-        "#8ac926", // เขียวแอปเปิล
-        "#ff9f1c", // ส้มอำพัน
-        "#3a86ff", // น้ำเงินโคบอลต์
-        "#06d6a0", // เขียวมรกต
-        "#ef476f", // แดงกุหลาบ
-        "#a8dadc", // ฟ้าพาสเทลเข้ม
-        "#f77f00", // ส้มเข้ม
-        "#7209b7", // ม่วงเข้ม
-        "#43aa8b", // เขียวหยก
-        "#ffbe0b", // เหลืองมัสตาร์ด
-        "#4cc9f0", // ฟ้าไซแอน
-        "#e07a5f", // อิฐส้ม
-        "#8338ec", // ม่วงไวโอเลต
-        "#52b788", // เขียวใบไม้
-        "#f3722c", // ส้มแครอท
-        "#277da1", // น้ำเงินอมฟ้า
-        "#f9c74f", // เหลืองอ่อนเข้ม
-        "#b5838d"  // ชมพูอมม่วงตุ่น
+        "#ff7b54", "#4ecdc4", "#ffd166", "#9b5de5", "#00bbf9", "#f15bb5",
+        "#8ac926", "#ff9f1c", "#3a86ff", "#06d6a0", "#ef476f", "#a8dadc",
+        "#f77f00", "#7209b7", "#43aa8b", "#ffbe0b", "#4cc9f0", "#e07a5f",
+        "#8338ec", "#52b788", "#f3722c", "#277da1", "#f9c74f", "#b5838d"
       ];
 
       function getTodayISO() {
@@ -1438,7 +1433,6 @@
         }
       }
 
-      // คืนสีเฉพาะตัวที่คงที่สำหรับแต่ละชื่อรายการ/หมวดหมู่ โดยไม่ให้ชนกับสีที่ใช้อยู่ในกลุ่มเดียวกัน
       function assignUniqueFixedColor(title, usedColorSet, registry) {
         const key = String(title || "อื่นๆ").trim();
         if (registry[key] && !usedColorSet.has(registry[key])) {
@@ -1449,11 +1443,8 @@
           return registry[key];
         }
 
-        // หาสีแรกในจานสีที่ยังไม่ถูกใช้ในรายการของแผนภูมิปัจจุบัน
         let chosen = DISTINCT_COLOR_PALETTE.find((c) => !usedColorSet.has(c));
-
         if (!chosen) {
-          // กรณีมีรายการเกิน 24 รายการ ให้สร้างสี HSL ที่กระจายเฉดไม่ซ้ำกัน
           const idx = usedColorSet.size;
           const hue = (idx * 137.508) % 360;
           chosen = `hsl(${Math.round(hue)}, 72%, 60%)`;
@@ -1598,6 +1589,8 @@
           id: String((it && it.id) || (prefix + "_" + idx)),
           title: String((it && it.title) || fallbackTitle),
           amount: Math.max(0, Number(it && it.amount) || 0),
+          principal: Math.max(0, Number(it && it.principal) || 0),
+          interest: Math.max(0, Number(it && it.interest) || 0),
           note: String((it && it.note) || ""),
           date: String((it && it.date) || ""),
           debtAccountId: String((it && it.debtAccountId) || ""),
@@ -2348,7 +2341,15 @@
           const itemFixedColor = getStaticDisplayColor(item.title, colorRegistry);
           const dateBadge = item.date ? `<span class="date-tag">${formatShortDate(item.date)}</span>` : "";
           const isLinkedDebtExpense = activeTab === "expense" && Boolean(item.linkedDebtPayId);
-          const noteSuffix = isLinkedDebtExpense ? (item.note ? `${item.note} • มาจากกองตัดหนี้` : "มาจากกองตัดหนี้") : (item.note || "");
+
+          let subParts = [];
+          if (item.note) subParts.push(item.note);
+          if (Number(item.principal) > 0 || Number(item.interest) > 0) {
+            subParts.push(`ต้น ${formatBaht(item.principal)} + ดอก ${formatBaht(item.interest)}`);
+          } else if (isLinkedDebtExpense) {
+            subParts.push("มาจากกองตัดหนี้");
+          }
+          const noteSuffix = subParts.join(" • ");
 
           const card = document.createElement("div");
           card.className = "item-card";
@@ -2407,8 +2408,14 @@
             const newDate = drawer.querySelector(".edit-date").value;
             const newNote = drawer.querySelector(".edit-note").value.trim();
 
+            const oldPrin = Number(item.principal) > 0 ? Number(item.principal) : oldAmt;
+            const newPrin = item.linkedDebtPayId || activeTab === "debtpay"
+              ? Math.max(0, newAmt - (Number(item.interest) || 0))
+              : newAmt;
+
             item.title = newTitle;
             item.amount = newAmt;
+            item.principal = newPrin;
             item.date = newDate;
             item.note = newNote;
 
@@ -2418,7 +2425,7 @@
               if (item.debtAccountId) {
                 const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
                 if (debtObj) {
-                  debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
+                  debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
                 }
               }
               if (monthBucket && Array.isArray(monthBucket.expense)) {
@@ -2426,6 +2433,7 @@
                 if (linkedExp) {
                   linkedExp.title = newTitle;
                   linkedExp.amount = newAmt;
+                  linkedExp.principal = newPrin;
                   linkedExp.date = newDate;
                   linkedExp.note = newNote;
                 }
@@ -2437,11 +2445,12 @@
                   if (linkedDp.debtAccountId) {
                     const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
                     if (debtObj) {
-                      debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
+                      debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
                     }
                   }
                   linkedDp.title = newTitle;
                   linkedDp.amount = newAmt;
+                  linkedDp.principal = newPrin;
                   linkedDp.date = newDate;
                   linkedDp.note = newNote;
                 }
@@ -2456,12 +2465,13 @@
 
           drawer.querySelector(".del-item-btn").onclick = () => {
             const monthBucket = roomData.months[activeMonth];
+            const refundPrin = Number(item.principal) > 0 ? Number(item.principal) : (Number(item.amount) || 0);
 
             if (activeTab === "debtpay") {
               if (item.debtAccountId) {
                 const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
                 if (debtObj) {
-                  debtObj.balance += (Number(item.amount) || 0);
+                  debtObj.balance += refundPrin;
                 }
               }
               if (monthBucket && Array.isArray(monthBucket.expense)) {
@@ -2470,10 +2480,13 @@
             } else if (activeTab === "expense" && item.linkedDebtPayId) {
               if (monthBucket && Array.isArray(monthBucket.debtpay)) {
                 const linkedDp = monthBucket.debtpay.find((dp) => dp.id === item.linkedDebtPayId);
-                if (linkedDp && linkedDp.debtAccountId) {
-                  const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
-                  if (debtObj) {
-                    debtObj.balance += (Number(linkedDp.amount) || 0);
+                if (linkedDp) {
+                  const dpPrin = Number(linkedDp.principal) > 0 ? Number(linkedDp.principal) : (Number(linkedDp.amount) || 0);
+                  if (linkedDp.debtAccountId) {
+                    const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
+                    if (debtObj) {
+                      debtObj.balance += dpPrin;
+                    }
                   }
                 }
                 monthBucket.debtpay = monthBucket.debtpay.filter((dp) => dp.id !== item.linkedDebtPayId);
@@ -2673,6 +2686,12 @@
         });
       }
 
+      function updateDebtTotalPreview() {
+        const prin = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
+        const intr = Math.max(0, Number(document.getElementById("debtInterestInput").value) || 0);
+        document.getElementById("debtTotalPreview").textContent = formatBaht(prin + intr);
+      }
+
       function syncModalModeUI(preselectDebtId) {
         document.querySelectorAll(".modal-mode-btn").forEach((btn) => {
           const m = btn.getAttribute("data-mode");
@@ -2690,13 +2709,24 @@
         const normalSec = document.getElementById("normalTopicSection");
         const debtSec = document.getElementById("debtTransferSection");
         const saveBtn = document.getElementById("saveNewItemBtn");
+        const interestBox = document.getElementById("interestFieldBox");
+        const normalDateBox = document.getElementById("normalDateFieldBox");
+        const debtDateTotalRow = document.getElementById("debtDateAndTotalRow");
+        const amtLabel = document.getElementById("amountFieldLabel");
 
         if (modalMode === "debtpay") {
           document.getElementById("addModalTitle").textContent = "โอนเงินไปตัดหนี้";
           normalSec.style.display = "none";
           debtSec.style.display = "block";
+          interestBox.style.display = "block";
+          normalDateBox.style.display = "none";
+          debtDateTotalRow.style.display = "block";
+          amtLabel.textContent = "ยอดตัดเงินต้น (บาท)";
           saveBtn.className = "btn-debt";
           saveBtn.textContent = "ยืนยันโอนตัดหนี้";
+
+          document.getElementById("debtDateInput").value = document.getElementById("itemDateInput").value || getTodayISO();
+          updateDebtTotalPreview();
 
           const roomData = loadRoomData(activeRoom);
           const sel = document.getElementById("targetDebtSelect");
@@ -2726,6 +2756,10 @@
           document.getElementById("addModalTitle").textContent = "เพิ่ม" + getTabThaiName(modalMode) + "รายเดือน";
           normalSec.style.display = "block";
           debtSec.style.display = "none";
+          interestBox.style.display = "none";
+          normalDateBox.style.display = "block";
+          debtDateTotalRow.style.display = "none";
+          amtLabel.textContent = "ยอดจัดสรร (บาท)";
           saveBtn.className = "btn-sage";
           saveBtn.textContent = "บันทึกรายการ";
           renderTopicChips();
@@ -2734,10 +2768,13 @@
 
       function openAddItemModalWithMode(mode, preselectDebtId) {
         modalMode = mode || activeTab || "expense";
+        const today = getTodayISO();
         document.getElementById("itemTitleInput").value = "";
         document.getElementById("itemAmountInput").value = "";
+        document.getElementById("debtInterestInput").value = "";
         document.getElementById("itemNoteInput").value = "";
-        document.getElementById("itemDateInput").value = getTodayISO();
+        document.getElementById("itemDateInput").value = today;
+        document.getElementById("debtDateInput").value = today;
         syncModalModeUI(preselectDebtId);
         document.getElementById("addItemModal").classList.add("open");
       }
@@ -2814,6 +2851,9 @@
           formList.appendChild(card);
         });
       }
+
+      document.getElementById("itemAmountInput").addEventListener("input", updateDebtTotalPreview);
+      document.getElementById("debtInterestInput").addEventListener("input", updateDebtTotalPreview);
 
       document.getElementById("peekRoomBadgeBtn").onclick = () => {
         isRoomNameRevealed = !isRoomNameRevealed;
@@ -2910,8 +2950,7 @@
       };
 
       document.getElementById("saveNewItemBtn").onclick = () => {
-        const amount = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
-        const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
+        const rawAmt = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
         const note = document.getElementById("itemNoteInput").value.trim();
         const roomData = loadRoomData(activeRoom);
         if (!roomData.months[activeMonth]) {
@@ -2925,11 +2964,17 @@
             showToast("กรุณาเลือกก้อนหนี้ที่จะตัดยอด");
             return;
           }
-          if (amount <= 0) {
-            showToast("กรุณากรอกจำนวนเงินที่โอนตัดหนี้");
+          const principal = rawAmt;
+          const interest = Math.max(0, Number(document.getElementById("debtInterestInput").value) || 0);
+          const totalPaid = principal + interest;
+          const dateVal = document.getElementById("debtDateInput").value || getTodayISO();
+
+          if (totalPaid <= 0) {
+            showToast("กรุณากรอกยอดตัดเงินต้นหรือดอกเบี้ย");
             return;
           }
-          debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - amount);
+
+          debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - principal);
           const dpId = "dp_" + Date.now();
           const titleLabel = "ตัดหนี้: " + debtObj.name;
 
@@ -2937,7 +2982,9 @@
           roomData.months[activeMonth].debtpay.push({
             id: dpId,
             title: titleLabel,
-            amount,
+            amount: totalPaid,
+            principal,
+            interest,
             note,
             date: dateVal,
             debtAccountId: debtObj.id
@@ -2947,7 +2994,9 @@
           roomData.months[activeMonth].expense.push({
             id: "e_dp_" + Date.now(),
             title: titleLabel,
-            amount,
+            amount: totalPaid,
+            principal,
+            interest,
             note,
             date: dateVal,
             linkedDebtPayId: dpId
@@ -2958,10 +3007,11 @@
           saveRoomData(activeRoom, roomData);
           document.getElementById("addItemModal").classList.remove("open");
           renderApp();
-          showToast(`ตัดยอด ${debtObj.name} ${formatBaht(amount)} และรวมในกองใช้จ่ายแล้ว`);
+          showToast(`ตัดต้น ${formatBaht(principal)} + ดอก ${formatBaht(interest)} (รวม ${formatBaht(totalPaid)})`);
           return;
         }
 
+        const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
         const title = document.getElementById("itemTitleInput").value.trim();
         if (!title) {
           showToast("กรุณาเลือกหรือกรอกชื่อกอง/รายการ");
@@ -2974,7 +3024,7 @@
         roomData.months[activeMonth][modalMode].push({
           id: prefix + Date.now(),
           title,
-          amount,
+          amount: rawAmt,
           note,
           date: dateVal
         });
