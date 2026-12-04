@@ -690,7 +690,7 @@
     </section>
   </div>
 
-  <!-- Modal ตั้งกรอบงบและสรุปยอดใช้ไปจริงรายเดือน (ผูกกับรายการจริงทันที) -->
+  <!-- Modal ตั้งกรอบงบและสรุปยอดใช้ไปจริงรายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1067,7 +1067,7 @@
       let fbDbRef = null;
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
-      let lastRemoteVersionTag = "";
+      let lastAppliedTs = 0;
 
       function updateRoomBadgeText() {
         const badge = document.getElementById("currentRoomBadge");
@@ -1205,7 +1205,6 @@
         };
       }
 
-      // เชื่อมกรอบ/ยอดใช้ไปจริงในเดือนให้ตรงกับรายการกองใช้จ่ายอัตโนมัติ
       function syncBudgetRowsWithMonthExpense(roomData, monthKey) {
         const mKey = normalizeMonthKey(monthKey || activeMonth);
         if (!roomData.months[mKey]) {
@@ -1253,14 +1252,12 @@
           }
         });
 
-        // ลบรายการเงาที่ผูกกับกรอบงบซึ่งถูกลบออกไปแล้ว
         roomData.months[mKey].expense = expList.filter((it) => {
           if (!it.linkedBudgetRowId) return true;
           return rows.some((r) => String(r.id) === String(it.linkedBudgetRowId));
         });
       }
 
-      // เชื่อมรายการกองใช้จ่ายกลับเข้ากรอบงบเมื่อมีการแก้ไข/ลบรายการ
       function syncMonthExpenseBackToBudgetRows(roomData, monthKey) {
         const mKey = normalizeMonthKey(monthKey || activeMonth);
         if (!roomData.customBudgets || !Array.isArray(roomData.customBudgets[mKey])) return;
@@ -1300,6 +1297,7 @@
         const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
         const ts = Date.now();
         cleanData.updatedAt = ts;
+        lastAppliedTs = ts;
         localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanData));
 
         const record = {
@@ -1308,12 +1306,6 @@
           colors: colorsObj || loadColorRegistry(code),
           updatedAt: ts
         };
-
-        lastRemoteVersionTag = JSON.stringify({
-          debts: cleanData.debtAccounts,
-          months: cleanData.months,
-          budgets: cleanData.customBudgets
-        });
 
         if (!fbDbRef) {
           setSyncStatus("offline", "ออฟไลน์");
@@ -1381,23 +1373,20 @@
         });
       }
 
-      function applyCloudSnapshot(val, code, notifyLive) {
+      function applyCloudSnapshot(val, code, notifyLive, forceRender) {
         if (!val || typeof val !== "object") return false;
         const cleanRemote = sanitizeRoomPayload(val.data, code);
         if (!cleanRemote) return false;
 
-        const nextVersionTag = JSON.stringify({
-          debts: cleanRemote.debtAccounts,
-          months: cleanRemote.months,
-          budgets: cleanRemote.customBudgets
-        });
-
-        if (nextVersionTag === lastRemoteVersionTag && code === activeRoom) {
-          setSyncStatus("online", formatTimeClock(val.updatedAt || cleanRemote.updatedAt || Date.now()));
+        const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || Date.now();
+        if (!forceRender && remoteTs === lastAppliedTs && code === activeRoom) {
+          setSyncStatus("online", formatTimeClock(remoteTs));
           return false;
         }
 
-        lastRemoteVersionTag = nextVersionTag;
+        const wasDifferent = remoteTs !== lastAppliedTs;
+        lastAppliedTs = remoteTs;
+
         isApplyingRemoteUpdate = true;
         try {
           if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
@@ -1413,7 +1402,7 @@
             localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(val.colors));
           }
 
-          cleanRemote.updatedAt = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || Date.now();
+          cleanRemote.updatedAt = remoteTs;
           localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
 
           if (code === activeRoom) {
@@ -1423,8 +1412,8 @@
             openDebtDrawerId = null;
             openDrawerId = null;
             renderApp();
-            setSyncStatus("online", formatTimeClock(cleanRemote.updatedAt));
-            if (notifyLive) showToast("อัปเดตข้อมูลสดแล้ว");
+            setSyncStatus("online", formatTimeClock(remoteTs));
+            if (notifyLive && wasDifferent) showToast("อัปเดตข้อมูลสดแล้ว");
           }
           return true;
         } finally {
@@ -1449,10 +1438,7 @@
         const handleSnap = (snap) => {
           const val = snap.val();
           if (val && typeof val === "object") {
-            const changed = applyCloudSnapshot(val, code, firstSnapshotDone);
-            if (!changed) {
-              setSyncStatus("online", formatTimeClock(val.updatedAt || Date.now()));
-            }
+            applyCloudSnapshot(val, code, firstSnapshotDone, false);
           } else if (!firstSnapshotDone) {
             const localData = loadRoomData(code);
             pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code));
@@ -1468,7 +1454,7 @@
         });
       }
 
-      async function forceManualSync() {
+      async function forceManualSync(silent) {
         if (!fbDbRef) {
           await initFirebaseSync();
           return;
@@ -1478,16 +1464,15 @@
           const snap = await fbDbRef.child("rooms/" + activeRoom).once("value");
           const val = snap.val();
           if (val && typeof val === "object") {
-            lastRemoteVersionTag = "";
-            applyCloudSnapshot(val, activeRoom, false);
-            showToast("ซิงก์ข้อมูลล่าสุดแล้ว");
+            applyCloudSnapshot(val, activeRoom, false, true);
+            if (!silent) showToast("ซิงก์ข้อมูลล่าสุดแล้ว");
           } else {
             await pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
-            showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
+            if (!silent) showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
           }
         } catch (_) {
           setSyncStatus("offline", "เช็ก Rules");
-          showToast("ซิงก์ไม่สำเร็จ เช็กอินเทอร์เน็ตหรือ Firebase Rules");
+          if (!silent) showToast("ซิงก์ไม่สำเร็จ เช็กอินเทอร์เน็ตหรือ Firebase Rules");
         }
       }
 
@@ -1502,6 +1487,7 @@
           const db = window.firebase.database();
           fbDbRef = db.ref("budget_cc_live_v1");
           bindFirebaseRoomListener(activeRoom);
+          await forceManualSync(true);
         } catch (_) {
           fbDbRef = null;
           setSyncStatus("offline", "ออฟไลน์");
@@ -2567,19 +2553,22 @@
         });
       }
 
-      document.getElementById("forceSyncBtn").onclick = forceManualSync;
+      document.getElementById("forceSyncBtn").onclick = () => forceManualSync(false);
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && fbDbRef) {
-          forceManualSync();
+        if (!document.hidden) {
+          forceManualSync(true);
         }
+      });
+      window.addEventListener("pageshow", () => {
+        forceManualSync(true);
       });
       window.addEventListener("focus", () => {
         if (fbDbRef) {
           fbDbRef.child("rooms/" + activeRoom).once("value").then((snap) => {
             const val = snap.val();
             if (val && typeof val === "object") {
-              applyCloudSnapshot(val, activeRoom, false);
+              applyCloudSnapshot(val, activeRoom, false, true);
             }
           }).catch(() => {});
         }
@@ -2669,106 +2658,154 @@
       });
 
       document.getElementById("addCustomChipBtn").onclick = () => {
-        const val = document.getElementById("newChipInput").value.trim();
+        const inp = document.getElementById("newChipInput");
+        const val = inp.value.trim();
         if (!val) return;
         const topicsObj = loadRoomTopics(activeRoom);
-        if (!Array.isArray(topicsObj[modalMode])) topicsObj[modalMode] = [];
+        if (!topicsObj[modalMode]) topicsObj[modalMode] = [];
         if (!topicsObj[modalMode].includes(val)) {
           topicsObj[modalMode].push(val);
           saveRoomTopics(activeRoom, topicsObj);
-          renderTopicChips();
         }
-        document.getElementById("newChipInput").value = "";
+        inp.value = "";
         document.getElementById("itemTitleInput").value = val;
+        renderTopicChips();
       };
 
       document.getElementById("saveNewItemBtn").onclick = () => {
-        const rawAmt = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
-        const note = document.getElementById("itemNoteInput").value.trim();
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[activeMonth]) {
-          roomData.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
+        const freshRoom = loadRoomData(activeRoom);
+        if (!freshRoom.months[activeMonth]) {
+          freshRoom.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
         }
 
         if (modalMode === "debtpay") {
-          const debtId = document.getElementById("targetDebtSelect").value;
-          const debtObj = (roomData.debtAccounts || []).find((d) => d.id === debtId);
-          if (!debtObj) {
-            showToast("กรุณาเลือกก้อนหนี้ที่จะตัดยอด");
-            return;
-          }
-          const principal = rawAmt;
-          const interest = Math.max(0, Number(document.getElementById("debtInterestInput").value) || 0);
-          const totalPaid = principal + interest;
+          const sel = document.getElementById("targetDebtSelect");
+          const debtId = sel.value;
+          const principalAmt = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
+          const interestAmt = Math.max(0, Number(document.getElementById("debtInterestInput").value) || 0);
+          const totalPaid = principalAmt + interestAmt;
+          const noteVal = document.getElementById("itemNoteInput").value.trim();
           const dateVal = document.getElementById("debtDateInput").value || getTodayISO();
 
+          if (!debtId) {
+            showToast("กรุณาเลือกก้อนหนี้ก่อนนะครับ");
+            return;
+          }
           if (totalPaid <= 0) {
-            showToast("กรุณากรอกยอดตัดเงินต้นหรือดอกเบี้ย");
+            showToast("กรอกยอดตัดเงินต้นหรือดอกเบี้ยมากกว่า 0 ครับ");
             return;
           }
 
-          debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - principal);
-          const dpId = "dp_" + Date.now();
-          const titleLabel = "ตัดหนี้: " + debtObj.name;
+          const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === debtId);
+          const debtName = debtObj ? debtObj.name : "ตัดหนี้";
+          if (debtObj) {
+            debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - principalAmt);
+          }
 
-          if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
-          roomData.months[activeMonth].debtpay.push({
-            id: dpId, title: titleLabel, amount: totalPaid, principal, interest, note, date: dateVal, debtAccountId: debtObj.id
+          const dpId = "dp_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+          const expId = "e_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+
+          const detailParts = [`ต้น ${formatBaht(principalAmt)}`, `ดอก ${formatBaht(interestAmt)}`];
+          if (noteVal) detailParts.push(noteVal);
+          const fullNote = detailParts.join(" • ");
+
+          if (!Array.isArray(freshRoom.months[activeMonth].debtpay)) {
+            freshRoom.months[activeMonth].debtpay = [];
+          }
+          freshRoom.months[activeMonth].debtpay.push({
+            id: dpId,
+            title: "ตัดหนี้: " + debtName,
+            amount: totalPaid,
+            principal: principalAmt,
+            interest: interestAmt,
+            note: fullNote,
+            date: dateVal,
+            debtAccountId: debtId,
+            linkedDebtPayId: expId
           });
 
-          if (!Array.isArray(roomData.months[activeMonth].expense)) roomData.months[activeMonth].expense = [];
-          roomData.months[activeMonth].expense.push({
-            id: "e_dp_" + Date.now(), title: titleLabel, amount: totalPaid, principal, interest, note, date: dateVal, linkedDebtPayId: dpId
+          if (!Array.isArray(freshRoom.months[activeMonth].expense)) {
+            freshRoom.months[activeMonth].expense = [];
+          }
+          freshRoom.months[activeMonth].expense.push({
+            id: expId,
+            title: "ตัดหนี้: " + debtName,
+            amount: totalPaid,
+            principal: principalAmt,
+            interest: interestAmt,
+            note: fullNote,
+            date: dateVal,
+            debtAccountId: debtId,
+            linkedDebtPayId: dpId
           });
 
-          activeTab = "expense";
-          selectedDonutTitle = null;
-          saveRoomData(activeRoom, roomData);
+          activeTab = "debtpay";
+          saveRoomData(activeRoom, freshRoom);
           document.getElementById("addItemModal").classList.remove("open");
           renderApp();
-          showToast(`ตัดต้น ${formatBaht(principal)} + ดอก ${formatBaht(interest)} (รวม ${formatBaht(totalPaid)})`);
+          showToast("ตัดเงินต้น " + formatBaht(principalAmt) + " • รวมจ่าย " + formatBaht(totalPaid));
           return;
         }
 
+        const amt = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
+        const noteVal = document.getElementById("itemNoteInput").value.trim();
         const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
-        let title = document.getElementById("itemTitleInput").value.trim();
-        let sourceDebtId = "";
 
         if (modalMode === "income" && incomeSourceType === "from_debt") {
-          const pickedDebtId = document.getElementById("incomeSourceDebtSelect").value;
-          const debtObj = (roomData.debtAccounts || []).find((d) => d.id === pickedDebtId);
-          if (!debtObj) {
-            showToast("กรุณาเลือกก้อนหนี้สินในรายการ");
+          const srcDebtId = document.getElementById("incomeSourceDebtSelect").value;
+          const srcDebt = (freshRoom.debtAccounts || []).find((d) => d.id === srcDebtId);
+          if (!srcDebtId || !srcDebt) {
+            showToast("กรุณาเลือกก้อนหนี้สินที่จะรับเงินเข้าครับ");
             return;
           }
-          if (rawAmt <= 0) {
-            showToast("กรุณากรอกยอดเงินที่รับจากหนี้สิน");
+          if (amt <= 0) {
+            showToast("กรอกยอดเงินที่รับมากกว่า 0 ครับ");
             return;
           }
-          debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) + rawAmt);
-          sourceDebtId = debtObj.id;
-          if (!title) title = "รับจาก: " + debtObj.name;
-        } else {
-          if (!title) {
-            showToast("กรุณาเลือกหรือกรอกชื่อกอง/รายการ");
-            return;
+          srcDebt.balance = Math.max(0, (Number(srcDebt.balance) || 0) + amt);
+          const titleVal = document.getElementById("itemTitleInput").value.trim() || ("รับจาก: " + srcDebt.name);
+
+          if (!Array.isArray(freshRoom.months[activeMonth].income)) {
+            freshRoom.months[activeMonth].income = [];
           }
+          freshRoom.months[activeMonth].income.push({
+            id: "i_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+            title: titleVal,
+            amount: amt,
+            principal: 0,
+            interest: 0,
+            note: noteVal,
+            date: dateVal,
+            sourceDebtAccountId: srcDebtId
+          });
+
+          activeTab = "income";
+          saveRoomData(activeRoom, freshRoom);
+          document.getElementById("addItemModal").classList.remove("open");
+          renderApp();
+          showToast("รับเข้าและบวกหนี้ " + srcDebt.name + " " + formatBaht(amt) + " แล้ว");
+          return;
         }
 
-        if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
-          roomData.months[activeMonth][modalMode] = [];
+        const titleVal = document.getElementById("itemTitleInput").value.trim() || "รายการทั่วไป";
+        if (!Array.isArray(freshRoom.months[activeMonth][modalMode])) {
+          freshRoom.months[activeMonth][modalMode] = [];
         }
-        const prefix = modalMode === "expense" ? "e_" : (modalMode === "saving" ? "s_" : "i_");
-        roomData.months[activeMonth][modalMode].push({
-          id: prefix + Date.now(), title, amount: rawAmt, note, date: dateVal, sourceDebtAccountId: sourceDebtId
+        freshRoom.months[activeMonth][modalMode].push({
+          id: modalMode.charAt(0) + "_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          title: titleVal,
+          amount: amt,
+          principal: 0,
+          interest: 0,
+          note: noteVal,
+          date: dateVal
         });
 
         activeTab = modalMode;
-        selectedDonutTitle = null;
-        saveRoomData(activeRoom, roomData);
+        saveRoomData(activeRoom, freshRoom);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
-        showToast(sourceDebtId ? `รับเข้า ${formatBaht(rawAmt)} และบวกหนี้เพิ่มแล้ว` : "บันทึกการจัดสรรแล้ว");
+        showToast("เพิ่มรายการเรียบร้อยแล้ว");
       };
 
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
@@ -2786,35 +2823,38 @@
 
       document.getElementById("saveDebtAccBtn").onclick = () => {
         const name = document.getElementById("debtAccNameInput").value.trim();
-        const balance = Math.max(0, Number(document.getElementById("debtAccBalanceInput").value) || 0);
+        const bal = Math.max(0, Number(document.getElementById("debtAccBalanceInput").value) || 0);
         const note = document.getElementById("debtAccNoteInput").value.trim();
         const editId = document.getElementById("editDebtAccId").value;
+
         if (!name) {
-          showToast("กรุณากรอกชื่อรายการหนี้");
+          showToast("กรุณากรอกชื่อเจ้าหนี้หรือบัญชีกู้ครับ");
           return;
         }
-        const roomData = loadRoomData(activeRoom);
-        if (!Array.isArray(roomData.debtAccounts)) roomData.debtAccounts = [];
+
+        const freshRoom = loadRoomData(activeRoom);
+        if (!Array.isArray(freshRoom.debtAccounts)) freshRoom.debtAccounts = [];
 
         if (editId) {
-          const target = roomData.debtAccounts.find((d) => d.id === editId);
-          if (target) {
-            target.name = name;
-            target.balance = balance;
-            target.note = note;
+          const found = freshRoom.debtAccounts.find((x) => x.id === editId);
+          if (found) {
+            found.name = name;
+            found.balance = bal;
+            found.note = note;
           }
         } else {
-          roomData.debtAccounts.push({
-            id: "debt_" + Date.now(),
+          freshRoom.debtAccounts.push({
+            id: "debt_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
             name,
-            balance,
+            balance: bal,
             note
           });
         }
-        saveRoomData(activeRoom, roomData);
+
+        saveRoomData(activeRoom, freshRoom);
         document.getElementById("debtAccountModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกข้อมูลหนี้สินแล้ว");
+        showToast("บันทึกข้อมูลหนี้สินเรียบร้อยแล้ว");
       };
 
       document.getElementById("closeAddMonthBtn").onclick = () => {
@@ -2822,96 +2862,153 @@
       };
 
       document.getElementById("confirmAddMonthBtn").onclick = () => {
-        const rawName = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
-        if (!rawName) return;
-        const name = normalizeMonthKey(rawName);
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[name]) {
-          const cloneFrom = document.getElementById("cloneMonthSelect").value;
-          if (cloneFrom && roomData.months[cloneFrom]) {
-            const src = roomData.months[cloneFrom];
-            roomData.months[name] = {
-              expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + Date.now() + "_" + i })),
-              income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i })),
-              saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + Date.now() + "_" + i })),
-              debtpay: []
-            };
-            if (roomData.customBudgets && Array.isArray(roomData.customBudgets[cloneFrom])) {
-              roomData.customBudgets[name] = roomData.customBudgets[cloneFrom].map((r, i) => ({
-                ...r, id: "cb_" + name + "_" + i, actual: 0
-              }));
-            }
-          } else {
-            roomData.months[name] = { expense: [], income: [], saving: [], debtpay: [] };
-          }
+        const rawInput = document.getElementById("newMonthInput").value.trim();
+        if (!rawInput) {
+          showToast("กรุณาพิมพ์ชื่อเดือน เช่น Jan27");
+          return;
         }
-        activeMonth = name;
-        roomData.currentMonth = name;
-        document.getElementById("newMonthInput").value = "";
+        const mKey = normalizeMonthKey(rawInput);
+        const cloneFrom = document.getElementById("cloneMonthSelect").value;
+        const freshRoom = loadRoomData(activeRoom);
+
+        if (freshRoom.months[mKey]) {
+          activeMonth = mKey;
+          freshRoom.currentMonth = mKey;
+          saveRoomData(activeRoom, freshRoom);
+          document.getElementById("addMonthPanel").style.display = "none";
+          document.getElementById("newMonthInput").value = "";
+          renderApp();
+          showToast("มีเดือน " + mKey + " อยู่แล้ว สลับไปเดือนนี้ให้ครับ");
+          return;
+        }
+
+        if (cloneFrom && freshRoom.months[cloneFrom]) {
+          const src = freshRoom.months[cloneFrom];
+          freshRoom.months[mKey] = {
+            expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + mKey + "_" + i + "_" + Date.now() })),
+            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + mKey + "_" + i + "_" + Date.now() })),
+            saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + mKey + "_" + i + "_" + Date.now() })),
+            debtpay: (src.debtpay || []).map((x, i) => ({ ...x, id: "dp_" + mKey + "_" + i + "_" + Date.now() }))
+          };
+          if (freshRoom.customBudgets && Array.isArray(freshRoom.customBudgets[cloneFrom])) {
+            freshRoom.customBudgets[mKey] = freshRoom.customBudgets[cloneFrom].map((r, i) => ({
+              ...r,
+              id: "cb_" + mKey + "_" + i + "_" + Date.now()
+            }));
+          }
+        } else {
+          freshRoom.months[mKey] = { expense: [], income: [], saving: [], debtpay: [] };
+        }
+
+        const sorted = sortMonthKeys(Object.keys(freshRoom.months));
+        const ordered = {};
+        sorted.forEach((k) => { ordered[k] = freshRoom.months[k]; });
+        freshRoom.months = ordered;
+        freshRoom.currentMonth = mKey;
+        activeMonth = mKey;
+
+        saveRoomData(activeRoom, freshRoom);
         document.getElementById("addMonthPanel").style.display = "none";
-        saveRoomData(activeRoom, roomData);
+        document.getElementById("newMonthInput").value = "";
         renderApp();
-        showToast("สร้างเดือน " + name + " แล้ว");
+        showToast("สร้างเดือน " + mKey + " เรียบร้อยแล้ว");
       };
+
+      function closeDeleteMonthModal() {
+        pendingDeleteMonth = null;
+        document.getElementById("deleteMonthModal").classList.remove("open");
+      }
+
+      document.getElementById("cancelDeleteMonthBtn").onclick = closeDeleteMonthModal;
+      document.getElementById("cancelDeleteMonthXBtn").onclick = closeDeleteMonthModal;
 
       document.getElementById("confirmDeleteMonthBtn").onclick = () => {
         if (!pendingDeleteMonth) return;
-        const roomData = loadRoomData(activeRoom);
-        delete roomData.months[pendingDeleteMonth];
-        if (roomData.customBudgets) delete roomData.customBudgets[pendingDeleteMonth];
-        const remKeys = sortMonthKeys(Object.keys(roomData.months));
-        if (remKeys.length === 0) {
-          roomData.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [], debtpay: [] };
-          activeMonth = DEFAULT_MONTH;
-        } else {
-          activeMonth = remKeys[remKeys.length - 1];
+        const target = pendingDeleteMonth;
+        const freshRoom = loadRoomData(activeRoom);
+        delete freshRoom.months[target];
+        if (freshRoom.customBudgets && freshRoom.customBudgets[target]) {
+          delete freshRoom.customBudgets[target];
         }
-        roomData.currentMonth = activeMonth;
-        pendingDeleteMonth = null;
-        document.getElementById("deleteMonthModal").classList.remove("open");
-        saveRoomData(activeRoom, roomData);
-        renderApp();
-        showToast("ลบเดือนเรียบร้อย");
-      };
-      document.getElementById("cancelDeleteMonthBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
-      document.getElementById("cancelDeleteMonthXBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
 
-      const roomCodeInput = document.getElementById("roomCodeInput");
-      const toggleRoomSecretBtn = document.getElementById("toggleRoomSecretBtn");
+        const remainingKeys = sortMonthKeys(Object.keys(freshRoom.months));
+        if (remainingKeys.length === 0) {
+          freshRoom.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [], debtpay: [] };
+          remainingKeys.push(DEFAULT_MONTH);
+        }
+
+        if (activeMonth === target || !freshRoom.months[activeMonth]) {
+          activeMonth = remainingKeys[remainingKeys.length - 1];
+        }
+        freshRoom.currentMonth = activeMonth;
+
+        saveRoomData(activeRoom, freshRoom);
+        closeDeleteMonthModal();
+        renderApp();
+        showToast("ลบเดือน " + target + " เรียบร้อยแล้ว");
+      };
+
       document.getElementById("openRoomBtn").onclick = () => {
-        roomCodeInput.value = "";
-        roomCodeInput.type = "password";
-        toggleRoomSecretBtn.textContent = "ดู";
+        const inp = document.getElementById("roomCodeInput");
+        inp.value = "";
+        inp.type = "password";
+        document.getElementById("toggleRoomSecretBtn").textContent = "ดู";
         document.getElementById("roomModal").classList.add("open");
+        setTimeout(() => inp.focus(), 60);
       };
-      document.getElementById("closeRoomModalBtn").onclick = () => document.getElementById("roomModal").classList.remove("open");
-      toggleRoomSecretBtn.onclick = () => {
-        const isHidden = roomCodeInput.type === "password";
-        roomCodeInput.type = isHidden ? "text" : "password";
-        toggleRoomSecretBtn.textContent = isHidden ? "ซ่อน" : "ดู";
+
+      document.getElementById("closeRoomModalBtn").onclick = () => {
+        document.getElementById("roomModal").classList.remove("open");
       };
-      document.getElementById("saveRoomCodeBtn").onclick = () => {
-        const rawVal = roomCodeInput.value.trim();
-        if (!rawVal) return;
-        activeRoom = normalizeRoom(rawVal);
+
+      document.getElementById("toggleRoomSecretBtn").onclick = () => {
+        const inp = document.getElementById("roomCodeInput");
+        const btn = document.getElementById("toggleRoomSecretBtn");
+        if (inp.type === "password") {
+          inp.type = "text";
+          btn.textContent = "ซ่อน";
+        } else {
+          inp.type = "password";
+          btn.textContent = "ดู";
+        }
+      };
+
+      document.getElementById("saveRoomCodeBtn").onclick = async () => {
+        const rawCode = document.getElementById("roomCodeInput").value.trim();
+        if (!rawCode) {
+          showToast("กรุณาพิมพ์รหัสห้องก่อนครับ");
+          return;
+        }
+        const nextRoom = normalizeRoom(rawCode);
+        activeRoom = nextRoom;
+        lastAppliedTs = 0;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
-        lastRemoteVersionTag = "";
-        const d = loadRoomData(activeRoom);
-        const keys = sortMonthKeys(Object.keys(d.months));
-        activeMonth = d.currentMonth || keys[keys.length - 1];
+
+        const loaded = loadRoomData(activeRoom);
+        const mKeys = sortMonthKeys(Object.keys(loaded.months));
+        activeMonth = loaded.currentMonth && loaded.months[loaded.currentMonth]
+          ? loaded.currentMonth
+          : mKeys[mKeys.length - 1];
+        openDrawerId = null;
+        openDebtDrawerId = null;
+        selectedDonutTitle = null;
+
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
-        bindFirebaseRoomListener(activeRoom);
-        showToast("เข้าสู่ห้องและซิงก์แล้ว");
+        showToast("เข้าสู่ห้องเรียบร้อยแล้ว");
+
+        if (fbDbRef) {
+          bindFirebaseRoomListener(activeRoom);
+          await forceManualSync(true);
+        }
       };
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.onclick = () => switchViewPane(btn.getAttribute("data-view"));
+        btn.onclick = () => {
+          switchViewPane(btn.getAttribute("data-view"));
+          renderApp();
+        };
       });
-
-      const bootData = loadRoomData(activeRoom);
-      const bootKeys = sortMonthKeys(Object.keys(bootData.months));
-      activeMonth = bootData.currentMonth || bootKeys[bootKeys.length - 1];
 
       renderPiggyIconPNG();
       renderApp();
