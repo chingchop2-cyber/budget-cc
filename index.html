@@ -1201,7 +1201,7 @@
       </p>
 
       <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <input type="text" id="newCustomBudgetCatInput" class="input-box" placeholder="ชื่อกองใหม่ (เช่น กิน, น้ำมัน, เที่ยว...)" style="padding:8px 10px;font-size:14px;" />
+        <input type="text" id="newCustomBudgetCatInput" class="input-box" placeholder="" style="padding:8px 10px;font-size:14px;" />
         <button type="button" class="btn-sage" id="addCustomBudgetCatBtn" style="flex-shrink:0;">+ เพิ่มกอง</button>
       </div>
 
@@ -1230,13 +1230,13 @@
         <div class="chips-wrap" id="topicChipsWrap"></div>
 
         <div style="display:flex;gap:6px;margin-bottom:12px;">
-          <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มกองใหม่..." style="padding:8px 10px;font-size:14px;" />
+          <input type="text" id="newChipInput" class="input-box" placeholder="" style="padding:8px 10px;font-size:14px;" />
           <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
         </div>
 
         <div style="margin-bottom:10px;">
           <label class="field-label" for="itemTitleInput">ชื่อกอง / หมวดหมู่</label>
-          <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, ค่าใช้จ่ายในบ้าน, เงินเดือน" />
+          <input type="text" id="itemTitleInput" class="input-box" placeholder="" />
         </div>
       </div>
 
@@ -1260,14 +1260,14 @@
 
       <div style="margin-bottom:12px;">
         <label class="field-label" for="itemNoteInput">โน้ต / เงื่อนไขการจัดสรร</label>
-        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น แบ่งใส่ pocket หรือโอนวันเงินเดือนออก" />
+        <input type="text" id="itemNoteInput" class="input-box" placeholder="" />
       </div>
 
       <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
     </div>
   </div>
 
-  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ -->
+  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ (ไม่มี placeholder ตัวอย่างจางๆ) -->
   <div class="modal-backdrop" id="debtAccountModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1277,15 +1277,15 @@
       <input type="hidden" id="editDebtAccId" value="" />
       <div style="margin-bottom:10px;">
         <label class="field-label" for="debtAccNameInput">ชื่อเจ้าหนี้ / บัญชีกู้</label>
-        <input type="text" id="debtAccNameInput" class="input-box" placeholder="เช่น Rabbit cash, A money, Home bc" />
+        <input type="text" id="debtAccNameInput" class="input-box" placeholder="" />
       </div>
       <div style="margin-bottom:10px;">
         <label class="field-label" for="debtAccBalanceInput">ยอดหนี้คงเหลือปัจจุบัน (บาท)</label>
         <input type="number" inputmode="decimal" id="debtAccBalanceInput" class="input-box mono" placeholder="0" />
       </div>
       <div style="margin-bottom:14px;">
-        <label class="field-label" for="debtAccNoteInput">หมายเหตุ (ถ้ามี)</label>
-        <input type="text" id="debtAccNoteInput" class="input-box" placeholder="เช่น ดอกเบี้ย หรือวันครบกำหนดชำระ" />
+        <label class="field-label" for="debtAccNoteInput">หมายเหตุ</label>
+        <input type="text" id="debtAccNoteInput" class="input-box" placeholder="" />
       </div>
       <button type="button" class="btn-debt" id="saveDebtAccBtn" style="width:100%;">บันทึกข้อมูลหนี้สิน</button>
     </div>
@@ -1321,7 +1321,7 @@
       <div style="margin-bottom:14px;">
         <label class="field-label" for="roomCodeInput">รหัสห้อง</label>
         <div class="secret-input-wrap">
-          <input type="password" id="roomCodeInput" class="input-box mono" placeholder="พิมพ์รหัสห้อง..." autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:700;" />
+          <input type="password" id="roomCodeInput" class="input-box mono" placeholder="" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:700;" />
           <button type="button" class="toggle-eye-btn" id="toggleRoomSecretBtn">ดู</button>
         </div>
       </div>
@@ -1358,6 +1358,7 @@
       const ROOM_DATA_LEGACY_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_v1_";
       const ROOM_TOPICS_LEGACY_PREFIX = "budget_cc_room_topics_";
+      const ROOM_COLORS_PREFIX = "budget_cc_room_colors_v1_";
       const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v3";
       const BACKUP_SNAPSHOT_LEGACY_KEY = "budget_cc_last_good_snapshot_v1";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
@@ -1375,36 +1376,32 @@
         oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
       };
 
-      const FIXED_TOPIC_COLORS = {
-        "รถ": "#e5a95c",
-        "กิน": "#7bc47f",
-        "รายเดือน": "#5aa9e6",
-        "ถอนไปใช้": "#e07a6c",
-        "ค่าใช้จ่ายในบ้าน": "#c484d4",
-        "ซื้อของ": "#c484d4",
-        "โรงแรม": "#6ba6e5",
-        "น้ำมัน": "#e07a5f",
-        "เที่ยว": "#5ec2b7",
-        "Fx": "#8ecae6",
-        "กู้": "#e06d53",
-        "เงินเดือน": "#8ecae6",
-        "เบี้ยเลี้ยง": "#a3b899",
-        "โบนัส": "#f4d35e",
-        "ฟรีแลนซ์": "#f28482",
-        "ขายของ": "#90be6d",
-        "ดอกเบี้ย": "#4cc9f0",
-        "Job": "#b5838d",
-        "สำรองฉุกเฉิน": "#68b5a8",
-        "ลงทุน": "#72efdd",
-        "บ้าน/ที่ดิน": "#f6bd60",
-        "เที่ยว/เป้าหมาย": "#a8dadc",
-        "อื่นๆ": "#9b9ece"
-      };
-
-      const FALLBACK_COLOR_POOL = [
-        "#f28482", "#84a59d", "#f6bd60", "#72efdd", "#bdb2ff",
-        "#ffadad", "#ffd6a5", "#caffbf", "#9bf6ff", "#a0c4ff",
-        "#ffc6ff", "#e5989b", "#80ed99", "#f4a261", "#48cae4"
+      // จานสีเฉพาะตัวที่แยกกันชัดเจน ไม่ซ้ำกันง่าย และผูกติดกับชื่อรายการแบบถาวร (persisted)
+      const DISTINCT_COLOR_PALETTE = [
+        "#ff7b54", // ส้มปะการัง
+        "#4ecdc4", // เขียวมิ้นต์เทอร์ควอยซ์
+        "#ffd166", // เหลืองทอง
+        "#9b5de5", // ม่วงอเมทิสต์
+        "#00bbf9", // ฟ้าสด
+        "#f15bb5", // ชมพูบานเย็น
+        "#8ac926", // เขียวแอปเปิล
+        "#ff9f1c", // ส้มอำพัน
+        "#3a86ff", // น้ำเงินโคบอลต์
+        "#06d6a0", // เขียวมรกต
+        "#ef476f", // แดงกุหลาบ
+        "#a8dadc", // ฟ้าพาสเทลเข้ม
+        "#f77f00", // ส้มเข้ม
+        "#7209b7", // ม่วงเข้ม
+        "#43aa8b", // เขียวหยก
+        "#ffbe0b", // เหลืองมัสตาร์ด
+        "#4cc9f0", // ฟ้าไซแอน
+        "#e07a5f", // อิฐส้ม
+        "#8338ec", // ม่วงไวโอเลต
+        "#52b788", // เขียวใบไม้
+        "#f3722c", // ส้มแครอท
+        "#277da1", // น้ำเงินอมฟ้า
+        "#f9c74f", // เหลืองอ่อนเข้ม
+        "#b5838d"  // ชมพูอมม่วงตุ่น
       ];
 
       function getTodayISO() {
@@ -1421,16 +1418,64 @@
         return `${parts[2]}/${parts[1]}`;
       }
 
-      function getFixedColorForTitle(title) {
+      function loadColorRegistry(roomCode) {
+        const code = normalizeRoom(roomCode);
+        try {
+          const raw = localStorage.getItem(ROOM_COLORS_PREFIX + code);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          }
+        } catch (_) {}
+        return {};
+      }
+
+      function saveColorRegistry(roomCode, regObj, skipCloudPush) {
+        const code = normalizeRoom(roomCode);
+        localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(regObj));
+        if (!skipCloudPush) {
+          pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), regObj);
+        }
+      }
+
+      // คืนสีเฉพาะตัวที่คงที่สำหรับแต่ละชื่อรายการ/หมวดหมู่ โดยไม่ให้ชนกับสีที่ใช้อยู่ในกลุ่มเดียวกัน
+      function assignUniqueFixedColor(title, usedColorSet, registry) {
         const key = String(title || "อื่นๆ").trim();
-        if (String(key).startsWith("ตัดหนี้")) return "#e07a6c";
-        if (FIXED_TOPIC_COLORS[key]) return FIXED_TOPIC_COLORS[key];
+        if (registry[key] && !usedColorSet.has(registry[key])) {
+          usedColorSet.add(registry[key]);
+          return registry[key];
+        }
+        if (registry[key] && usedColorSet.size >= DISTINCT_COLOR_PALETTE.length) {
+          return registry[key];
+        }
+
+        // หาสีแรกในจานสีที่ยังไม่ถูกใช้ในรายการของแผนภูมิปัจจุบัน
+        let chosen = DISTINCT_COLOR_PALETTE.find((c) => !usedColorSet.has(c));
+
+        if (!chosen) {
+          // กรณีมีรายการเกิน 24 รายการ ให้สร้างสี HSL ที่กระจายเฉดไม่ซ้ำกัน
+          const idx = usedColorSet.size;
+          const hue = (idx * 137.508) % 360;
+          chosen = `hsl(${Math.round(hue)}, 72%, 60%)`;
+        }
+
+        registry[key] = chosen;
+        usedColorSet.add(chosen);
+        return chosen;
+      }
+
+      function getStaticDisplayColor(title, registry) {
+        const key = String(title || "อื่นๆ").trim();
+        if (registry && registry[key]) return registry[key];
         let hash = 2166136261;
         for (let i = 0; i < key.length; i++) {
           hash ^= key.charCodeAt(i);
           hash = Math.imul(hash, 16777619);
         }
-        return FALLBACK_COLOR_POOL[Math.abs(hash) % FALLBACK_COLOR_POOL.length];
+        const idx = Math.abs(hash) % DISTINCT_COLOR_PALETTE.length;
+        const col = DISTINCT_COLOR_PALETTE[idx];
+        if (registry) registry[key] = col;
+        return col;
       }
 
       function normalizeMonthKey(rawKey) {
@@ -1717,7 +1762,7 @@
         return fresh;
       }
 
-      function pushRoomToCloud(roomCode, dataObj, topicsObj) {
+      function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj) {
         if (isApplyingRemoteUpdate) return;
         const code = normalizeRoom(roomCode);
         const cloudPayload = {
@@ -1728,6 +1773,7 @@
         const record = {
           data: cloudPayload,
           topics: topicsObj || loadRoomTopics(code),
+          colors: colorsObj || loadColorRegistry(code),
           updatedAt: Date.now()
         };
 
@@ -1761,7 +1807,7 @@
         } catch (_) {}
 
         if (!skipCloudPush) {
-          pushRoomToCloud(code, clean, loadRoomTopics(code));
+          pushRoomToCloud(code, clean, loadRoomTopics(code), loadColorRegistry(code));
         }
       }
 
@@ -1791,7 +1837,7 @@
         const code = normalizeRoom(roomCode);
         localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(topics));
         localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + code, JSON.stringify(topics));
-        pushRoomToCloud(code, loadRoomData(code), topics);
+        pushRoomToCloud(code, loadRoomData(code), topics, loadColorRegistry(code));
       }
 
       function loadScriptOnce(src) {
@@ -1822,6 +1868,9 @@
             };
             localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(tObj));
             localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + code, JSON.stringify(tObj));
+          }
+          if (val.colors && typeof val.colors === "object") {
+            localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(val.colors));
           }
           const cleanRemote = sanitizeRoomPayload(val.data, code);
           if (cleanRemote) {
@@ -1865,14 +1914,14 @@
               const oldVal = oldSnap.val();
               if (oldVal && typeof oldVal === "object") {
                 applyCloudSnapshot(oldVal, code);
-                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
+                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
               } else {
-                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
+                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
               }
               setSyncStatus("online");
             });
           } else {
-            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
+            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
             setSyncStatus("online");
           }
         });
@@ -1976,7 +2025,7 @@
         return "แหล่งเงิน";
       }
 
-      function renderBudgetProgressBars(roomData) {
+      function renderBudgetProgressBars(roomData, colorRegistry) {
         document.getElementById("budgetMonthTag").textContent = activeMonth;
         const listEl = document.getElementById("budgetProgressList");
         listEl.innerHTML = "";
@@ -2007,13 +2056,14 @@
           const barWidth = Math.min(100, Math.max(0, rawPct));
           const isOver = bgt > 0 ? act > bgt : act > 0;
           const isWarn = !isOver && rawPct >= 80;
+          const dotColor = getStaticDisplayColor(catName, colorRegistry);
 
           const itemEl = document.createElement("div");
           itemEl.className = "b-prog-item";
           itemEl.innerHTML = `
             <div class="b-prog-top">
               <span class="b-prog-name">
-                <span style="width:9px;height:9px;border-radius:3px;background:${getFixedColorForTitle(catName)};display:inline-block;"></span>
+                <span style="width:9px;height:9px;border-radius:3px;background:${dotColor};display:inline-block;"></span>
                 ${escapeHtml(catName)}
               </span>
               <span class="b-prog-pct" style="color:${isOver ? "var(--danger-accent)" : (isWarn ? "var(--expense-accent)" : "var(--text-primary)")};">
@@ -2043,6 +2093,9 @@
         updateRoomBadgeText();
 
         const roomData = loadRoomData(activeRoom);
+        const colorRegistry = loadColorRegistry(activeRoom);
+        const prevColorJson = JSON.stringify(colorRegistry);
+
         const monthKeys = sortMonthKeys(Object.keys(roomData.months));
         if (!roomData.months[activeMonth]) {
           activeMonth = roomData.currentMonth && roomData.months[roomData.currentMonth]
@@ -2113,7 +2166,6 @@
         const totalSav = savList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalDebtPaid = debtPayList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
 
-        // เนื่องจากยอดตัดหนี้ถูกดึงมารวมใน expList แล้ว จึงไม่บวกซ้ำในสูตร net
         const net = totalInc - totalExp - totalSav;
 
         document.getElementById("sumIncome").textContent = formatBaht(totalInc);
@@ -2125,7 +2177,7 @@
         netEl.textContent = formatBaht(net);
         netEl.className = "sum-val " + (net < 0 ? "val-neg" : "val-net");
 
-        renderBudgetProgressBars(roomData);
+        renderBudgetProgressBars(roomData, colorRegistry);
 
         document.getElementById("tabExpTitle").textContent = `กองใช้จ่าย (${expList.length})`;
         document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
@@ -2146,19 +2198,23 @@
         const currentList = mapLists[activeTab] || expList;
         const currentTotal = mapTotals[activeTab] || 0;
 
-        renderDonut(currentList, currentTotal);
+        renderDonut(currentList, currentTotal, colorRegistry);
 
         const headingEl = document.getElementById("listHeading");
         headingEl.textContent = getTabThaiName(activeTab);
         headingEl.style.color = getTabAccentColor(activeTab);
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
-        renderItemList(currentList, roomData);
+        renderItemList(currentList, roomData, colorRegistry);
         renderDebtAccounts(roomData);
         renderOverview(roomData);
+
+        if (JSON.stringify(colorRegistry) !== prevColorJson) {
+          saveColorRegistry(activeRoom, colorRegistry, true);
+        }
       }
 
-      function renderDonut(list, total) {
+      function renderDonut(list, total, colorRegistry) {
         const labelText = getTabThaiName(activeTab);
         const accentColor = getTabAccentColor(activeTab);
         document.getElementById("donutMeta").textContent = `${labelText} • ${activeMonth}`;
@@ -2202,12 +2258,13 @@
           groupedMap[key].count += 1;
         });
 
+        const usedColorsInChart = new Set();
         const sorted = Object.entries(groupedMap)
           .map(([title, info]) => ({
             title,
             amount: info.amount,
             count: info.count,
-            color: getFixedColorForTitle(title)
+            color: assignUniqueFixedColor(title, usedColorsInChart, colorRegistry)
           }))
           .sort((a, b) => b.amount - a.amount);
 
@@ -2250,7 +2307,7 @@
           seg.onclick = (e) => {
             e.stopPropagation();
             selectedDonutTitle = isSelected ? null : entry.title;
-            renderDonut(list, total);
+            renderDonut(list, total, colorRegistry);
           };
           svg.appendChild(seg);
           offset += dash;
@@ -2270,13 +2327,13 @@
           `;
           row.onclick = () => {
             selectedDonutTitle = isSelected ? null : entry.title;
-            renderDonut(list, total);
+            renderDonut(list, total, colorRegistry);
           };
           legend.appendChild(row);
         });
       }
 
-      function renderItemList(list, roomData) {
+      function renderItemList(list, roomData, colorRegistry) {
         const container = document.getElementById("itemList");
         container.innerHTML = "";
         if (list.length === 0) {
@@ -2288,7 +2345,7 @@
         const accentColor = getTabAccentColor(activeTab);
 
         sortedItems.forEach((item) => {
-          const itemFixedColor = getFixedColorForTitle(item.title);
+          const itemFixedColor = getStaticDisplayColor(item.title, colorRegistry);
           const dateBadge = item.date ? `<span class="date-tag">${formatShortDate(item.date)}</span>` : "";
           const isLinkedDebtExpense = activeTab === "expense" && Boolean(item.linkedDebtPayId);
           const noteSuffix = isLinkedDebtExpense ? (item.note ? `${item.note} • มาจากกองตัดหนี้` : "มาจากกองตัดหนี้") : (item.note || "");
@@ -2300,7 +2357,7 @@
           main.className = "item-main";
           main.innerHTML = `
             <div class="item-info">
-              <div class="item-icon" style="color:${itemFixedColor};border-color:${itemFixedColor}44;">${getTopicSvg(item.title)}</div>
+              <div class="item-icon" style="color:${itemFixedColor};border-color:${itemFixedColor}66;">${getTopicSvg(item.title)}</div>
               <div style="min-width:0;">
                 <div class="item-name">${escapeHtml(item.title)}</div>
                 <div class="item-note">${dateBadge}${escapeHtml(noteSuffix)}</div>
@@ -2592,11 +2649,12 @@
 
       function renderTopicChips() {
         const topicsObj = loadRoomTopics(activeRoom);
+        const colorRegistry = loadColorRegistry(activeRoom);
         const list = topicsObj[modalMode] || topicsObj.expense || [];
         const wrap = document.getElementById("topicChipsWrap");
         wrap.innerHTML = "";
         list.forEach((topic) => {
-          const fixedCol = getFixedColorForTitle(topic);
+          const fixedCol = getStaticDisplayColor(topic, colorRegistry);
           const chip = document.createElement("div");
           chip.className = "topic-chip";
           chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${fixedCol};display:inline-block;"></span><span>${escapeHtml(topic)}</span><span class="chip-del">✕</span>`;
@@ -2728,7 +2786,7 @@
           card.style.cssText = "background:var(--bg-elevated);padding:10px;border-radius:12px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;";
           card.innerHTML = `
             <div style="display:flex;align-items:center;gap:6px;">
-              <input type="text" class="input-box draft-name-inp" value="${escapeAttr(row.name)}" placeholder="ชื่อกอง" style="padding:7px 9px;font-size:14px;font-weight:600;flex:1;" />
+              <input type="text" class="input-box draft-name-inp" value="${escapeAttr(row.name)}" placeholder="" style="padding:7px 9px;font-size:14px;font-weight:600;flex:1;" />
               <button type="button" class="btn-danger-soft draft-del-btn" style="padding:6px 9px;">ลบ</button>
             </div>
             <div class="row-2">
@@ -2885,7 +2943,6 @@
             debtAccountId: debtObj.id
           });
 
-          // ดึงยอดตัดหนี้มารวมในกองใช้จ่ายด้วยอัตโนมัติ เพื่อให้เห็นเปอร์เซ็นต์ในแผนภูมิ
           if (!Array.isArray(roomData.months[activeMonth].expense)) roomData.months[activeMonth].expense = [];
           roomData.months[activeMonth].expense.push({
             id: "e_dp_" + Date.now(),
