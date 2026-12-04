@@ -560,7 +560,7 @@
       </div>
       <div class="row-2" style="margin-bottom:8px;">
         <div>
-          <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Jan27, Feb27)</label>
+          <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Jan27, Feb27 หรือชื่อใดก็ได้)</label>
           <input type="text" id="newMonthInput" class="input-box mono" placeholder="เช่น Jan27" />
         </div>
         <div>
@@ -1061,6 +1061,7 @@
       let incomeSourceType = "normal";
       let activeMonth = DEFAULT_MONTH;
       let lockedMonthKey = null;
+      let localMutationUntil = 0;
       let openDrawerId = null;
       let openDebtDrawerId = null;
       let pendingDeleteMonth = null;
@@ -1394,8 +1395,18 @@
 
         const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || Date.now();
         const localData = loadRoomData(code);
-        const shouldApply = forceRender || remoteTs !== lastAppliedTs || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
 
+        if (Date.now() < localMutationUntil && remoteTs <= lastAppliedTs) {
+          return false;
+        }
+
+        const localMonthCount = Object.keys(localData.months || {}).length;
+        const remoteMonthCount = Object.keys(cleanRemote.months || {}).length;
+        if (Date.now() < localMutationUntil && localMonthCount > remoteMonthCount) {
+          return false;
+        }
+
+        const shouldApply = forceRender || remoteTs !== lastAppliedTs || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
         const wasDifferent = remoteTs !== lastAppliedTs;
         lastAppliedTs = remoteTs;
 
@@ -1696,6 +1707,7 @@
           selBtn.onclick = () => {
             activeMonth = mKey;
             lockedMonthKey = mKey;
+            localMutationUntil = Date.now() + 8000;
             openDrawerId = null;
             openDebtDrawerId = null;
             selectedDonutTitle = null;
@@ -2592,15 +2604,17 @@
       document.getElementById("forceSyncBtn").onclick = () => forceManualSync(false);
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) {
+        if (!document.hidden && Date.now() >= localMutationUntil) {
           forceManualSync(true);
         }
       });
       window.addEventListener("pageshow", () => {
-        forceManualSync(true);
+        if (Date.now() >= localMutationUntil) {
+          forceManualSync(true);
+        }
       });
       window.addEventListener("focus", () => {
-        if (fbDbRef) {
+        if (fbDbRef && Date.now() >= localMutationUntil) {
           fbDbRef.child("rooms/" + activeRoom).once("value").then((snap) => {
             const val = snap.val();
             if (val && typeof val === "object") {
@@ -2913,6 +2927,9 @@
         const mKey = normalizeMonthKey(rawInput);
         const cloneFrom = document.getElementById("cloneMonthSelect").value;
         const freshRoom = loadRoomData(activeRoom);
+        if (!freshRoom.months || typeof freshRoom.months !== "object") {
+          freshRoom.months = {};
+        }
 
         if (!freshRoom.months[mKey]) {
           if (cloneFrom && freshRoom.months[cloneFrom]) {
@@ -2944,11 +2961,14 @@
         freshRoom.currentMonth = mKey;
         activeMonth = mKey;
         lockedMonthKey = mKey;
+        localMutationUntil = Date.now() + 8000;
 
         document.getElementById("addMonthPanel").style.display = "none";
         document.getElementById("newMonthInput").value = "";
+        localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(freshRoom));
         renderApp();
         await saveRoomData(activeRoom, freshRoom);
+        renderApp();
         showToast("สร้างและเลือกเดือน " + mKey + " แล้ว");
       };
 
@@ -2979,6 +2999,7 @@
           activeMonth = remainingKeys[remainingKeys.length - 1];
         }
         lockedMonthKey = activeMonth;
+        localMutationUntil = Date.now() + 8000;
         freshRoom.currentMonth = activeMonth;
 
         saveRoomData(activeRoom, freshRoom);
@@ -3021,6 +3042,7 @@
         const nextRoom = normalizeRoom(rawCode);
         activeRoom = nextRoom;
         lockedMonthKey = null;
+        localMutationUntil = 0;
         lastAppliedTs = 0;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
 
