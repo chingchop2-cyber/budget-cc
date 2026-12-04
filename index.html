@@ -791,6 +791,37 @@
       color: var(--sage-main);
     }
 
+    .daily-type-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .daily-type-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .daily-type-btn.active-exp {
+      background: rgba(229, 169, 92, 0.2);
+      border-color: var(--expense-accent);
+      color: var(--expense-bright);
+    }
+
+    .daily-type-btn.active-inc {
+      background: rgba(163, 184, 153, 0.2);
+      border-color: var(--sage-main);
+      color: var(--sage-bright);
+    }
+
     .debt-hero {
       background: linear-gradient(155deg, #211615, #121512);
       border: 1px solid rgba(224, 122, 108, 0.4);
@@ -1086,7 +1117,7 @@
       </div>
     </header>
 
-    <!-- หน้า 1: รายเดือน (คงดีไซน์เดิมทั้งหมด) -->
+    <!-- หน้า 1: รายเดือน (แยกอิสระสำหรับวางแผน/ดูงบรายเดือนคร่าวๆ) -->
     <main id="viewMonthly" class="view-pane active">
       <div class="months-bar" id="monthsBar"></div>
 
@@ -1194,7 +1225,7 @@
       </section>
     </main>
 
-    <!-- หน้า 2: รายวัน (แยกออกมาเฉพาะรายรับ-รายจ่ายรายวัน) -->
+    <!-- หน้า 2: รายวัน (จดรายรับ-รายจ่ายรายวันอิสระ ไม่กระทบงบรายเดือน) -->
     <section id="viewDaily" class="view-pane">
       <div class="card" style="padding:12px;">
         <div class="daily-nav-bar">
@@ -1228,10 +1259,10 @@
       <section class="card">
         <div class="items-head">
           <div>
-            <span class="sec-title">รายการรายวัน</span>
+            <span class="sec-title">จดรายรับ-รายจ่ายรายวัน</span>
             <span class="sec-meta" id="dailyCountBadge" style="margin-left:6px;">0 รายการ</span>
           </div>
-          <button type="button" class="btn-sage" id="openAddDailyBtn">+ เพิ่มรายการวันนี้</button>
+          <button type="button" class="btn-sage" id="openAddDailyBtn">+ จดรายการ</button>
         </div>
         <div class="item-list" id="dailyItemList"></div>
       </section>
@@ -1262,7 +1293,7 @@
     </section>
   </div>
 
-  <!-- Modal ตั้งค่างบประมาณ -->
+  <!-- Modal ตั้งค่างบประมาณรายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1277,11 +1308,11 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่มรายการ -->
+  <!-- Modal เพิ่มรายการ (หน้ารายเดือน) -->
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title" id="addModalTitle">เพิ่มรายการ</span>
+        <span class="sec-title" id="addModalTitle">เพิ่มรายการงบรายเดือน</span>
         <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
       </div>
 
@@ -1319,17 +1350,55 @@
           <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
         </div>
         <div>
-          <label class="field-label" for="itemDateInput">วันที่ใช้จ่าย / โอน</label>
+          <label class="field-label" for="itemDateInput">วันที่</label>
           <input type="date" id="itemDateInput" class="input-box mono" style="font-size:14px;" />
         </div>
       </div>
 
       <div style="margin-bottom:12px;">
         <label class="field-label" for="itemNoteInput">รายละเอียด / โน้ตย่อย</label>
-        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น กาแฟระหว่างทาง, ค่างวดเดือนนี้" />
+        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น งบคร่าวๆ ประจำเดือน" />
       </div>
 
       <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มรายการรายวัน (แยกอิสระ ไม่กระทบงบรายเดือน) -->
+  <div class="modal-backdrop" id="addDailyModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title">จดรายการรายวัน</span>
+        <button type="button" class="btn-ghost" id="closeAddDailyModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+
+      <div class="daily-type-switch">
+        <button type="button" class="daily-type-btn active-exp" id="dailyTypeExpBtn">รายจ่ายวันนี้</button>
+        <button type="button" class="daily-type-btn" id="dailyTypeIncBtn">รายรับวันนี้</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="dailyTitleInput">รายการ</label>
+        <input type="text" id="dailyTitleInput" class="input-box" placeholder="เช่น กาแฟ, ข้าวเที่ยง, ค่าทางด่วน" />
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="dailyAmountInput">จำนวนเงิน (บาท)</label>
+          <input type="number" inputmode="decimal" id="dailyAmountInput" class="input-box mono" placeholder="0" />
+        </div>
+        <div>
+          <label class="field-label" for="dailyModalDateInput">วันที่</label>
+          <input type="date" id="dailyModalDateInput" class="input-box mono" style="font-size:14px;" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="dailyNoteInput">โน้ตเพิ่มเติม (ถ้ามี)</label>
+        <input type="text" id="dailyNoteInput" class="input-box" placeholder="เช่น ร้านหน้าปากซอย" />
+      </div>
+
+      <button type="button" class="btn-sage" id="saveDailyItemBtn" style="width:100%;">บันทึกรายวัน</button>
     </div>
   </div>
 
@@ -1421,9 +1490,9 @@
       };
 
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
-      const ROOM_DATA_PREFIX = "budget_cc_room_data_";
-      const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
-      const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v1";
+      const ROOM_DATA_PREFIX = "budget_cc_room_data_v3_";
+      const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_v1_";
+      const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v3";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
@@ -1502,13 +1571,6 @@
         return `${ny}-${nm}-${nd}`;
       }
 
-      function monthKeyFromISODate(isoStr) {
-        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return activeMonth;
-        const [y, m] = isoStr.split("-").map(Number);
-        const yy = String(y % 100).padStart(2, "0");
-        return MONTH_NAMES[m - 1] + yy;
-      }
-
       function getFixedColorForTitle(title) {
         const key = String(title || "อื่นๆ").trim();
         if (FIXED_TOPIC_COLORS[key]) return FIXED_TOPIC_COLORS[key];
@@ -1582,13 +1644,11 @@
         "โรงแรม": 2000
       };
 
-      // ตั้งต้นไม่ต้องมีรายการหนี้ติดมาเลย (ผู้ใช้เพิ่มเองได้ตามต้องการ)
-      const DEFAULT_DEBT_ACCOUNTS = [];
-
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
       let activeTab = "expense";
       let modalMode = "expense";
+      let dailyModalType = "expense";
       let activeMonth = DEFAULT_MONTH;
       let selectedDailyDate = getTodayISO();
       let openDrawerId = null;
@@ -1633,29 +1693,16 @@
         };
       }
 
+      // โครงสร้างแยกอิสระ: months (งบรายเดือนคร่าวๆ) กับ dailyEntries (จดยิบย่อยรายวัน)
       function getDefaultRoomPayload(roomCode) {
         const code = normalizeRoom(roomCode);
-        if (code === PARTNER_ROOM) {
-          return {
-            currentMonth: DEFAULT_MONTH,
-            budgetLimits: {},
-            debtAccounts: [],
-            months: {
-              [DEFAULT_MONTH]: { expense: [], income: [], saving: [], debtpay: [] }
-            }
-          };
-        }
         return {
           currentMonth: DEFAULT_MONTH,
-          budgetLimits: { ...DEFAULT_BUDGET_LIMITS },
+          budgetLimits: code === PARTNER_ROOM ? {} : { ...DEFAULT_BUDGET_LIMITS },
           debtAccounts: [],
+          dailyEntries: {},
           months: {
-            [DEFAULT_MONTH]: {
-              expense: [],
-              income: [],
-              saving: [],
-              debtpay: []
-            }
+            [DEFAULT_MONTH]: { expense: [], income: [], saving: [], debtpay: [] }
           }
         };
       }
@@ -1670,6 +1717,22 @@
           date: String((it && it.date) || ""),
           debtAccountId: String((it && it.debtAccountId) || "")
         }));
+      }
+
+      function sanitizeDailyEntries(rawDaily) {
+        const clean = {};
+        if (!rawDaily || typeof rawDaily !== "object") return clean;
+        Object.entries(rawDaily).forEach(([dateKey, arr]) => {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !Array.isArray(arr)) return;
+          clean[dateKey] = arr.map((it, idx) => ({
+            id: String((it && it.id) || ("day_" + dateKey + "_" + idx)),
+            type: (it && it.type === "income") ? "income" : "expense",
+            title: String((it && it.title) || "รายการรายวัน"),
+            amount: Math.max(0, Number(it && it.amount) || 0),
+            note: String((it && it.note) || "")
+          }));
+        });
+        return clean;
       }
 
       function sanitizeRoomPayload(rawObj, fallbackRoom) {
@@ -1721,7 +1784,6 @@
           Object.assign(cleanLimits, DEFAULT_BUDGET_LIMITS);
         }
 
-        // คงค่าว่าง [] ไว้เสมอหากลบหมดแล้ว ไม่ดึงรายการหนี้เริ่มต้นกลับมาเติมอีก
         let cleanDebts = [];
         if (Array.isArray(rawObj.debtAccounts)) {
           cleanDebts = rawObj.debtAccounts.map((d, idx) => ({
@@ -1732,10 +1794,13 @@
           }));
         }
 
+        const cleanDaily = sanitizeDailyEntries(rawObj.dailyEntries);
+
         return {
           currentMonth: cur,
           budgetLimits: cleanLimits,
           debtAccounts: cleanDebts,
+          dailyEntries: cleanDaily,
           months: orderedMonths,
           room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
         };
@@ -1764,10 +1829,10 @@
         if (!fbDbRef || isApplyingRemoteUpdate) return;
         const code = normalizeRoom(roomCode);
         setSyncStatus("syncing");
-        // เก็บตัวบอกสถานะ hasDebtsFlag เพื่อป้องกัน Firebase ตัดอาเรย์ว่าง [] ทิ้ง
         const cloudPayload = {
           ...dataObj,
-          debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : []
+          debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : [],
+          dailyEntries: dataObj.dailyEntries && typeof dataObj.dailyEntries === "object" ? dataObj.dailyEntries : {}
         };
         fbDbRef.child("rooms/" + code).set({
           data: cloudPayload,
@@ -1892,7 +1957,7 @@
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
-          fbDbRef = window.firebase.database().ref("budget_cc_v1");
+          fbDbRef = window.firebase.database().ref("budget_cc_v3");
           bindFirebaseRoomListener(activeRoom);
           setSyncStatus("online");
         } catch (_) {
@@ -1917,10 +1982,10 @@
 
       function getTopicSvg(label) {
         const t = String(label || "");
-        if (t.includes("รถ") || t.includes("น้ำมัน")) {
+        if (t.includes("รถ") || t.includes("น้ำมัน") || t.includes("ทางด่วน")) {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
         }
-        if (t.includes("กิน") || t.includes("อาหาร")) {
+        if (t.includes("กิน") || t.includes("อาหาร") || t.includes("กาแฟ") || t.includes("ข้าว")) {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
         }
         if (t.includes("หนี้") || t.includes("กู้")) {
@@ -2107,6 +2172,7 @@
         };
         monthsBar.appendChild(addMonthBtn);
 
+        // หน้ารายเดือนใช้ข้อมูลเฉพาะของเดือนนั้นโดยไม่รวมรายการรายวัน
         const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [], debtpay: [] };
         const expList = Array.isArray(mObj.expense) ? mObj.expense : [];
         const incList = Array.isArray(mObj.income) ? mObj.income : [];
@@ -2162,29 +2228,20 @@
         renderOverview(roomData);
       }
 
+      // แสดงเฉพาะรายการรายวันของวันที่เลือก ไม่ยุ่งกับงบประมาณรายเดือน
       function renderDailyView(roomData) {
         document.getElementById("dailyDatePicker").value = selectedDailyDate;
         document.getElementById("dailyThaiDateLabel").textContent = formatThaiFullDate(selectedDailyDate);
 
-        // ค้นหารายการรายรับ-รายจ่ายของวันที่เลือกจากทุกเดือนในห้อง
-        const dailyEntries = [];
-        Object.entries(roomData.months || {}).forEach(([mKey, mObj]) => {
-          ["expense", "income", "saving", "debtpay"].forEach((catKey) => {
-            const arr = Array.isArray(mObj[catKey]) ? mObj[catKey] : [];
-            arr.forEach((item) => {
-              if (item.date === selectedDailyDate) {
-                dailyEntries.push({ item, catKey, monthKey: mKey });
-              }
-            });
-          });
-        });
+        const dailyMap = roomData.dailyEntries || {};
+        const dayItems = Array.isArray(dailyMap[selectedDailyDate]) ? dailyMap[selectedDailyDate] : [];
 
-        const dayInc = dailyEntries
-          .filter((x) => x.catKey === "income")
-          .reduce((s, x) => s + (Number(x.item.amount) || 0), 0);
-        const dayExp = dailyEntries
-          .filter((x) => x.catKey === "expense" || x.catKey === "debtpay")
-          .reduce((s, x) => s + (Number(x.item.amount) || 0), 0);
+        const dayInc = dayItems
+          .filter((x) => x.type === "income")
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
+        const dayExp = dayItems
+          .filter((x) => x.type !== "income")
+          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
         const dayNet = dayInc - dayExp;
 
         document.getElementById("dailyIncSum").textContent = formatBaht(dayInc);
@@ -2193,19 +2250,21 @@
         netEl.textContent = formatBaht(dayNet);
         netEl.className = "sum-val " + (dayNet < 0 ? "val-neg" : "val-net");
 
-        document.getElementById("dailyCountBadge").textContent = `${dailyEntries.length} รายการ`;
+        document.getElementById("dailyCountBadge").textContent = `${dayItems.length} รายการ`;
 
         const listEl = document.getElementById("dailyItemList");
         listEl.innerHTML = "";
-        if (dailyEntries.length === 0) {
-          listEl.innerHTML = '<div class="empty-msg">ยังไม่มีรายการของวันนี้ กด "+ เพิ่มรายการวันนี้" ได้เลยครับ</div>';
+        if (dayItems.length === 0) {
+          listEl.innerHTML = '<div class="empty-msg">ยังไม่มีรายการรายวันของวันนี้ กด "+ จดรายการ" ได้เลยครับ</div>';
           return;
         }
 
-        dailyEntries.forEach(({ item, catKey, monthKey }) => {
+        dayItems.forEach((item) => {
+          const isInc = item.type === "income";
+          const accent = isInc ? "var(--sage-main)" : "var(--expense-accent)";
+          const typeLabel = isInc ? "รายรับ" : "รายจ่าย";
           const itemColor = getFixedColorForTitle(item.title);
-          const accent = getTabAccentColor(catKey);
-          const typeLabel = getTabThaiName(catKey);
+
           const card = document.createElement("div");
           card.className = "item-card";
 
@@ -2222,7 +2281,7 @@
                 </div>
               </div>
             </div>
-            <div class="item-amt" style="color:${accent};">${catKey === "income" ? "+" : "-"}${formatBaht(item.amount)}</div>
+            <div class="item-amt" style="color:${accent};">${isInc ? "+" : "-"}${formatBaht(item.amount)}</div>
           `;
           main.onclick = () => {
             openDailyDrawerId = openDailyDrawerId === item.id ? null : item.id;
@@ -2235,7 +2294,7 @@
           drawer.innerHTML = `
             <div class="row-2">
               <div>
-                <label class="field-label">แก้ไขชื่อ</label>
+                <label class="field-label">แก้ไขรายการ</label>
                 <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
               </div>
               <div>
@@ -2254,36 +2313,22 @@
           `;
 
           drawer.querySelector(".save-daily-btn").onclick = () => {
-            const oldAmt = Number(item.amount) || 0;
-            const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
             item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
-            item.amount = newAmt;
+            item.amount = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
             item.note = drawer.querySelector(".edit-note").value.trim();
-
-            if (catKey === "debtpay" && item.debtAccountId) {
-              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-              if (debtObj) {
-                debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
-              }
-            }
             openDailyDrawerId = null;
             saveRoomData(activeRoom, roomData);
             renderApp();
-            showToast("อัปเดตรายการแล้ว");
+            showToast("อัปเดตรายการรายวันแล้ว");
           };
 
           drawer.querySelector(".del-daily-btn").onclick = () => {
-            if (catKey === "debtpay" && item.debtAccountId) {
-              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-              if (debtObj) debtObj.balance += (Number(item.amount) || 0);
-            }
-            const arr = roomData.months[monthKey][catKey];
-            const idx = arr.findIndex((x) => x.id === item.id);
-            if (idx !== -1) arr.splice(idx, 1);
+            const arr = roomData.dailyEntries[selectedDailyDate] || [];
+            roomData.dailyEntries[selectedDailyDate] = arr.filter((x) => x.id !== item.id);
             openDailyDrawerId = null;
             saveRoomData(activeRoom, roomData);
             renderApp();
-            showToast("ลบรายการแล้ว");
+            showToast("ลบรายการรายวันแล้ว");
           };
 
           card.appendChild(drawer);
@@ -2740,7 +2785,7 @@
             updateHint();
           }
         } else {
-          document.getElementById("addModalTitle").textContent = "เพิ่มรายการ" + getTabThaiName(modalMode);
+          document.getElementById("addModalTitle").textContent = "เพิ่มงบ" + getTabThaiName(modalMode) + "รายเดือน";
           normalSec.style.display = "block";
           debtSec.style.display = "none";
           saveBtn.className = "btn-sage";
@@ -2749,14 +2794,21 @@
         }
       }
 
-      function openAddItemModalWithMode(mode, preselectDebtId, presetDate) {
+      function openAddItemModalWithMode(mode, preselectDebtId) {
         modalMode = mode || activeTab || "expense";
         document.getElementById("itemTitleInput").value = "";
         document.getElementById("itemAmountInput").value = "";
         document.getElementById("itemNoteInput").value = "";
-        document.getElementById("itemDateInput").value = presetDate || getTodayISO();
+        document.getElementById("itemDateInput").value = getTodayISO();
         syncModalModeUI(preselectDebtId);
         document.getElementById("addItemModal").classList.add("open");
+      }
+
+      function syncDailyTypeButtons() {
+        document.getElementById("dailyTypeExpBtn").className =
+          "daily-type-btn" + (dailyModalType === "expense" ? " active-exp" : "");
+        document.getElementById("dailyTypeIncBtn").className =
+          "daily-type-btn" + (dailyModalType === "income" ? " active-inc" : "");
       }
 
       function switchViewPane(targetId) {
@@ -2783,7 +2835,7 @@
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
 
-      // ควบคุมหน้ารายวัน
+      // ควบคุมหน้ารายวัน (อิสระจากรายเดือน)
       document.getElementById("dailyDatePicker").onchange = (e) => {
         if (e.target.value) {
           selectedDailyDate = e.target.value;
@@ -2806,10 +2858,61 @@
         openDailyDrawerId = null;
         renderDailyView(loadRoomData(activeRoom));
       };
+
       document.getElementById("openAddDailyBtn").onclick = () => {
-        openAddItemModalWithMode("expense", null, selectedDailyDate);
+        dailyModalType = "expense";
+        syncDailyTypeButtons();
+        document.getElementById("dailyTitleInput").value = "";
+        document.getElementById("dailyAmountInput").value = "";
+        document.getElementById("dailyNoteInput").value = "";
+        document.getElementById("dailyModalDateInput").value = selectedDailyDate;
+        document.getElementById("addDailyModal").classList.add("open");
+      };
+      document.getElementById("closeAddDailyModalBtn").onclick = () => {
+        document.getElementById("addDailyModal").classList.remove("open");
+      };
+      document.getElementById("dailyTypeExpBtn").onclick = () => {
+        dailyModalType = "expense";
+        syncDailyTypeButtons();
+      };
+      document.getElementById("dailyTypeIncBtn").onclick = () => {
+        dailyModalType = "income";
+        syncDailyTypeButtons();
       };
 
+      document.getElementById("saveDailyItemBtn").onclick = () => {
+        const title = document.getElementById("dailyTitleInput").value.trim();
+        const amount = Math.max(0, Number(document.getElementById("dailyAmountInput").value) || 0);
+        const dateVal = document.getElementById("dailyModalDateInput").value || selectedDailyDate;
+        const note = document.getElementById("dailyNoteInput").value.trim();
+
+        if (!title) {
+          showToast("กรุณากรอกชื่อรายการรายวัน");
+          return;
+        }
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.dailyEntries || typeof roomData.dailyEntries !== "object") {
+          roomData.dailyEntries = {};
+        }
+        if (!Array.isArray(roomData.dailyEntries[dateVal])) {
+          roomData.dailyEntries[dateVal] = [];
+        }
+        roomData.dailyEntries[dateVal].push({
+          id: "day_" + Date.now(),
+          type: dailyModalType,
+          title,
+          amount,
+          note
+        });
+
+        selectedDailyDate = dateVal;
+        saveRoomData(activeRoom, roomData);
+        document.getElementById("addDailyModal").classList.remove("open");
+        renderApp();
+        showToast("บันทึกรายการรายวันแล้ว (ไม่กระทบงบรายเดือน)");
+      };
+
+      // บันทึกรายการงบประมาณรายเดือน (ไม่กระทบรายวัน)
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
       document.getElementById("closeAddModalBtn").onclick = () => document.getElementById("addItemModal").classList.remove("open");
@@ -2840,12 +2943,8 @@
         const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
         const note = document.getElementById("itemNoteInput").value.trim();
         const roomData = loadRoomData(activeRoom);
-
-        // จัดเก็บรายการลงในเดือนของวันที่เลือก (หรือ activeMonth ถ้าอยู่ในหน้ารายเดือน)
-        const isDailyViewActive = document.getElementById("viewDaily").classList.contains("active");
-        const targetMonth = isDailyViewActive ? monthKeyFromISODate(dateVal) : activeMonth;
-        if (!roomData.months[targetMonth]) {
-          roomData.months[targetMonth] = { expense: [], income: [], saving: [], debtpay: [] };
+        if (!roomData.months[activeMonth]) {
+          roomData.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
         }
 
         if (modalMode === "debtpay") {
@@ -2860,8 +2959,8 @@
             return;
           }
           debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - amount);
-          if (!Array.isArray(roomData.months[targetMonth].debtpay)) roomData.months[targetMonth].debtpay = [];
-          roomData.months[targetMonth].debtpay.push({
+          if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
+          roomData.months[activeMonth].debtpay.push({
             id: "dp_" + Date.now(),
             title: "ตัดหนี้: " + debtObj.name,
             amount,
@@ -2870,7 +2969,6 @@
             debtAccountId: debtObj.id
           });
           activeTab = "debtpay";
-          if (isDailyViewActive) selectedDailyDate = dateVal;
           saveRoomData(activeRoom, roomData);
           document.getElementById("addItemModal").classList.remove("open");
           renderApp();
@@ -2883,11 +2981,11 @@
           showToast("กรุณาเลือกหรือกรอกชื่อรายการ");
           return;
         }
-        if (!Array.isArray(roomData.months[targetMonth][modalMode])) {
-          roomData.months[targetMonth][modalMode] = [];
+        if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
+          roomData.months[activeMonth][modalMode] = [];
         }
         const prefix = modalMode === "expense" ? "e_" : (modalMode === "saving" ? "s_" : "i_");
-        roomData.months[targetMonth][modalMode].push({
+        roomData.months[activeMonth][modalMode].push({
           id: prefix + Date.now(),
           title,
           amount,
@@ -2895,11 +2993,10 @@
           date: dateVal
         });
         activeTab = modalMode;
-        if (isDailyViewActive) selectedDailyDate = dateVal;
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกรายการแล้ว");
+        showToast("บันทึกรายการงบรายเดือนแล้ว");
       };
 
       document.getElementById("openBudgetLimitModalBtn").onclick = () => {
