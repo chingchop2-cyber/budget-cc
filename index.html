@@ -332,7 +332,6 @@
     .val-net { color: var(--text-primary); }
     .val-neg { color: var(--danger-accent); }
 
-    /* Budget Progress Bars Section */
     .budget-header-row {
       display: flex;
       align-items: flex-end;
@@ -761,7 +760,6 @@
       display: flex;
     }
 
-    /* Debt / Assets Tab Styles */
     .debt-hero {
       background: linear-gradient(155deg, #211615, #121512);
       border: 1px solid rgba(224, 122, 108, 0.4);
@@ -807,10 +805,16 @@
     .debt-actions-row {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
+      justify-content: space-between;
       gap: 6px;
       padding-top: 6px;
       border-top: 1px dashed var(--border-subtle);
+    }
+
+    .debt-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .year-summary-box {
@@ -1069,7 +1073,6 @@
       <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
     </div>
 
-    <!-- VIEW 1: MONTHLY -->
     <main id="viewMonthly" class="view-pane active">
       <section class="summary-grid">
         <div class="sum-box">
@@ -1097,7 +1100,6 @@
         </div>
       </section>
 
-      <!-- BUDGET PROGRESS BARS CARD -->
       <section class="card" id="budgetBarsCard">
         <div class="budget-header-row">
           <div>
@@ -1111,7 +1113,6 @@
         <div class="budget-prog-list" id="budgetProgressList"></div>
       </section>
 
-      <!-- CATEGORY TABS -->
       <section class="seg-tabs">
         <button type="button" class="seg-btn active-exp" id="tabExpenseBtn">
           <span class="seg-title" id="tabExpTitle">รายจ่าย (0)</span>
@@ -1131,7 +1132,6 @@
         </button>
       </section>
 
-      <!-- DONUT CHART -->
       <section class="card">
         <div class="sec-head">
           <span class="sec-title">แผนภูมิวงกลมสัดส่วน</span>
@@ -1150,7 +1150,6 @@
         </div>
       </section>
 
-      <!-- DAILY / ITEM LIST -->
       <section class="card">
         <div class="items-head">
           <div>
@@ -1163,7 +1162,6 @@
       </section>
     </main>
 
-    <!-- VIEW 2: DEBT & ASSETS -->
     <section id="viewDebts" class="view-pane">
       <div class="debt-hero">
         <div>
@@ -1182,12 +1180,10 @@
       </div>
     </section>
 
-    <!-- VIEW 3: OVERVIEW -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
 
-    <!-- VIEW 4: TOOLS -->
     <section id="viewTools" class="view-pane">
       <div class="card">
         <div class="sec-head">
@@ -1223,7 +1219,6 @@
     </section>
   </div>
 
-  <!-- MODAL: BUDGET LIMITS SETTING -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1238,7 +1233,6 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD ITEM / TRANSFER TO DEBT -->
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1246,7 +1240,6 @@
         <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
       </div>
 
-      <!-- Mode Switcher inside Modal -->
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px;">
         <button type="button" class="btn-ghost modal-mode-btn" data-mode="expense" style="padding:7px 4px;font-size:12px;">รายจ่าย</button>
         <button type="button" class="btn-ghost modal-mode-btn" data-mode="income" style="padding:7px 4px;font-size:12px;">รายได้</button>
@@ -1295,7 +1288,6 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD / EDIT DEBT ACCOUNT -->
   <div class="modal-backdrop" id="debtAccountModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1319,7 +1311,6 @@
     </div>
   </div>
 
-  <!-- MODAL: DELETE MONTH -->
   <div class="modal-backdrop" id="deleteMonthModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1336,7 +1327,6 @@
     </div>
   </div>
 
-  <!-- MODAL: ROOM CODE -->
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -2372,10 +2362,20 @@
               <div class="item-amt val-debt" style="font-size:16px;">${formatBaht(d.balance)}</div>
             </div>
             <div class="debt-actions-row">
-              <button type="button" class="btn-ghost edit-debt-btn" style="padding:5px 9px;font-size:11px;">แก้ไขยอด</button>
-              <button type="button" class="btn-debt pay-this-debt-btn" style="padding:5px 10px;font-size:11px;">โอนตัดยอดนี้</button>
+              <button type="button" class="btn-danger-soft del-debt-acc-btn" style="padding:5px 9px;font-size:11px;">ลบ</button>
+              <div class="debt-actions-right">
+                <button type="button" class="btn-ghost edit-debt-btn" style="padding:5px 9px;font-size:11px;">แก้ไขยอด</button>
+                <button type="button" class="btn-debt pay-this-debt-btn" style="padding:5px 10px;font-size:11px;">โอนตัดยอดนี้</button>
+              </div>
             </div>
           `;
+
+          card.querySelector(".del-debt-acc-btn").onclick = () => {
+            roomData.debtAccounts = (roomData.debtAccounts || []).filter((item) => item.id !== d.id);
+            saveRoomData(activeRoom, roomData);
+            renderApp();
+            showToast("ลบรายการ " + d.name + " แล้ว");
+          };
 
           card.querySelector(".edit-debt-btn").onclick = () => {
             document.getElementById("debtAccModalTitle").textContent = "แก้ไขรายการหนี้สิน";
@@ -2595,7 +2595,6 @@
       }
       function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
 
-      // Event Bindings
       document.getElementById("peekRoomBadgeBtn").onclick = () => {
         isRoomNameRevealed = !isRoomNameRevealed;
         updateRoomBadgeText();
@@ -2692,7 +2691,6 @@
         showToast("บันทึกรายการแล้ว");
       };
 
-      // Budget Limits Modal
       document.getElementById("openBudgetLimitModalBtn").onclick = () => {
         const roomData = loadRoomData(activeRoom);
         const topics = loadRoomTopics(activeRoom).expense || DEFAULT_EXPENSE_TOPICS;
@@ -2732,7 +2730,6 @@
         showToast("บันทึกเพดานงบประมาณแล้ว");
       };
 
-      // Debt Account Modal
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
         document.getElementById("debtAccModalTitle").textContent = "เพิ่มรายการหนี้สิน";
         document.getElementById("editDebtAccId").value = "";
@@ -2779,7 +2776,6 @@
         showToast("บันทึกข้อมูลหนี้สินแล้ว");
       };
 
-      // Month Management
       document.getElementById("closeAddMonthBtn").onclick = () => {
         document.getElementById("addMonthPanel").style.display = "none";
       };
@@ -2832,7 +2828,6 @@
       document.getElementById("cancelDeleteMonthBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
       document.getElementById("cancelDeleteMonthXBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
 
-      // Room Code Modal
       const roomCodeInput = document.getElementById("roomCodeInput");
       const toggleRoomSecretBtn = document.getElementById("toggleRoomSecretBtn");
       document.getElementById("openRoomBtn").onclick = () => {
@@ -2861,12 +2856,10 @@
         showToast("เข้าสู่ห้องและซิงก์อัตโนมัติแล้ว");
       };
 
-      // Bottom Nav
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.onclick = () => switchViewPane(btn.getAttribute("data-view"));
       });
 
-      // Export / Import JSON
       document.getElementById("exportJsonBtn").onclick = () => {
         const payload = {
           app: "BUDGET BC",
