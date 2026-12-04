@@ -58,6 +58,19 @@
     .brand-block { display: flex; align-items: center; gap: 8px; }
     .brand-title { font-size: 16px; font-weight: 700; letter-spacing: -0.2px; }
 
+    .sync-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
     .sync-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background: #666; display: inline-block; flex-shrink: 0;
@@ -143,23 +156,9 @@
       margin-bottom: 10px;
     }
 
-    .summary-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .summary-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 7px;
-    }
-
-    .summary-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px;
-    }
+    .summary-stack { display: flex; flex-direction: column; gap: 7px; }
+    .summary-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+    .summary-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
 
     .sum-cell {
       background: var(--bg-elevated);
@@ -188,18 +187,8 @@
       margin-bottom: 10px;
     }
 
-    .budget-rem-big {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: -0.4px;
-      line-height: 1.15;
-    }
-
-    .budget-progress-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .budget-rem-big { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; line-height: 1.15; }
+    .budget-progress-list { display: flex; flex-direction: column; gap: 10px; }
 
     .b-prog-item {
       background: var(--bg-elevated);
@@ -225,10 +214,7 @@
       gap: 6px;
     }
 
-    .b-prog-pct {
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-    }
+    .b-prog-pct { font-weight: 800; font-variant-numeric: tabular-nums; }
 
     .b-track {
       width: 100%;
@@ -350,17 +336,8 @@
       gap: 8px;
       font-size: 12px;
     }
-    .debt-interest-val {
-      font-weight: 800;
-      color: var(--debt-accent);
-      font-variant-numeric: tabular-nums;
-      font-size: 14px;
-    }
-    .debt-interest-sub {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
+    .debt-interest-val { font-weight: 800; color: var(--debt-accent); font-variant-numeric: tabular-nums; font-size: 14px; }
+    .debt-interest-sub { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
 
     .item-list { display: flex; flex-direction: column; gap: 8px; }
     .item-card {
@@ -459,14 +436,8 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .inc-src-btn.active {
-      background: var(--sage-soft);
-      color: var(--sage-main);
-    }
-    .inc-src-btn.active-from-debt {
-      background: rgba(255, 92, 92, 0.18);
-      color: var(--debt-accent);
-    }
+    .inc-src-btn.active { background: var(--sage-soft); color: var(--sage-main); }
+    .inc-src-btn.active-from-debt { background: rgba(255, 92, 92, 0.18); color: var(--debt-accent); }
 
     .view-pane { display: none; }
     .view-pane.active { display: block; }
@@ -498,11 +469,7 @@
       padding: 10px 12px;
       margin-bottom: 10px;
     }
-    .year-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
+    .year-grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .year-stat-cell {
       background: var(--bg-surface);
       border: 1px solid rgba(255, 255, 255, 0.04);
@@ -569,8 +536,11 @@
   <div class="app-shell">
     <header class="topbar">
       <div class="brand-block">
-        <span class="sync-dot" id="syncDot" title="สถานะการซิงก์"></span>
         <span class="brand-title">BudgetBC</span>
+        <button type="button" class="sync-btn" id="forceSyncBtn" title="กดเพื่อซิงก์ข้อมูลทันที">
+          <span class="sync-dot" id="syncDot"></span>
+          <span id="syncLabel">ซิงก์</span>
+        </button>
       </div>
       <div class="room-pill-group">
         <div class="room-badge">
@@ -914,14 +884,13 @@
       };
 
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
-      const ROOM_MIGRATED_KEY = "budget_cc_migrated_chop2703_to_chingchop1_v1";
-      const ROOM_DATA_PREFIX = "budget_cc_room_data_v3_";
+      const ROOM_DATA_PREFIX = "budget_cc_room_data_v4_";
+      const ROOM_DATA_V3_PREFIX = "budget_cc_room_data_v3_";
       const ROOM_DATA_LEGACY_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_v1_";
       const ROOM_TOPICS_LEGACY_PREFIX = "budget_cc_room_topics_";
       const ROOM_COLORS_PREFIX = "budget_cc_room_colors_v1_";
-      const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v3";
-      const BACKUP_SNAPSHOT_LEGACY_KEY = "budget_cc_last_good_snapshot_v1";
+      const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v4";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
@@ -1097,7 +1066,6 @@
       let draftBudgetRows = [];
 
       let fbDbRef = null;
-      let fbLegacyDbRef = null;
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
 
@@ -1113,11 +1081,19 @@
         }
       }
 
-      function setSyncStatus(mode) {
+      function setSyncStatus(mode, text) {
         const dot = document.getElementById("syncDot");
+        const lbl = document.getElementById("syncLabel");
         dot.classList.remove("online", "syncing");
-        if (mode === "online") dot.classList.add("online");
-        else if (mode === "syncing") dot.classList.add("syncing");
+        if (mode === "online") {
+          dot.classList.add("online");
+          lbl.textContent = text || "ซิงก์แล้ว";
+        } else if (mode === "syncing") {
+          dot.classList.add("syncing");
+          lbl.textContent = text || "กำลังซิงก์...";
+        } else {
+          lbl.textContent = text || "ออฟไลน์/กดซิงก์";
+        }
       }
 
       function getDefaultTopics(roomCode) {
@@ -1129,8 +1105,9 @@
         };
       }
 
-      function getDefaultRoomPayload(roomCode) {
+      function getDefaultRoomPayload() {
         return {
+          updatedAt: Date.now(),
           currentMonth: DEFAULT_MONTH,
           customBudgets: {},
           debtAccounts: [],
@@ -1156,7 +1133,7 @@
         }));
       }
 
-      function sanitizeCustomBudgets(rawObj, fallbackMonths) {
+      function sanitizeCustomBudgets(rawObj) {
         const out = {};
         if (rawObj && typeof rawObj === "object") {
           Object.entries(rawObj).forEach(([mKey, list]) => {
@@ -1170,83 +1147,7 @@
             }));
           });
         }
-        if (Object.keys(out).length === 0 && rawObj && rawObj.__legacyLimits && typeof rawObj.__legacyLimits === "object") {
-          const mKeys = Object.keys(fallbackMonths || { [DEFAULT_MONTH]: 1 });
-          mKeys.forEach((mk) => {
-            const normM = normalizeMonthKey(mk);
-            out[normM] = Object.entries(rawObj.__legacyLimits)
-              .filter(([, v]) => Number(v) > 0)
-              .map(([cat, v], i) => ({
-                id: "cb_" + normM + "_" + i,
-                name: String(cat),
-                budget: Number(v) || 0,
-                actual: 0
-              }));
-          });
-        }
         return out;
-      }
-
-      function mergeItemArraysUnique(arrA, arrB) {
-        const out = [];
-        const seen = new Set();
-        [...(Array.isArray(arrA) ? arrA : []), ...(Array.isArray(arrB) ? arrB : [])].forEach((item) => {
-          if (!item || typeof item !== "object") return;
-          const sig = item.id
-            ? "id:" + String(item.id)
-            : "sig:" + [item.title || "", item.amount || 0, item.date || "", item.note || ""].join("|");
-          if (seen.has(sig)) return;
-          seen.add(sig);
-          out.push(item);
-        });
-        return out;
-      }
-
-      function mergeTwoPayloads(basePayload, incomingPayload, targetRoom) {
-        const a = sanitizeRoomPayload(basePayload, targetRoom);
-        const b = sanitizeRoomPayload(incomingPayload, targetRoom);
-        if (!a) return b;
-        if (!b) return a;
-
-        const mergedMonths = {};
-        const allMonthKeys = sortMonthKeys(Array.from(new Set([...Object.keys(a.months), ...Object.keys(b.months)])));
-        allMonthKeys.forEach((mk) => {
-          const mA = a.months[mk] || { expense: [], income: [], saving: [], debtpay: [] };
-          const mB = b.months[mk] || { expense: [], income: [], saving: [], debtpay: [] };
-          mergedMonths[mk] = {
-            expense: mergeItemArraysUnique(mA.expense, mB.expense),
-            income: mergeItemArraysUnique(mA.income, mB.income),
-            saving: mergeItemArraysUnique(mA.saving, mB.saving),
-            debtpay: mergeItemArraysUnique(mA.debtpay, mB.debtpay)
-          };
-        });
-
-        const mergedCustomBudgets = { ...(a.customBudgets || {}) };
-        Object.entries(b.customBudgets || {}).forEach(([mk, rowsB]) => {
-          if (!mergedCustomBudgets[mk] || mergedCustomBudgets[mk].length === 0) {
-            mergedCustomBudgets[mk] = rowsB;
-          }
-        });
-
-        const mergedDebts = [];
-        const debtSeen = new Set();
-        [...(a.debtAccounts || []), ...(b.debtAccounts || [])].forEach((d) => {
-          const key = d.id || d.name;
-          if (debtSeen.has(key)) return;
-          debtSeen.add(key);
-          mergedDebts.push(d);
-        });
-
-        const curMonth = mergedMonths[b.currentMonth]
-          ? b.currentMonth
-          : (mergedMonths[a.currentMonth] ? a.currentMonth : allMonthKeys[allMonthKeys.length - 1]);
-
-        return sanitizeRoomPayload({
-          currentMonth: curMonth,
-          customBudgets: mergedCustomBudgets,
-          debtAccounts: mergedDebts,
-          months: mergedMonths
-        }, targetRoom);
       }
 
       function sanitizeRoomPayload(rawObj, fallbackRoom) {
@@ -1260,19 +1161,12 @@
           if (!mVal || typeof mVal !== "object") return;
           const normKey = normalizeMonthKey(origKey);
 
-          const expArr = sanitizeItemsArray(mVal.expense, "e_" + normKey, "อื่นๆ");
-          const incArr = sanitizeItemsArray(mVal.income, "i_" + normKey, "เงินเดือน");
-          const savArr = sanitizeItemsArray(mVal.saving, "s_" + normKey, "สำรองฉุกเฉิน");
-          const debtPayArr = sanitizeItemsArray(mVal.debtpay, "dp_" + normKey, "ตัดหนี้");
-
-          if (!cleanMonths[normKey]) {
-            cleanMonths[normKey] = { expense: expArr, income: incArr, saving: savArr, debtpay: debtPayArr };
-          } else {
-            cleanMonths[normKey].expense = mergeItemArraysUnique(cleanMonths[normKey].expense, expArr);
-            cleanMonths[normKey].income = mergeItemArraysUnique(cleanMonths[normKey].income, incArr);
-            cleanMonths[normKey].saving = mergeItemArraysUnique(cleanMonths[normKey].saving, savArr);
-            cleanMonths[normKey].debtpay = mergeItemArraysUnique(cleanMonths[normKey].debtpay, debtPayArr);
-          }
+          cleanMonths[normKey] = {
+            expense: sanitizeItemsArray(mVal.expense, "e_" + normKey, "อื่นๆ"),
+            income: sanitizeItemsArray(mVal.income, "i_" + normKey, "เงินเดือน"),
+            saving: sanitizeItemsArray(mVal.saving, "s_" + normKey, "สำรองฉุกเฉิน"),
+            debtpay: sanitizeItemsArray(mVal.debtpay, "dp_" + normKey, "ตัดหนี้")
+          };
         });
 
         if (Object.keys(cleanMonths).length === 0) {
@@ -1288,10 +1182,7 @@
           ? normCurrent
           : sortedFinalKeys[sortedFinalKeys.length - 1];
 
-        const budSrc = rawObj.customBudgets && typeof rawObj.customBudgets === "object"
-          ? rawObj.customBudgets
-          : (rawObj.budgetLimits && typeof rawObj.budgetLimits === "object" ? { __legacyLimits: rawObj.budgetLimits } : {});
-        const cleanCustomBudgets = sanitizeCustomBudgets(budSrc, orderedMonths);
+        const cleanCustomBudgets = sanitizeCustomBudgets(rawObj.customBudgets);
 
         let cleanDebts = [];
         if (Array.isArray(rawObj.debtAccounts)) {
@@ -1304,6 +1195,7 @@
         }
 
         return {
+          updatedAt: Number(rawObj.updatedAt) || 0,
           currentMonth: cur,
           customBudgets: cleanCustomBudgets,
           debtAccounts: cleanDebts,
@@ -1312,115 +1204,72 @@
         };
       }
 
-      function recoverFromStorage(roomCode) {
-        const code = normalizeRoom(roomCode);
-        let merged = null;
-
-        const absorbCandidate = (rawStr) => {
-          if (!rawStr) return;
-          try {
-            const parsed = JSON.parse(rawStr);
-            const clean = sanitizeRoomPayload(parsed, code);
-            if (clean) {
-              merged = merged ? mergeTwoPayloads(merged, clean, code) : clean;
-            }
-          } catch (_) {}
-        };
-
-        absorbCandidate(localStorage.getItem(ROOM_DATA_PREFIX + code));
-        absorbCandidate(localStorage.getItem(ROOM_DATA_LEGACY_PREFIX + code));
-
+      function readCandidateFromStorage(key, code) {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
         try {
-          const snapV3 = JSON.parse(localStorage.getItem(BACKUP_SNAPSHOT_KEY) || "{}");
-          if (snapV3 && snapV3.rooms && snapV3.rooms[code]) {
-            const c = sanitizeRoomPayload(snapV3.rooms[code], code);
-            if (c) merged = merged ? mergeTwoPayloads(merged, c, code) : c;
-          }
-        } catch (_) {}
-
-        try {
-          const snapV1 = JSON.parse(localStorage.getItem(BACKUP_SNAPSHOT_LEGACY_KEY) || "{}");
-          if (snapV1 && snapV1.rooms && snapV1.rooms[code]) {
-            const c = sanitizeRoomPayload(snapV1.rooms[code], code);
-            if (c) merged = merged ? mergeTwoPayloads(merged, c, code) : c;
-          }
-        } catch (_) {}
-
-        return merged;
-      }
-
-      function runLocalRoomMigrationIfNeeded() {
-        const srcData = recoverFromStorage(SOURCE_MIGRATION_ROOM);
-        const tgtData = recoverFromStorage(TARGET_MIGRATION_ROOM);
-
-        if (srcData) {
-          const combined = tgtData ? mergeTwoPayloads(tgtData, srcData, TARGET_MIGRATION_ROOM) : sanitizeRoomPayload(srcData, TARGET_MIGRATION_ROOM);
-          if (combined) {
-            localStorage.setItem(ROOM_DATA_PREFIX + TARGET_MIGRATION_ROOM, JSON.stringify(combined));
-            localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + TARGET_MIGRATION_ROOM, JSON.stringify(combined));
-          }
+          const parsed = JSON.parse(raw);
+          return sanitizeRoomPayload(parsed, code);
+        } catch (_) {
+          return null;
         }
-
-        const srcTopicsRaw = localStorage.getItem(ROOM_TOPICS_PREFIX + SOURCE_MIGRATION_ROOM) || localStorage.getItem(ROOM_TOPICS_LEGACY_PREFIX + SOURCE_MIGRATION_ROOM);
-        if (srcTopicsRaw) {
-          localStorage.setItem(ROOM_TOPICS_PREFIX + TARGET_MIGRATION_ROOM, srcTopicsRaw);
-          localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + TARGET_MIGRATION_ROOM, srcTopicsRaw);
-        }
-
-        const srcColorsRaw = localStorage.getItem(ROOM_COLORS_PREFIX + SOURCE_MIGRATION_ROOM);
-        if (srcColorsRaw) {
-          localStorage.setItem(ROOM_COLORS_PREFIX + TARGET_MIGRATION_ROOM, srcColorsRaw);
-        }
-
-        localStorage.setItem(ROOM_ACTIVE_KEY, TARGET_MIGRATION_ROOM);
-        localStorage.setItem(ROOM_MIGRATED_KEY, "1");
       }
 
       function loadRoomData(roomCode) {
         const code = normalizeRoom(roomCode);
-        const recovered = recoverFromStorage(code);
-        if (recovered) {
-          localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(recovered));
-          return recovered;
+        const candidates = [
+          readCandidateFromStorage(ROOM_DATA_PREFIX + code, code),
+          readCandidateFromStorage(ROOM_DATA_V3_PREFIX + code, code),
+          readCandidateFromStorage(ROOM_DATA_LEGACY_PREFIX + code, code)
+        ].filter(Boolean);
+
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0));
+          const best = candidates[0];
+          localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(best));
+          return best;
         }
-        const fresh = getDefaultRoomPayload(code);
+
+        const fresh = getDefaultRoomPayload();
+        fresh.updatedAt = Date.now();
         localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(fresh));
         return fresh;
       }
 
       function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj) {
-        if (isApplyingRemoteUpdate) return;
+        if (isApplyingRemoteUpdate) return Promise.resolve();
         const code = normalizeRoom(roomCode);
-        const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload(code);
-        const cloudPayload = {
-          ...cleanData,
-          customBudgets: cleanData.customBudgets && typeof cleanData.customBudgets === "object" ? cleanData.customBudgets : {},
-          debtAccounts: Array.isArray(cleanData.debtAccounts) ? cleanData.debtAccounts : []
-        };
+        const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
+        const ts = Date.now();
+        cleanData.updatedAt = ts;
+        localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanData));
+
         const record = {
-          data: cloudPayload,
+          data: cleanData,
           topics: topicsObj || loadRoomTopics(code),
           colors: colorsObj || loadColorRegistry(code),
-          updatedAt: Date.now()
+          updatedAt: ts
         };
 
-        if (fbDbRef) {
-          setSyncStatus("syncing");
-          fbDbRef.child("rooms/" + code).set(record).then(() => {
-            setSyncStatus("online");
-          }).catch(() => {
-            setSyncStatus("offline");
-          });
+        if (!fbDbRef) {
+          setSyncStatus("offline", "ยังไม่เชื่อมต่อ");
+          return Promise.resolve();
         }
-        if (fbLegacyDbRef) {
-          fbLegacyDbRef.child("rooms/" + code).set(record).catch(() => {});
-        }
+
+        setSyncStatus("syncing", "กำลังส่ง...");
+        return fbDbRef.child("rooms/" + code).set(record).then(() => {
+          setSyncStatus("online", "ซิงก์แล้ว");
+        }).catch(() => {
+          setSyncStatus("offline", "ซิงก์ไม่สำเร็จ");
+        });
       }
 
       function saveRoomData(roomCode, data, skipCloudPush) {
         const code = normalizeRoom(roomCode);
-        const clean = sanitizeRoomPayload(data, code) || getDefaultRoomPayload(code);
+        const clean = sanitizeRoomPayload(data, code) || getDefaultRoomPayload();
+        clean.updatedAt = Date.now();
         localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(clean));
+        localStorage.setItem(ROOM_DATA_V3_PREFIX + code, JSON.stringify(clean));
         localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + code, JSON.stringify(clean));
         localStorage.setItem(ROOM_ACTIVE_KEY, code);
 
@@ -1429,13 +1278,13 @@
           const snap = snapRaw ? JSON.parse(snapRaw) : { rooms: {} };
           snap.rooms = snap.rooms || {};
           snap.rooms[code] = clean;
-          snap.updatedAt = new Date().toISOString();
           localStorage.setItem(BACKUP_SNAPSHOT_KEY, JSON.stringify(snap));
         } catch (_) {}
 
         if (!skipCloudPush) {
-          pushRoomToCloud(code, clean, loadRoomTopics(code), loadColorRegistry(code));
+          return pushRoomToCloud(code, clean, loadRoomTopics(code), loadColorRegistry(code));
         }
+        return Promise.resolve();
       }
 
       function loadRoomTopics(roomCode) {
@@ -1451,12 +1300,10 @@
                 income: parsed.income,
                 saving: Array.isArray(parsed.saving) ? parsed.saving : [...defs.saving]
               };
-              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(obj));
               return obj;
             }
           }
         } catch (_) {}
-        localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(defs));
         return defs;
       }
 
@@ -1482,10 +1329,22 @@
         });
       }
 
-      function applyCloudSnapshot(val, code, mergeWithLocal) {
+      function applyCloudSnapshot(val, code) {
         if (!val || typeof val !== "object") return false;
         isApplyingRemoteUpdate = true;
         try {
+          const cleanRemote = sanitizeRoomPayload(val.data, code);
+          if (!cleanRemote) return false;
+
+          const localCurrent = readCandidateFromStorage(ROOM_DATA_PREFIX + code, code);
+          const remoteTs = Number(cleanRemote.updatedAt) || Number(val.updatedAt) || 0;
+          const localTs = localCurrent ? (Number(localCurrent.updatedAt) || 0) : 0;
+
+          if (localCurrent && localTs > remoteTs + 500) {
+            pushRoomToCloud(code, localCurrent, loadRoomTopics(code), loadColorRegistry(code));
+            return false;
+          }
+
           if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
             const defs = getDefaultTopics(code);
             const tObj = {
@@ -1499,118 +1358,89 @@
           if (val.colors && typeof val.colors === "object") {
             localStorage.setItem(ROOM_COLORS_PREFIX + code, JSON.stringify(val.colors));
           }
-          const cleanRemote = sanitizeRoomPayload(val.data, code);
-          if (cleanRemote) {
-            const localExisting = mergeWithLocal ? recoverFromStorage(code) : null;
-            const finalData = localExisting ? mergeTwoPayloads(localExisting, cleanRemote, code) : cleanRemote;
-            localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(finalData));
-            localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + code, JSON.stringify(finalData));
-            if (finalData.currentMonth && finalData.months[finalData.currentMonth] && code === activeRoom) {
-              activeMonth = finalData.currentMonth;
+
+          cleanRemote.updatedAt = remoteTs || Date.now();
+          localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
+          localStorage.setItem(ROOM_DATA_V3_PREFIX + code, JSON.stringify(cleanRemote));
+          localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + code, JSON.stringify(cleanRemote));
+
+          if (code === activeRoom) {
+            if (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]) {
+              activeMonth = cleanRemote.currentMonth;
             }
-            if (code === activeRoom) renderApp();
-            return true;
+            openDebtDrawerId = null;
+            openDrawerId = null;
+            renderApp();
           }
+          return true;
         } finally {
           isApplyingRemoteUpdate = false;
         }
-        return false;
-      }
-
-      function migrateCloudRoomIfNeeded(targetCode) {
-        const code = normalizeRoom(targetCode);
-        if (code !== TARGET_MIGRATION_ROOM || !fbDbRef) return;
-
-        const checkRef = (refRoot) => {
-          if (!refRoot) return;
-          refRoot.child("rooms/" + SOURCE_MIGRATION_ROOM).once("value").then((srcSnap) => {
-            const srcVal = srcSnap.val();
-            if (!srcVal || typeof srcVal !== "object" || !srcVal.data) return;
-            refRoot.child("rooms/" + TARGET_MIGRATION_ROOM).once("value").then((tgtSnap) => {
-              const tgtVal = tgtSnap.val();
-              const srcClean = sanitizeRoomPayload(srcVal.data, TARGET_MIGRATION_ROOM);
-              const tgtClean = tgtVal && tgtVal.data ? sanitizeRoomPayload(tgtVal.data, TARGET_MIGRATION_ROOM) : null;
-              const merged = tgtClean ? mergeTwoPayloads(tgtClean, srcClean, TARGET_MIGRATION_ROOM) : srcClean;
-              if (merged) {
-                localStorage.setItem(ROOM_DATA_PREFIX + TARGET_MIGRATION_ROOM, JSON.stringify(merged));
-                localStorage.setItem(ROOM_DATA_LEGACY_PREFIX + TARGET_MIGRATION_ROOM, JSON.stringify(merged));
-                const record = {
-                  data: merged,
-                  topics: (tgtVal && tgtVal.topics) || srcVal.topics || loadRoomTopics(TARGET_MIGRATION_ROOM),
-                  colors: (tgtVal && tgtVal.colors) || srcVal.colors || loadColorRegistry(TARGET_MIGRATION_ROOM),
-                  updatedAt: Date.now()
-                };
-                refRoot.child("rooms/" + TARGET_MIGRATION_ROOM).set(record).catch(() => {});
-                if (activeRoom === TARGET_MIGRATION_ROOM) {
-                  activeMonth = merged.currentMonth || activeMonth;
-                  renderApp();
-                }
-              }
-            }).catch(() => {});
-          }).catch(() => {});
-        };
-
-        checkRef(fbDbRef);
-        checkRef(fbLegacyDbRef);
       }
 
       function bindFirebaseRoomListener(roomCode) {
         if (!fbDbRef) return;
         const code = normalizeRoom(roomCode);
         const roomNode = fbDbRef.child("rooms/" + code);
-        const legacyNode = fbLegacyDbRef ? fbLegacyDbRef.child("rooms/" + code) : null;
 
         if (fbCurrentRoomPath && fbCurrentRoomPath !== code) {
           fbDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
-          if (fbLegacyDbRef) fbLegacyDbRef.child("rooms/" + fbCurrentRoomPath).off("value");
         }
         fbCurrentRoomPath = code;
         roomNode.off("value");
-        if (legacyNode) legacyNode.off("value");
 
+        setSyncStatus("syncing", "กำลังดึง...");
         roomNode.on("value", (snap) => {
           const val = snap.val();
           if (val && typeof val === "object") {
-            applyCloudSnapshot(val, code, true);
-            setSyncStatus("online");
-            return;
-          }
-          if (legacyNode) {
-            legacyNode.once("value", (oldSnap) => {
-              const oldVal = oldSnap.val();
-              if (oldVal && typeof oldVal === "object") {
-                applyCloudSnapshot(oldVal, code, true);
-                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
-              } else {
-                pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
-              }
-              setSyncStatus("online");
-            });
+            applyCloudSnapshot(val, code);
+            setSyncStatus("online", "ซิงก์แล้ว");
           } else {
-            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code), loadColorRegistry(code));
-            setSyncStatus("online");
+            const localData = loadRoomData(code);
+            pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code));
           }
+        }, () => {
+          setSyncStatus("offline", "เช็กสิทธิ์ DB");
         });
+      }
+
+      async function forceManualSync() {
+        if (!fbDbRef) {
+          await initFirebaseSync();
+          return;
+        }
+        setSyncStatus("syncing", "กำลังซิงก์...");
+        try {
+          const snap = await fbDbRef.child("rooms/" + activeRoom).once("value");
+          const val = snap.val();
+          if (val && typeof val === "object") {
+            applyCloudSnapshot(val, activeRoom);
+            setSyncStatus("online", "ซิงก์แล้ว");
+            showToast("อัปเดตข้อมูลล่าสุดจากคลาวด์แล้ว");
+          } else {
+            await pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
+            showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
+          }
+        } catch (_) {
+          setSyncStatus("offline", "ซิงก์ไม่สำเร็จ");
+          showToast("ซิงก์ไม่สำเร็จ กรุณาเช็กอินเทอร์เน็ต");
+        }
       }
 
       async function initFirebaseSync() {
         try {
-          setSyncStatus("syncing");
+          setSyncStatus("syncing", "เชื่อมต่อ...");
           await loadScriptOnce(FB_COMPAT_SDK_URL);
           await loadScriptOnce(FB_DB_SDK_URL);
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
           const db = window.firebase.database();
-          fbDbRef = db.ref("budget_cc_v3");
-          fbLegacyDbRef = db.ref("budget_cc_v1");
-          migrateCloudRoomIfNeeded(activeRoom);
+          fbDbRef = db.ref("budget_cc_v4");
           bindFirebaseRoomListener(activeRoom);
-          setSyncStatus("online");
         } catch (_) {
           fbDbRef = null;
-          fbLegacyDbRef = null;
-          setSyncStatus("offline");
+          setSyncStatus("offline", "ออฟไลน์");
         }
       }
 
@@ -1770,7 +1600,7 @@
             : monthKeys[monthKeys.length - 1];
         }
         roomData.currentMonth = activeMonth;
-        saveRoomData(activeRoom, roomData, true);
+        localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(roomData));
 
         const monthsBar = document.getElementById("monthsBar");
         monthsBar.innerHTML = "";
@@ -2134,9 +1964,7 @@
             if (activeTab === "debtpay") {
               if (item.debtAccountId) {
                 const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-                if (debtObj) {
-                  debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
-                }
+                if (debtObj) debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
               }
               if (monthBucket && Array.isArray(monthBucket.expense)) {
                 const linkedExp = monthBucket.expense.find((e) => e.linkedDebtPayId === item.id);
@@ -2154,9 +1982,7 @@
                 if (linkedDp) {
                   if (linkedDp.debtAccountId) {
                     const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
-                    if (debtObj) {
-                      debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
-                    }
+                    if (debtObj) debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
                   }
                   linkedDp.title = newTitle;
                   linkedDp.amount = newAmt;
@@ -2167,9 +1993,7 @@
               }
             } else if (activeTab === "income" && item.sourceDebtAccountId) {
               const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.sourceDebtAccountId);
-              if (debtObj) {
-                debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) + (newAmt - oldAmt));
-              }
+              if (debtObj) debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) + (newAmt - oldAmt));
             }
 
             openDrawerId = null;
@@ -2185,9 +2009,7 @@
             if (activeTab === "debtpay") {
               if (item.debtAccountId) {
                 const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-                if (debtObj) {
-                  debtObj.balance += refundPrin;
-                }
+                if (debtObj) debtObj.balance += refundPrin;
               }
               if (monthBucket && Array.isArray(monthBucket.expense)) {
                 monthBucket.expense = monthBucket.expense.filter((e) => e.linkedDebtPayId !== item.id);
@@ -2195,22 +2017,16 @@
             } else if (activeTab === "expense" && item.linkedDebtPayId) {
               if (monthBucket && Array.isArray(monthBucket.debtpay)) {
                 const linkedDp = monthBucket.debtpay.find((dp) => dp.id === item.linkedDebtPayId);
-                if (linkedDp) {
+                if (linkedDp && linkedDp.debtAccountId) {
                   const dpPrin = Number(linkedDp.principal) > 0 ? Number(linkedDp.principal) : (Number(linkedDp.amount) || 0);
-                  if (linkedDp.debtAccountId) {
-                    const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
-                    if (debtObj) {
-                      debtObj.balance += dpPrin;
-                    }
-                  }
+                  const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
+                  if (debtObj) debtObj.balance += dpPrin;
                 }
                 monthBucket.debtpay = monthBucket.debtpay.filter((dp) => dp.id !== item.linkedDebtPayId);
               }
             } else if (activeTab === "income" && item.sourceDebtAccountId) {
               const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.sourceDebtAccountId);
-              if (debtObj) {
-                debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (Number(item.amount) || 0));
-              }
+              if (debtObj) debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (Number(item.amount) || 0));
             }
 
             const arr = monthBucket[activeTab];
@@ -2265,8 +2081,9 @@
           card.querySelector(".del-debt-acc-btn").onclick = (e) => {
             e.stopPropagation();
             if (openDebtDrawerId === d.id) openDebtDrawerId = null;
-            roomData.debtAccounts = (roomData.debtAccounts || []).filter((item) => item.id !== d.id);
-            saveRoomData(activeRoom, roomData);
+            const freshRoom = loadRoomData(activeRoom);
+            freshRoom.debtAccounts = (freshRoom.debtAccounts || []).filter((item) => item.id !== d.id);
+            saveRoomData(activeRoom, freshRoom);
             renderApp();
             showToast("ลบรายการ " + d.name + " แล้ว");
           };
@@ -2469,9 +2286,7 @@
         chipsWrap.style.display = isFromDebt ? "none" : "flex";
         chipAddRow.style.display = isFromDebt ? "none" : "flex";
 
-        if (isFromDebt) {
-          populateIncomeDebtSelect();
-        }
+        if (isFromDebt) populateIncomeDebtSelect();
       }
 
       function updateDebtTotalPreview() {
@@ -2647,6 +2462,8 @@
         });
       }
 
+      document.getElementById("forceSyncBtn").onclick = forceManualSync;
+
       document.getElementById("incSrcNormalBtn").onclick = () => {
         incomeSourceType = "normal";
         document.getElementById("amountFieldLabel").textContent = "ยอดจัดสรร (บาท)";
@@ -2717,13 +2534,12 @@
         if (!roomData.customBudgets || typeof roomData.customBudgets !== "object") {
           roomData.customBudgets = {};
         }
-        roomData.customBudgets[activeMonth] = draftBudgetRows
-          .map((r, idx) => ({
-            id: r.id || ("cb_" + idx),
-            name: String(r.name || "").trim() || ("กอง " + (idx + 1)),
-            budget: Math.max(0, Number(r.budget) || 0),
-            actual: Math.max(0, Number(r.actual) || 0)
-          }));
+        roomData.customBudgets[activeMonth] = draftBudgetRows.map((r, idx) => ({
+          id: r.id || ("cb_" + idx),
+          name: String(r.name || "").trim() || ("กอง " + (idx + 1)),
+          budget: Math.max(0, Number(r.budget) || 0),
+          actual: Math.max(0, Number(r.actual) || 0)
+        }));
 
         saveRoomData(activeRoom, roomData);
         document.getElementById("budgetLimitModal").classList.remove("open");
@@ -2788,26 +2604,12 @@
 
           if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
           roomData.months[activeMonth].debtpay.push({
-            id: dpId,
-            title: titleLabel,
-            amount: totalPaid,
-            principal,
-            interest,
-            note,
-            date: dateVal,
-            debtAccountId: debtObj.id
+            id: dpId, title: titleLabel, amount: totalPaid, principal, interest, note, date: dateVal, debtAccountId: debtObj.id
           });
 
           if (!Array.isArray(roomData.months[activeMonth].expense)) roomData.months[activeMonth].expense = [];
           roomData.months[activeMonth].expense.push({
-            id: "e_dp_" + Date.now(),
-            title: titleLabel,
-            amount: totalPaid,
-            principal,
-            interest,
-            note,
-            date: dateVal,
-            linkedDebtPayId: dpId
+            id: "e_dp_" + Date.now(), title: titleLabel, amount: totalPaid, principal, interest, note, date: dateVal, linkedDebtPayId: dpId
           });
 
           activeTab = "expense";
@@ -2849,12 +2651,7 @@
         }
         const prefix = modalMode === "expense" ? "e_" : (modalMode === "saving" ? "s_" : "i_");
         roomData.months[activeMonth][modalMode].push({
-          id: prefix + Date.now(),
-          title,
-          amount: rawAmt,
-          note,
-          date: dateVal,
-          sourceDebtAccountId: sourceDebtId
+          id: prefix + Date.now(), title, amount: rawAmt, note, date: dateVal, sourceDebtAccountId: sourceDebtId
         });
 
         activeTab = modalMode;
@@ -2862,9 +2659,7 @@
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
-        showToast(sourceDebtId
-          ? `รับเข้า ${formatBaht(rawAmt)} และบวกหนี้เพิ่มแล้ว`
-          : "บันทึกการจัดสรรแล้ว");
+        showToast(sourceDebtId ? `รับเข้า ${formatBaht(rawAmt)} และบวกหนี้เพิ่มแล้ว` : "บันทึกการจัดสรรแล้ว");
       };
 
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
@@ -2934,9 +2729,7 @@
             };
             if (roomData.customBudgets && Array.isArray(roomData.customBudgets[cloneFrom])) {
               roomData.customBudgets[name] = roomData.customBudgets[cloneFrom].map((r, i) => ({
-                ...r,
-                id: "cb_" + name + "_" + i,
-                actual: 0
+                ...r, id: "cb_" + name + "_" + i, actual: 0
               }));
             }
           } else {
@@ -2949,7 +2742,7 @@
         document.getElementById("addMonthPanel").style.display = "none";
         saveRoomData(activeRoom, roomData);
         renderApp();
-        showToast("สร้างเดือน " + name + " แล้ว (รวม " + Object.keys(roomData.months).length + " เดือน)");
+        showToast("สร้างเดือน " + name + " แล้ว");
       };
 
       document.getElementById("confirmDeleteMonthBtn").onclick = () => {
@@ -2999,14 +2792,13 @@
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
         bindFirebaseRoomListener(activeRoom);
-        showToast("เข้าสู่ห้องและซิงก์อัตโนมัติแล้ว");
+        showToast("เข้าสู่ห้องและซิงก์แล้ว");
       };
 
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.onclick = () => switchViewPane(btn.getAttribute("data-view"));
       });
 
-      runLocalRoomMigrationIfNeeded();
       const bootData = loadRoomData(activeRoom);
       const bootKeys = sortMonthKeys(Object.keys(bootData.months));
       activeMonth = bootData.currentMonth || bootKeys[bootKeys.length - 1];
