@@ -35,6 +35,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
+      overflow-anchor: none;
     }
 
     .mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
@@ -378,7 +379,7 @@
       color: var(--text-primary);
       border-radius: 11px;
       padding: 9px 11px;
-      font-size: 15px;
+      font-size: 16px;
       outline: none;
     }
     .input-box::placeholder { color: rgba(143, 156, 143, 0.42); font-weight: 400; }
@@ -400,9 +401,9 @@
       padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .btn-danger-soft {
-      background: rgba(255, 77, 79, 0.14); color: var(--danger-accent);
-      border: 1px solid rgba(255, 77, 79, 0.3); border-radius: 10px;
-      padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      background: rgba(255, 77, 79, 0.2); color: #ff7875;
+      border: 1px solid rgba(255, 77, 79, 0.55); border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
     }
 
     .topic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
@@ -698,7 +699,7 @@
       </p>
 
       <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <input type="text" id="newCustomBudgetCatInput" class="input-box" placeholder="ชื่อกองใหม่ เช่น กิน, ค่าน้ำมัน, ช้อปปิ้ง..." style="font-size:14px;" />
+        <input type="text" id="newCustomBudgetCatInput" class="input-box" placeholder="ชื่อกองใหม่ เช่น กิน, ค่าน้ำมัน, ช้อปปิ้ง..." style="font-size:16px;" />
         <button type="button" class="btn-sage" id="addCustomBudgetCatBtn" style="flex-shrink:0;padding:8px 12px;">+ เพิ่มกอง</button>
       </div>
 
@@ -738,7 +739,7 @@
         <label class="field-label">เลือกหมวด / ชื่อกอง</label>
         <div class="topic-chips" id="topicChipsWrap"></div>
         <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <input type="text" id="newChipInput" class="input-box" placeholder="พิมพ์ชื่อหมวดใหม่..." style="padding:7px 10px;font-size:13px;" />
+          <input type="text" id="newChipInput" class="input-box" placeholder="พิมพ์ชื่อหมวดใหม่..." style="padding:7px 10px;font-size:16px;" />
           <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ หมวด</button>
         </div>
         <div style="margin-bottom:10px;">
@@ -765,7 +766,7 @@
         </div>
         <div id="normalDateFieldBox">
           <label class="field-label" for="itemDateInput">วันที่อ้างอิง</label>
-          <input type="date" id="itemDateInput" class="input-box mono" style="font-size:14px;" />
+          <input type="date" id="itemDateInput" class="input-box mono" style="font-size:16px;" />
         </div>
       </div>
 
@@ -773,7 +774,7 @@
         <div class="row-2" style="align-items:end;">
           <div>
             <label class="field-label" for="debtDateInput">วันที่อ้างอิง</label>
-            <input type="date" id="debtDateInput" class="input-box mono" style="font-size:14px;" />
+            <input type="date" id="debtDateInput" class="input-box mono" style="font-size:16px;" />
           </div>
           <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:11px;padding:8px 10px;">
             <div style="font-size:11px;color:var(--text-secondary);">ยอดจ่ายรวม (ต้น+ดอก)</div>
@@ -1067,11 +1068,53 @@
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
       let draftBudgetRows = [];
+      let pendingRemoteSnapshot = null;
+      let budgetPushDebounceTimer = null;
 
       let fbDbRef = null;
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
       let lastAppliedTs = 0;
+
+      function isUserInteractingWithForm() {
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+        const hasOpenModal = Boolean(document.querySelector(".modal-backdrop.open"));
+        const hasOpenDrawer = openDrawerId !== null || openDebtDrawerId !== null;
+        return isTyping || hasOpenModal || hasOpenDrawer;
+      }
+
+      function renderAppPreserveScroll(scrollMonthsBar) {
+        const prevY = window.scrollY;
+        const monthsBarEl = document.getElementById("monthsBar");
+        const prevBarScroll = monthsBarEl ? monthsBarEl.scrollLeft : 0;
+
+        renderApp(Boolean(scrollMonthsBar));
+
+        if (monthsBarEl && !scrollMonthsBar) {
+          monthsBarEl.scrollLeft = prevBarScroll;
+        }
+        window.scrollTo({ top: prevY, behavior: "instant" });
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: prevY, behavior: "instant" });
+        });
+      }
+
+      function flushPendingRemoteSnapshot() {
+        if (pendingRemoteSnapshot && !isUserInteractingWithForm()) {
+          const snap = pendingRemoteSnapshot;
+          pendingRemoteSnapshot = null;
+          applyCloudSnapshot(snap.val, snap.code, snap.notifyLive, snap.forceRender);
+        }
+      }
+
+      document.addEventListener("focusout", () => {
+        setTimeout(() => {
+          if (!isUserInteractingWithForm()) {
+            flushPendingRemoteSnapshot();
+          }
+        }, 120);
+      });
 
       function updateRoomBadgeText() {
         const badge = document.getElementById("currentRoomBadge");
@@ -1295,7 +1338,7 @@
         return fresh;
       }
 
-      async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj) {
+      async function pushRoomToCloud(roomCode, dataObj, topicsObj, colorsObj, forceOverwriteEmpty) {
         if (isApplyingRemoteUpdate) return Promise.resolve();
         const code = normalizeRoom(roomCode);
         const cleanData = sanitizeRoomPayload(dataObj, code) || getDefaultRoomPayload();
@@ -1311,7 +1354,7 @@
 
         setSyncStatus("syncing", "ส่ง...");
         try {
-          if (!hasAnyRoomEntries(cleanData)) {
+          if (!hasAnyRoomEntries(cleanData) && !forceOverwriteEmpty) {
             const snap = await fbDbRef.child("rooms/" + code).once("value");
             const existingVal = snap.val();
             const existingClean = existingVal && sanitizeRoomPayload(existingVal.data, code);
@@ -1335,7 +1378,7 @@
         }
       }
 
-      function saveRoomData(roomCode, data, skipCloudPush) {
+      function saveRoomData(roomCode, data, skipCloudPush, forceOverwriteEmpty) {
         const code = normalizeRoom(roomCode);
         const clean = sanitizeRoomPayload(data, code) || getDefaultRoomPayload();
         clean.updatedAt = Date.now();
@@ -1343,7 +1386,7 @@
         localStorage.setItem(ROOM_ACTIVE_KEY, code);
 
         if (!skipCloudPush) {
-          return pushRoomToCloud(code, clean, loadRoomTopics(code), loadColorRegistry(code));
+          return pushRoomToCloud(code, clean, loadRoomTopics(code), loadColorRegistry(code), forceOverwriteEmpty);
         }
         return Promise.resolve();
       }
@@ -1408,8 +1451,14 @@
 
         const shouldApply = forceRender || remoteTs !== lastAppliedTs || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
         const wasDifferent = remoteTs !== lastAppliedTs;
-        lastAppliedTs = remoteTs;
 
+        if (code === activeRoom && shouldApply && isUserInteractingWithForm()) {
+          pendingRemoteSnapshot = { val, code, notifyLive, forceRender };
+          setSyncStatus("online", formatTimeClock(remoteTs));
+          return true;
+        }
+
+        lastAppliedTs = remoteTs;
         isApplyingRemoteUpdate = true;
         try {
           if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
@@ -1437,9 +1486,7 @@
             if (cleanRemote.months[nextM]) {
               activeMonth = nextM;
             }
-            openDebtDrawerId = null;
-            openDrawerId = null;
-            renderApp();
+            renderAppPreserveScroll(false);
             setSyncStatus("online", formatTimeClock(remoteTs));
             if (notifyLive && wasDifferent) showToast("อัปเดตข้อมูลสดแล้ว");
           } else if (code === activeRoom) {
@@ -1676,7 +1723,7 @@
         bigEl.className = "budget-rem-big " + (totalRem < 0 ? "val-neg" : "val-net");
       }
 
-      function renderApp() {
+      function renderApp(scrollMonthsBar) {
         updateRoomBadgeText();
 
         const roomData = loadRoomData(activeRoom);
@@ -1713,8 +1760,8 @@
             selectedDonutTitle = null;
             const d = loadRoomData(activeRoom);
             d.currentMonth = activeMonth;
-            saveRoomData(activeRoom, d);
-            renderApp();
+            saveRoomData(activeRoom, d, false, true);
+            renderAppPreserveScroll(true);
           };
           chip.appendChild(selBtn);
 
@@ -1748,14 +1795,16 @@
           });
           panel.style.display = panel.style.display === "none" ? "block" : "none";
           if (panel.style.display === "block") {
-            setTimeout(() => document.getElementById("newMonthInput").focus(), 50);
+            setTimeout(() => document.getElementById("newMonthInput").focus({ preventScroll: true }), 50);
           }
         };
         monthsBar.appendChild(addMonthBtn);
 
-        const activeChipEl = monthsBar.querySelector(".m-chip.active");
-        if (activeChipEl) {
-          activeChipEl.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+        if (scrollMonthsBar) {
+          const activeChipEl = monthsBar.querySelector(".m-chip.active");
+          if (activeChipEl) {
+            activeChipEl.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+          }
         }
 
         const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [], debtpay: [] };
@@ -2008,7 +2057,8 @@
           `;
           main.onclick = () => {
             openDrawerId = openDrawerId === item.id ? null : item.id;
-            renderApp();
+            renderAppPreserveScroll(false);
+            if (!openDrawerId) flushPendingRemoteSnapshot();
           };
           card.appendChild(main);
 
@@ -2018,30 +2068,31 @@
             <div class="row-2">
               <div>
                 <label class="field-label">แก้ไขชื่อกอง</label>
-                <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
+                <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:16px;" />
               </div>
               <div>
                 <label class="field-label">แก้ไขยอดจัดสรร</label>
-                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
+                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:16px;" />
               </div>
             </div>
             <div class="row-2">
               <div>
                 <label class="field-label">วันที่</label>
-                <input type="date" class="input-box mono edit-date" value="${escapeAttr(item.date || "")}" style="padding:8px 10px;font-size:13px;" />
+                <input type="date" class="input-box mono edit-date" value="${escapeAttr(item.date || "")}" style="padding:8px 10px;font-size:16px;" />
               </div>
               <div>
                 <label class="field-label">โน้ต</label>
-                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:14px;" />
+                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
               </div>
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
-              <button type="button" class="btn-sage save-edit-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
+              <button type="button" class="btn-sage save-edit-btn" style="padding:8px 14px;">บันทึกแก้ไข</button>
             </div>
           `;
 
-          drawer.querySelector(".save-edit-btn").onclick = () => {
+          drawer.querySelector(".save-edit-btn").onclick = async (e) => {
+            e.stopPropagation();
             const freshRoom = loadRoomData(activeRoom);
             const bucket = freshRoom.months[activeMonth];
             if (!bucket || !Array.isArray(bucket[activeTab])) return;
@@ -2071,7 +2122,7 @@
                 if (debtObj) debtObj.balance = Math.max(0, debtObj.balance - (newPrin - oldPrin));
               }
               if (Array.isArray(bucket.expense)) {
-                const linkedExp = bucket.expense.find((e) => e.linkedDebtPayId === targetItem.id);
+                const linkedExp = bucket.expense.find((eItem) => eItem.linkedDebtPayId === targetItem.id);
                 if (linkedExp) {
                   linkedExp.title = newTitle;
                   linkedExp.amount = newAmt;
@@ -2102,52 +2153,70 @@
               syncMonthExpenseBackToBudgetRows(freshRoom, activeMonth);
             }
 
+            if (document.activeElement) document.activeElement.blur();
             openDrawerId = null;
-            saveRoomData(activeRoom, freshRoom);
-            renderApp();
+            localMutationUntil = Date.now() + 8000;
+            localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(freshRoom));
+            renderAppPreserveScroll(false);
+            await saveRoomData(activeRoom, freshRoom, false, true);
             showToast("อัปเดตทันทีแล้ว");
           };
 
-          drawer.querySelector(".del-item-btn").onclick = () => {
+          drawer.querySelector(".del-item-btn").onclick = async (e) => {
+            e.stopPropagation();
             const freshRoom = loadRoomData(activeRoom);
-            const bucket = freshRoom.months[activeMonth];
+            const bucket = freshRoom.months && freshRoom.months[activeMonth];
             if (!bucket || !Array.isArray(bucket[activeTab])) return;
             const targetItem = bucket[activeTab].find((x) => x.id === item.id);
             if (!targetItem) return;
 
-            const refundPrin = Number(targetItem.principal) > 0 ? Number(targetItem.principal) : (Number(targetItem.amount) || 0);
+            const refundPrin = Number(targetItem.principal) > 0
+              ? Number(targetItem.principal)
+              : (Number(targetItem.amount) || 0);
 
             if (activeTab === "debtpay") {
               if (targetItem.debtAccountId) {
                 const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === targetItem.debtAccountId);
-                if (debtObj) debtObj.balance += refundPrin;
+                if (debtObj) debtObj.balance = (Number(debtObj.balance) || 0) + refundPrin;
               }
               if (Array.isArray(bucket.expense)) {
-                bucket.expense = bucket.expense.filter((e) => e.linkedDebtPayId !== targetItem.id);
+                bucket.expense = bucket.expense.filter((eItem) => eItem.linkedDebtPayId !== targetItem.id);
               }
             } else if (activeTab === "expense" && targetItem.linkedDebtPayId) {
               if (Array.isArray(bucket.debtpay)) {
                 const linkedDp = bucket.debtpay.find((dp) => dp.id === targetItem.linkedDebtPayId);
                 if (linkedDp && linkedDp.debtAccountId) {
-                  const dpPrin = Number(linkedDp.principal) > 0 ? Number(linkedDp.principal) : (Number(linkedDp.amount) || 0);
+                  const dpPrin = Number(linkedDp.principal) > 0
+                    ? Number(linkedDp.principal)
+                    : (Number(linkedDp.amount) || 0);
                   const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
-                  if (debtObj) debtObj.balance += dpPrin;
+                  if (debtObj) debtObj.balance = (Number(debtObj.balance) || 0) + dpPrin;
                 }
                 bucket.debtpay = bucket.debtpay.filter((dp) => dp.id !== targetItem.linkedDebtPayId);
               }
             } else if (activeTab === "income" && targetItem.sourceDebtAccountId) {
               const debtObj = (freshRoom.debtAccounts || []).find((d) => d.id === targetItem.sourceDebtAccountId);
-              if (debtObj) debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (Number(targetItem.amount) || 0));
-            } else if (activeTab === "expense" && targetItem.linkedBudgetRowId && freshRoom.customBudgets && Array.isArray(freshRoom.customBudgets[activeMonth])) {
+              if (debtObj) {
+                debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - (Number(targetItem.amount) || 0));
+              }
+            } else if (
+              activeTab === "expense" &&
+              targetItem.linkedBudgetRowId &&
+              freshRoom.customBudgets &&
+              Array.isArray(freshRoom.customBudgets[activeMonth])
+            ) {
               freshRoom.customBudgets[activeMonth] = freshRoom.customBudgets[activeMonth].filter(
                 (r) => String(r.id) !== String(targetItem.linkedBudgetRowId)
               );
             }
 
             bucket[activeTab] = bucket[activeTab].filter((x) => x.id !== targetItem.id);
+            if (document.activeElement) document.activeElement.blur();
             openDrawerId = null;
-            saveRoomData(activeRoom, freshRoom);
-            renderApp();
+            localMutationUntil = Date.now() + 8000;
+            localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(freshRoom));
+            renderAppPreserveScroll(false);
+            await saveRoomData(activeRoom, freshRoom, false, true);
             showToast("ลบและอัปเดตทันทีแล้ว");
           };
 
@@ -2188,16 +2257,18 @@
 
           card.querySelector(".debt-row-single").onclick = () => {
             openDebtDrawerId = openDebtDrawerId === d.id ? null : d.id;
-            renderDebtAccounts(loadRoomData(activeRoom));
+            renderAppPreserveScroll(false);
+            if (!openDebtDrawerId) flushPendingRemoteSnapshot();
           };
 
-          card.querySelector(".del-debt-acc-btn").onclick = (e) => {
+          card.querySelector(".del-debt-acc-btn").onclick = async (e) => {
             e.stopPropagation();
             if (openDebtDrawerId === d.id) openDebtDrawerId = null;
             const freshRoom = loadRoomData(activeRoom);
             freshRoom.debtAccounts = (freshRoom.debtAccounts || []).filter((item) => item.id !== d.id);
-            saveRoomData(activeRoom, freshRoom);
-            renderApp();
+            localMutationUntil = Date.now() + 8000;
+            renderAppPreserveScroll(false);
+            await saveRoomData(activeRoom, freshRoom, false, true);
             showToast("ลบรายการ " + d.name + " แล้ว");
           };
 
@@ -2309,7 +2380,7 @@
               activeMonth = item.mKey;
               lockedMonthKey = item.mKey;
               switchViewPane("viewMonthly");
-              renderApp();
+              renderApp(true);
             };
             monthsContainer.appendChild(row);
           });
@@ -2531,7 +2602,7 @@
         draftBudgetRows = nextDraft;
       }
 
-      function commitBudgetDraftImmediate(toastMsg) {
+      function commitBudgetDraftImmediate(toastMsg, skipCloudImmediate) {
         syncDraftFromDOM();
         const roomData = loadRoomData(activeRoom);
         if (!roomData.customBudgets || typeof roomData.customBudgets !== "object") {
@@ -2544,8 +2615,22 @@
           actual: Math.max(0, Number(r.actual) || 0)
         }));
         syncBudgetRowsWithMonthExpense(roomData, activeMonth);
-        saveRoomData(activeRoom, roomData);
-        renderApp();
+        localMutationUntil = Date.now() + 8000;
+
+        if (skipCloudImmediate) {
+          saveRoomData(activeRoom, roomData, true, true);
+          renderAppPreserveScroll(false);
+          clearTimeout(budgetPushDebounceTimer);
+          budgetPushDebounceTimer = setTimeout(() => {
+            const latest = loadRoomData(activeRoom);
+            saveRoomData(activeRoom, latest, false, true);
+          }, 700);
+        } else {
+          clearTimeout(budgetPushDebounceTimer);
+          saveRoomData(activeRoom, roomData, false, true);
+          renderAppPreserveScroll(false);
+        }
+
         if (toastMsg) showToast(toastMsg);
       }
 
@@ -2565,20 +2650,20 @@
           card.style.cssText = "background:var(--bg-elevated);padding:10px;border-radius:12px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;";
           card.innerHTML = `
             <div style="display:flex;align-items:center;gap:6px;">
-              <input type="text" class="input-box draft-name-inp" value="${escapeAttr(row.name)}" placeholder="ชื่อกอง" style="padding:7px 9px;font-size:14px;font-weight:600;flex:1;" />
+              <input type="text" class="input-box draft-name-inp" value="${escapeAttr(row.name)}" placeholder="ชื่อกอง" style="padding:7px 9px;font-size:16px;font-weight:600;flex:1;" />
               <button type="button" class="btn-danger-soft draft-del-btn" style="padding:6px 9px;">ลบ</button>
             </div>
             <div class="row-2">
               <div>
                 <label class="field-label">กรอบที่ตั้ง</label>
-                <input type="number" inputmode="decimal" class="input-box mono draft-bgt-inp" value="${Number(row.budget) || 0}" style="padding:7px 9px;font-size:14px;" />
+                <input type="number" inputmode="decimal" class="input-box mono draft-bgt-inp" value="${Number(row.budget) || 0}" style="padding:7px 9px;font-size:16px;" />
               </div>
               <div>
                 <label class="field-label">ใช้ไปจริง</label>
-                <input type="number" inputmode="decimal" class="input-box mono draft-act-inp" value="${Number(row.actual) || 0}" style="padding:7px 9px;font-size:14px;" />
+                <input type="number" inputmode="decimal" class="input-box mono draft-act-inp" value="${Number(row.actual) || 0}" style="padding:7px 9px;font-size:16px;" />
               </div>
             </div>
-            <div style="font-size:11px;color:${rem < 0 ? "var(--danger-accent)" : "var(--text-secondary)"};display:flex;justify-content:space-between;">
+            <div class="draft-diff-line" style="font-size:11px;color:${rem < 0 ? "var(--danger-accent)" : "var(--text-secondary)"};display:flex;justify-content:space-between;">
               <span>ส่วนต่างกองนี้:</span>
               <strong class="mono">${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}</strong>
             </div>
@@ -2586,7 +2671,13 @@
 
           card.querySelectorAll("input").forEach((inp) => {
             inp.addEventListener("input", () => {
-              commitBudgetDraftImmediate();
+              const bVal = Math.max(0, Number(card.querySelector(".draft-bgt-inp").value) || 0);
+              const aVal = Math.max(0, Number(card.querySelector(".draft-act-inp").value) || 0);
+              const dVal = bVal - aVal;
+              const diffLine = card.querySelector(".draft-diff-line");
+              diffLine.style.color = dVal < 0 ? "var(--danger-accent)" : "var(--text-secondary)";
+              diffLine.innerHTML = `<span>ส่วนต่างกองนี้:</span><strong class="mono">${dVal < 0 ? "เกิน " + formatBaht(Math.abs(dVal)) : "เหลือ " + formatBaht(dVal)}</strong>`;
+              commitBudgetDraftImmediate("", true);
             });
           });
 
@@ -2594,7 +2685,7 @@
             syncDraftFromDOM();
             draftBudgetRows = draftBudgetRows.filter((x) => x.id !== row.id);
             renderBudgetModalRows();
-            commitBudgetDraftImmediate("ลบกองและอัปเดตทันทีแล้ว");
+            commitBudgetDraftImmediate("ลบกองและอัปเดตทันทีแล้ว", false);
           };
 
           formList.appendChild(card);
@@ -2604,17 +2695,17 @@
       document.getElementById("forceSyncBtn").onclick = () => forceManualSync(false);
 
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && Date.now() >= localMutationUntil) {
+        if (!document.hidden && Date.now() >= localMutationUntil && !isUserInteractingWithForm()) {
           forceManualSync(true);
         }
       });
       window.addEventListener("pageshow", () => {
-        if (Date.now() >= localMutationUntil) {
+        if (Date.now() >= localMutationUntil && !isUserInteractingWithForm()) {
           forceManualSync(true);
         }
       });
       window.addEventListener("focus", () => {
-        if (fbDbRef && Date.now() >= localMutationUntil) {
+        if (fbDbRef && Date.now() >= localMutationUntil && !isUserInteractingWithForm()) {
           fbDbRef.child("rooms/" + activeRoom).once("value").then((snap) => {
             const val = snap.val();
             if (val && typeof val === "object") {
@@ -2644,10 +2735,10 @@
         updateRoomBadgeText();
       };
 
-      document.getElementById("tabExpenseBtn").onclick = () => { activeTab = "expense"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
-      document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
-      document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
-      document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+      document.getElementById("tabExpenseBtn").onclick = () => { activeTab = "expense"; openDrawerId = null; selectedDonutTitle = null; renderAppPreserveScroll(false); };
+      document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderAppPreserveScroll(false); };
+      document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderAppPreserveScroll(false); };
+      document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderAppPreserveScroll(false); };
 
       document.getElementById("openBudgetLimitModalBtn").onclick = () => {
         const roomData = loadRoomData(activeRoom);
@@ -2682,22 +2773,30 @@
         });
         inp.value = "";
         renderBudgetModalRows();
-        commitBudgetDraftImmediate("เพิ่มกองและเด้งขึ้นทันทีแล้ว");
+        commitBudgetDraftImmediate("เพิ่มกองและเด้งขึ้นทันทีแล้ว", false);
       };
 
       document.getElementById("closeBudgetLimitModalBtn").onclick = () => {
-        commitBudgetDraftImmediate();
+        if (document.activeElement) document.activeElement.blur();
+        commitBudgetDraftImmediate("", false);
         document.getElementById("budgetLimitModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
       };
 
       document.getElementById("saveBudgetLimitsBtn").onclick = () => {
-        commitBudgetDraftImmediate("บันทึกและอัปเดต " + activeMonth + " ทันทีแล้ว");
+        if (document.activeElement) document.activeElement.blur();
+        commitBudgetDraftImmediate("บันทึกและอัปเดต " + activeMonth + " ทันทีแล้ว", false);
         document.getElementById("budgetLimitModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
       };
 
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
-      document.getElementById("closeAddModalBtn").onclick = () => document.getElementById("addItemModal").classList.remove("open");
+      document.getElementById("closeAddModalBtn").onclick = () => {
+        if (document.activeElement) document.activeElement.blur();
+        document.getElementById("addItemModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
+      };
 
       document.querySelectorAll(".modal-mode-btn").forEach((btn) => {
         btn.onclick = () => {
@@ -2722,7 +2821,7 @@
         renderTopicChips();
       };
 
-      document.getElementById("saveNewItemBtn").onclick = () => {
+      document.getElementById("saveNewItemBtn").onclick = async () => {
         const freshRoom = loadRoomData(activeRoom);
         if (!freshRoom.months[activeMonth]) {
           freshRoom.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
@@ -2789,10 +2888,12 @@
             linkedDebtPayId: dpId
           });
 
+          if (document.activeElement) document.activeElement.blur();
           activeTab = "debtpay";
-          saveRoomData(activeRoom, freshRoom);
+          localMutationUntil = Date.now() + 8000;
           document.getElementById("addItemModal").classList.remove("open");
-          renderApp();
+          renderAppPreserveScroll(false);
+          await saveRoomData(activeRoom, freshRoom, false, true);
           showToast("ตัดเงินต้น " + formatBaht(principalAmt) + " • รวมจ่าย " + formatBaht(totalPaid));
           return;
         }
@@ -2829,10 +2930,12 @@
             sourceDebtAccountId: srcDebtId
           });
 
+          if (document.activeElement) document.activeElement.blur();
           activeTab = "income";
-          saveRoomData(activeRoom, freshRoom);
+          localMutationUntil = Date.now() + 8000;
           document.getElementById("addItemModal").classList.remove("open");
-          renderApp();
+          renderAppPreserveScroll(false);
+          await saveRoomData(activeRoom, freshRoom, false, true);
           showToast("รับเข้าและบวกหนี้ " + srcDebt.name + " " + formatBaht(amt) + " แล้ว");
           return;
         }
@@ -2851,10 +2954,12 @@
           date: dateVal
         });
 
+        if (document.activeElement) document.activeElement.blur();
         activeTab = modalMode;
-        saveRoomData(activeRoom, freshRoom);
+        localMutationUntil = Date.now() + 8000;
         document.getElementById("addItemModal").classList.remove("open");
-        renderApp();
+        renderAppPreserveScroll(false);
+        await saveRoomData(activeRoom, freshRoom, false, true);
         showToast("เพิ่มรายการเรียบร้อยแล้ว");
       };
 
@@ -2868,10 +2973,12 @@
       };
 
       document.getElementById("closeDebtAccModalBtn").onclick = () => {
+        if (document.activeElement) document.activeElement.blur();
         document.getElementById("debtAccountModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
       };
 
-      document.getElementById("saveDebtAccBtn").onclick = () => {
+      document.getElementById("saveDebtAccBtn").onclick = async () => {
         const name = document.getElementById("debtAccNameInput").value.trim();
         const bal = Math.max(0, Number(document.getElementById("debtAccBalanceInput").value) || 0);
         const note = document.getElementById("debtAccNoteInput").value.trim();
@@ -2901,14 +3008,18 @@
           });
         }
 
-        saveRoomData(activeRoom, freshRoom);
+        if (document.activeElement) document.activeElement.blur();
+        localMutationUntil = Date.now() + 8000;
         document.getElementById("debtAccountModal").classList.remove("open");
-        renderApp();
+        renderAppPreserveScroll(false);
+        await saveRoomData(activeRoom, freshRoom, false, true);
         showToast("บันทึกข้อมูลหนี้สินเรียบร้อยแล้ว");
       };
 
       document.getElementById("closeAddMonthBtn").onclick = () => {
+        if (document.activeElement) document.activeElement.blur();
         document.getElementById("addMonthPanel").style.display = "none";
+        flushPendingRemoteSnapshot();
       };
 
       document.getElementById("newMonthInput").addEventListener("keydown", (e) => {
@@ -2963,24 +3074,25 @@
         lockedMonthKey = mKey;
         localMutationUntil = Date.now() + 8000;
 
+        if (document.activeElement) document.activeElement.blur();
         document.getElementById("addMonthPanel").style.display = "none";
         document.getElementById("newMonthInput").value = "";
         localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(freshRoom));
-        renderApp();
-        await saveRoomData(activeRoom, freshRoom);
-        renderApp();
+        renderAppPreserveScroll(true);
+        await saveRoomData(activeRoom, freshRoom, false, true);
         showToast("สร้างและเลือกเดือน " + mKey + " แล้ว");
       };
 
       function closeDeleteMonthModal() {
         pendingDeleteMonth = null;
         document.getElementById("deleteMonthModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
       }
 
       document.getElementById("cancelDeleteMonthBtn").onclick = closeDeleteMonthModal;
       document.getElementById("cancelDeleteMonthXBtn").onclick = closeDeleteMonthModal;
 
-      document.getElementById("confirmDeleteMonthBtn").onclick = () => {
+      document.getElementById("confirmDeleteMonthBtn").onclick = async () => {
         if (!pendingDeleteMonth) return;
         const target = pendingDeleteMonth;
         const freshRoom = loadRoomData(activeRoom);
@@ -3002,9 +3114,9 @@
         localMutationUntil = Date.now() + 8000;
         freshRoom.currentMonth = activeMonth;
 
-        saveRoomData(activeRoom, freshRoom);
         closeDeleteMonthModal();
-        renderApp();
+        renderAppPreserveScroll(true);
+        await saveRoomData(activeRoom, freshRoom, false, true);
         showToast("ลบเดือน " + target + " เรียบร้อยแล้ว");
       };
 
@@ -3018,7 +3130,9 @@
       };
 
       document.getElementById("closeRoomModalBtn").onclick = () => {
+        if (document.activeElement) document.activeElement.blur();
         document.getElementById("roomModal").classList.remove("open");
+        flushPendingRemoteSnapshot();
       };
 
       document.getElementById("toggleRoomSecretBtn").onclick = () => {
@@ -3039,11 +3153,13 @@
           showToast("กรุณาพิมพ์รหัสห้องก่อนครับ");
           return;
         }
+        if (document.activeElement) document.activeElement.blur();
         const nextRoom = normalizeRoom(rawCode);
         activeRoom = nextRoom;
         lockedMonthKey = null;
         localMutationUntil = 0;
         lastAppliedTs = 0;
+        pendingRemoteSnapshot = null;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
 
         const loaded = loadRoomData(activeRoom);
@@ -3056,7 +3172,7 @@
         selectedDonutTitle = null;
 
         document.getElementById("roomModal").classList.remove("open");
-        renderApp();
+        renderApp(true);
         showToast("เข้าสู่ห้องเรียบร้อยแล้ว");
 
         if (fbDbRef) {
@@ -3068,12 +3184,12 @@
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         btn.onclick = () => {
           switchViewPane(btn.getAttribute("data-view"));
-          renderApp();
+          renderApp(false);
         };
       });
 
       renderPiggyIconPNG();
-      renderApp();
+      renderApp(true);
       initFirebaseSync();
     })();
   </script>
