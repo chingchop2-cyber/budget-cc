@@ -1081,7 +1081,7 @@
           <div class="sum-val val-inc" id="sumIncome">฿0</div>
         </div>
         <div class="sum-box">
-          <div class="sum-label">จัดสรรใช้จ่าย</div>
+          <div class="sum-label">รวมใช้จ่าย & ตัดหนี้</div>
           <div class="sum-val val-exp" id="sumExpense">฿0</div>
         </div>
         <div class="sum-box">
@@ -1136,7 +1136,7 @@
 
       <section class="card">
         <div class="sec-head">
-          <span class="sec-title">สัดส่วนการจัดสรร</span>
+          <span class="sec-title">สัดส่วนเปอร์เซ็นต์การจัดสรร</span>
           <span class="sec-meta" id="donutMeta">กองใช้จ่าย • Dec26</span>
         </div>
         <div class="donut-wrap">
@@ -1244,6 +1244,7 @@
         <label class="field-label" for="targetDebtSelect">เลือกก้อนหนี้ที่ต้องการโอนตัดยอด</label>
         <select id="targetDebtSelect" class="select-box"></select>
         <div id="selectedDebtBalanceHint" style="font-size:11px;color:var(--debt-accent);margin-top:4px;"></div>
+        <div style="font-size:11px;color:var(--sage-main);margin-top:3px;">* ระบบจะดึงยอดตัดหนี้ไปรวมใน "กองใช้จ่าย" เพื่อคำนวณเปอร์เซ็นต์ให้ด้วย</div>
       </div>
 
       <div class="row-2" style="margin-bottom:10px;">
@@ -1422,6 +1423,7 @@
 
       function getFixedColorForTitle(title) {
         const key = String(title || "อื่นๆ").trim();
+        if (String(key).startsWith("ตัดหนี้")) return "#e07a6c";
         if (FIXED_TOPIC_COLORS[key]) return FIXED_TOPIC_COLORS[key];
         let hash = 2166136261;
         for (let i = 0; i < key.length; i++) {
@@ -1494,7 +1496,6 @@
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
 
-      // เก็บรายการกรอบงบแบบกำหนดเองต่อเดือน: { [monthKey]: [ { id, name, budget, actual } ] }
       let draftBudgetRows = [];
 
       let fbDbRef = null;
@@ -1535,7 +1536,6 @@
         };
       }
 
-      // เริ่มต้นกรอบงบเป็นอาร์เรย์ว่าง เพื่อให้กำหนดเองได้ว่ากองอะไร
       function getDefaultRoomPayload(roomCode) {
         return {
           currentMonth: DEFAULT_MONTH,
@@ -1555,7 +1555,8 @@
           amount: Math.max(0, Number(it && it.amount) || 0),
           note: String((it && it.note) || ""),
           date: String((it && it.date) || ""),
-          debtAccountId: String((it && it.debtAccountId) || "")
+          debtAccountId: String((it && it.debtAccountId) || ""),
+          linkedDebtPayId: String((it && it.linkedDebtPayId) || "")
         }));
       }
 
@@ -1573,7 +1574,6 @@
             }));
           });
         }
-        // ถ้ามีโครงสร้างเก่า budgetLimits และยังไม่มี customBudgets ให้แปลงเป็นแถวที่ปรับแก้ได้
         if (Object.keys(out).length === 0 && rawObj && rawObj.__legacyLimits && typeof rawObj.__legacyLimits === "object") {
           const mKeys = Object.keys(fallbackMonths || { [DEFAULT_MONTH]: 1 });
           mKeys.forEach((mk) => {
@@ -1976,7 +1976,6 @@
         return "แหล่งเงิน";
       }
 
-      // แสดงกรอบงบที่ผู้ใช้กำหนดเอง + ยอดใช้ไปตอนปลายเดือน
       function renderBudgetProgressBars(roomData) {
         document.getElementById("budgetMonthTag").textContent = activeMonth;
         const listEl = document.getElementById("budgetProgressList");
@@ -2113,7 +2112,9 @@
         const totalInc = incList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalSav = savList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalDebtPaid = debtPayList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
-        const net = totalInc - totalExp - totalSav - totalDebtPaid;
+
+        // เนื่องจากยอดตัดหนี้ถูกดึงมารวมใน expList แล้ว จึงไม่บวกซ้ำในสูตร net
+        const net = totalInc - totalExp - totalSav;
 
         document.getElementById("sumIncome").textContent = formatBaht(totalInc);
         document.getElementById("sumExpense").textContent = formatBaht(totalExp);
@@ -2263,7 +2264,7 @@
               <span>${escapeHtml(entry.title)}</span>
             </div>
             <div class="legend-right">
-              <span class="pct-pill">${pct}%</span>
+              <span class="pct-pill" style="color:${color};font-weight:700;">${pct}%</span>
               <span style="color:${accentColor};font-weight:700;">${formatBaht(entry.amount)}</span>
             </div>
           `;
@@ -2289,6 +2290,9 @@
         sortedItems.forEach((item) => {
           const itemFixedColor = getFixedColorForTitle(item.title);
           const dateBadge = item.date ? `<span class="date-tag">${formatShortDate(item.date)}</span>` : "";
+          const isLinkedDebtExpense = activeTab === "expense" && Boolean(item.linkedDebtPayId);
+          const noteSuffix = isLinkedDebtExpense ? (item.note ? `${item.note} • มาจากกองตัดหนี้` : "มาจากกองตัดหนี้") : (item.note || "");
+
           const card = document.createElement("div");
           card.className = "item-card";
 
@@ -2299,10 +2303,10 @@
               <div class="item-icon" style="color:${itemFixedColor};border-color:${itemFixedColor}44;">${getTopicSvg(item.title)}</div>
               <div style="min-width:0;">
                 <div class="item-name">${escapeHtml(item.title)}</div>
-                <div class="item-note">${dateBadge}${escapeHtml(item.note || "")}</div>
+                <div class="item-note">${dateBadge}${escapeHtml(noteSuffix)}</div>
               </div>
             </div>
-            <div class="item-amt" style="color:${accentColor};">${formatBaht(item.amount)}</div>
+            <div class="item-amt" style="color:${isLinkedDebtExpense ? "var(--debt-accent)" : accentColor};">${formatBaht(item.amount)}</div>
           `;
           main.onclick = () => {
             openDrawerId = openDrawerId === item.id ? null : item.id;
@@ -2342,16 +2346,48 @@
           drawer.querySelector(".save-edit-btn").onclick = () => {
             const oldAmt = Number(item.amount) || 0;
             const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
-            item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
-            item.amount = newAmt;
-            item.date = drawer.querySelector(".edit-date").value;
-            item.note = drawer.querySelector(".edit-note").value.trim();
+            const newTitle = drawer.querySelector(".edit-title").value.trim() || item.title;
+            const newDate = drawer.querySelector(".edit-date").value;
+            const newNote = drawer.querySelector(".edit-note").value.trim();
 
-            if (activeTab === "debtpay" && item.debtAccountId) {
-              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-              if (debtObj) {
-                const diff = newAmt - oldAmt;
-                debtObj.balance = Math.max(0, debtObj.balance - diff);
+            item.title = newTitle;
+            item.amount = newAmt;
+            item.date = newDate;
+            item.note = newNote;
+
+            const monthBucket = roomData.months[activeMonth];
+
+            if (activeTab === "debtpay") {
+              if (item.debtAccountId) {
+                const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+                if (debtObj) {
+                  debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
+                }
+              }
+              if (monthBucket && Array.isArray(monthBucket.expense)) {
+                const linkedExp = monthBucket.expense.find((e) => e.linkedDebtPayId === item.id);
+                if (linkedExp) {
+                  linkedExp.title = newTitle;
+                  linkedExp.amount = newAmt;
+                  linkedExp.date = newDate;
+                  linkedExp.note = newNote;
+                }
+              }
+            } else if (activeTab === "expense" && item.linkedDebtPayId) {
+              if (monthBucket && Array.isArray(monthBucket.debtpay)) {
+                const linkedDp = monthBucket.debtpay.find((dp) => dp.id === item.linkedDebtPayId);
+                if (linkedDp) {
+                  if (linkedDp.debtAccountId) {
+                    const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
+                    if (debtObj) {
+                      debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
+                    }
+                  }
+                  linkedDp.title = newTitle;
+                  linkedDp.amount = newAmt;
+                  linkedDp.date = newDate;
+                  linkedDp.note = newNote;
+                }
               }
             }
 
@@ -2362,13 +2398,32 @@
           };
 
           drawer.querySelector(".del-item-btn").onclick = () => {
-            if (activeTab === "debtpay" && item.debtAccountId) {
-              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
-              if (debtObj) {
-                debtObj.balance += (Number(item.amount) || 0);
+            const monthBucket = roomData.months[activeMonth];
+
+            if (activeTab === "debtpay") {
+              if (item.debtAccountId) {
+                const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+                if (debtObj) {
+                  debtObj.balance += (Number(item.amount) || 0);
+                }
+              }
+              if (monthBucket && Array.isArray(monthBucket.expense)) {
+                monthBucket.expense = monthBucket.expense.filter((e) => e.linkedDebtPayId !== item.id);
+              }
+            } else if (activeTab === "expense" && item.linkedDebtPayId) {
+              if (monthBucket && Array.isArray(monthBucket.debtpay)) {
+                const linkedDp = monthBucket.debtpay.find((dp) => dp.id === item.linkedDebtPayId);
+                if (linkedDp && linkedDp.debtAccountId) {
+                  const debtObj = (roomData.debtAccounts || []).find((d) => d.id === linkedDp.debtAccountId);
+                  if (debtObj) {
+                    debtObj.balance += (Number(linkedDp.amount) || 0);
+                  }
+                }
+                monthBucket.debtpay = monthBucket.debtpay.filter((dp) => dp.id !== item.linkedDebtPayId);
               }
             }
-            const arr = roomData.months[activeMonth][activeTab];
+
+            const arr = monthBucket[activeTab];
             const idx = arr.findIndex((x) => x.id === item.id);
             if (idx !== -1) arr.splice(idx, 1);
             openDrawerId = null;
@@ -2438,7 +2493,6 @@
         });
       }
 
-      // หน้ารสรุปปี: แยก "ตัดหนี้" กับ "เงินเก็บ" ออกจากกันชัดเจน
       function renderOverview(roomData) {
         const wrap = document.getElementById("overviewList");
         wrap.innerHTML = "";
@@ -2462,7 +2516,7 @@
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const sav = (m.saving || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const debt = (m.debtpay || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const net = inc - exp - sav - debt;
+          const net = inc - exp - sav;
 
           yearGroupsMap[grp.label].months.push({ mKey, inc, exp, sav, debt, net });
           yearGroupsMap[grp.label].totalInc += inc;
@@ -2472,7 +2526,7 @@
         });
 
         Object.values(yearGroupsMap).sort((a, b) => b.yearNum - a.yearNum).forEach((yg) => {
-          const yearNet = yg.totalInc - yg.totalExp - yg.totalSav - yg.totalDebt;
+          const yearNet = yg.totalInc - yg.totalExp - yg.totalSav;
           const sectionCard = document.createElement("div");
           sectionCard.className = "card";
           sectionCard.innerHTML = `
@@ -2487,7 +2541,7 @@
                   <div class="year-stat-num val-inc">${formatBaht(yg.totalInc)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">จัดสรรใช้จ่ายทั้งปี</div>
+                  <div class="year-stat-lbl">รวมใช้จ่าย & ตัดหนี้ทั้งปี</div>
                   <div class="year-stat-num val-exp">${formatBaht(yg.totalExp)}</div>
                 </div>
                 <div class="year-stat-cell">
@@ -2644,7 +2698,6 @@
       }
       function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
 
-      // ดึงค่าปัจจุบันจากฟอร์มก่อนรีเรนเดอร์ เพื่อไม่ให้ตัวเลขที่พิมพ์หาย
       function syncDraftFromDOM() {
         const rowsEls = document.querySelectorAll(".draft-budget-row");
         if (!rowsEls.length) return;
@@ -2819,20 +2872,36 @@
             return;
           }
           debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - amount);
+          const dpId = "dp_" + Date.now();
+          const titleLabel = "ตัดหนี้: " + debtObj.name;
+
           if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
           roomData.months[activeMonth].debtpay.push({
-            id: "dp_" + Date.now(),
-            title: "ตัดหนี้: " + debtObj.name,
+            id: dpId,
+            title: titleLabel,
             amount,
             note,
             date: dateVal,
             debtAccountId: debtObj.id
           });
-          activeTab = "debtpay";
+
+          // ดึงยอดตัดหนี้มารวมในกองใช้จ่ายด้วยอัตโนมัติ เพื่อให้เห็นเปอร์เซ็นต์ในแผนภูมิ
+          if (!Array.isArray(roomData.months[activeMonth].expense)) roomData.months[activeMonth].expense = [];
+          roomData.months[activeMonth].expense.push({
+            id: "e_dp_" + Date.now(),
+            title: titleLabel,
+            amount,
+            note,
+            date: dateVal,
+            linkedDebtPayId: dpId
+          });
+
+          activeTab = "expense";
+          selectedDonutTitle = null;
           saveRoomData(activeRoom, roomData);
           document.getElementById("addItemModal").classList.remove("open");
           renderApp();
-          showToast(`ตัดยอด ${debtObj.name} ลง ${formatBaht(amount)} แล้ว`);
+          showToast(`ตัดยอด ${debtObj.name} ${formatBaht(amount)} และรวมในกองใช้จ่ายแล้ว`);
           return;
         }
 
@@ -2853,6 +2922,7 @@
           date: dateVal
         });
         activeTab = modalMode;
+        selectedDonutTitle = null;
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
