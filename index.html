@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUDGET BC" />
-  <title>BUDGET BC — งบประมาณประจำเดือน</title>
+  <title>BUDGET BC — งบประมาณและตัดหนี้</title>
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <link id="faviconIcon" rel="icon" type="image/png" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,7 +32,11 @@
       --saving-accent: #68b5a8;
       --saving-bright: #a8ece0;
       --saving-border-bright: #7fd4c6;
-      --danger-accent: #d4845b;
+      --debt-accent: #e07a6c;
+      --debt-bright: #ffb3a8;
+      --debt-border-bright: #eb8c7e;
+      --blue-bar: #5aa9e6;
+      --danger-accent: #e06d53;
       --text-primary: #eef2ec;
       --text-secondary: #9ba696;
       --text-muted: #6c7768;
@@ -63,7 +67,7 @@
       max-width: 480px;
       margin: 0 auto;
       padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 84px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 86px);
       padding-left: 14px;
       padding-right: 14px;
     }
@@ -285,53 +289,157 @@
       text-overflow: ellipsis;
     }
 
-    .saving-banner {
-      background: var(--bg-card);
-      border: 1px solid rgba(104, 181, 168, 0.35);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .sub-banners {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .saving-banner-label {
-      font-size: 12px;
+    .mini-banner {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .mini-banner.sav {
+      border-color: rgba(104, 181, 168, 0.35);
+    }
+
+    .mini-banner.debt {
+      border-color: rgba(224, 122, 108, 0.35);
+    }
+
+    .mini-banner-lbl {
+      font-size: 11px;
       color: var(--text-secondary);
     }
 
-    .saving-banner-val {
+    .mini-banner-val {
       font-family: var(--font-mono);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
-      color: var(--saving-accent);
     }
 
     .val-inc { color: var(--sage-main); }
     .val-exp { color: var(--expense-accent); }
     .val-sav { color: var(--saving-accent); }
+    .val-debt { color: var(--debt-accent); }
     .val-net { color: var(--text-primary); }
     .val-neg { color: var(--danger-accent); }
 
+    /* Budget Progress Bars Section */
+    .budget-header-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .budget-rem-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .budget-rem-big {
+      font-family: var(--font-mono);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .budget-prog-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .b-prog-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .b-prog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .b-prog-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .b-prog-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .b-track {
+      width: 100%;
+      height: 12px;
+      background: #1c221d;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .b-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: var(--blue-bar);
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    .b-fill.warn {
+      background: var(--expense-accent);
+    }
+
+    .b-fill.over {
+      background: var(--danger-accent);
+    }
+
+    .b-prog-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
     .seg-tabs {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       margin-bottom: 12px;
     }
 
     .seg-btn {
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 8px;
+      border-radius: 13px;
+      padding: 9px 5px;
       text-align: center;
       cursor: pointer;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, transform 0.1s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.1s ease;
+      min-width: 0;
     }
 
     .seg-btn:active {
@@ -339,37 +447,35 @@
     }
 
     .seg-btn.active-exp {
-      background: linear-gradient(180deg, rgba(245, 185, 95, 0.34), rgba(229, 169, 92, 0.22));
+      background: linear-gradient(180deg, rgba(245, 185, 95, 0.32), rgba(229, 169, 92, 0.18));
       border-color: var(--expense-border-bright);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(245, 185, 95, 0.24), inset 0 1px 0 rgba(255, 240, 205, 0.35);
     }
-
-    .seg-btn.active-exp .seg-title { color: #ffffff; }
     .seg-btn.active-exp .seg-sub { color: var(--expense-bright); font-weight: 700; }
 
     .seg-btn.active-inc {
-      background: linear-gradient(180deg, rgba(182, 212, 166, 0.34), rgba(163, 184, 153, 0.22));
+      background: linear-gradient(180deg, rgba(182, 212, 166, 0.32), rgba(163, 184, 153, 0.18));
       border-color: var(--sage-border-bright);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(182, 212, 166, 0.24), inset 0 1px 0 rgba(235, 250, 226, 0.35);
     }
-
-    .seg-btn.active-inc .seg-title { color: #ffffff; }
     .seg-btn.active-inc .seg-sub { color: var(--sage-bright); font-weight: 700; }
 
     .seg-btn.active-sav {
-      background: linear-gradient(180deg, rgba(127, 212, 198, 0.34), rgba(104, 181, 168, 0.22));
+      background: linear-gradient(180deg, rgba(127, 212, 198, 0.32), rgba(104, 181, 168, 0.18));
       border-color: var(--saving-border-bright);
       color: #ffffff;
-      box-shadow: 0 0 18px rgba(127, 212, 198, 0.24), inset 0 1px 0 rgba(225, 252, 247, 0.35);
     }
-
-    .seg-btn.active-sav .seg-title { color: #ffffff; }
     .seg-btn.active-sav .seg-sub { color: var(--saving-bright); font-weight: 700; }
 
+    .seg-btn.active-debt {
+      background: linear-gradient(180deg, rgba(235, 140, 126, 0.32), rgba(224, 122, 108, 0.18));
+      border-color: var(--debt-border-bright);
+      color: #ffffff;
+    }
+    .seg-btn.active-debt .seg-sub { color: var(--debt-bright); font-weight: 700; }
+
     .seg-title {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       display: block;
       white-space: nowrap;
@@ -379,7 +485,7 @@
 
     .seg-sub {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 10px;
       margin-top: 2px;
       display: block;
       white-space: nowrap;
@@ -415,8 +521,8 @@
 
     .donut-box {
       position: relative;
-      width: 196px;
-      height: 196px;
+      width: 190px;
+      height: 190px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -425,14 +531,14 @@
 
     .donut-seg {
       cursor: pointer;
-      transition: stroke-width 0.18s ease, opacity 0.18s ease, filter 0.18s ease;
+      transition: stroke-width 0.18s ease, opacity 0.18s ease;
     }
 
     .donut-center {
       position: absolute;
       text-align: center;
       pointer-events: none;
-      max-width: 112px;
+      max-width: 110px;
       padding: 0 4px;
     }
 
@@ -457,13 +563,6 @@
       color: var(--text-muted);
     }
 
-    .donut-hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: -6px;
-      text-align: center;
-    }
-
     .legend-list {
       width: 100%;
       display: flex;
@@ -481,11 +580,6 @@
       padding: 8px 10px;
       font-size: 13px;
       cursor: pointer;
-      transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.1s ease;
-    }
-
-    .legend-row:active {
-      transform: scale(0.99);
     }
 
     .legend-row.active {
@@ -543,6 +637,18 @@
       cursor: pointer;
     }
 
+    .btn-debt {
+      background: linear-gradient(135deg, #eb8c7e, #b85648);
+      color: #0b0e0b;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 13px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .btn-ghost {
       background: var(--bg-elevated);
       color: var(--text-primary);
@@ -556,9 +662,9 @@
     }
 
     .btn-danger-soft {
-      background: rgba(212, 132, 91, 0.14);
+      background: rgba(224, 109, 83, 0.14);
       color: var(--danger-accent);
-      border: 1px solid rgba(212, 132, 91, 0.35);
+      border: 1px solid rgba(224, 109, 83, 0.35);
       border-radius: 10px;
       padding: 7px 11px;
       font-family: var(--font-sans);
@@ -578,40 +684,6 @@
       border: 1px solid var(--border-subtle);
       border-radius: 13px;
       padding: 11px 12px;
-    }
-
-    .year-summary-box {
-      background: linear-gradient(160deg, #171e18, #111512);
-      border: 1px solid var(--border-strong);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .year-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .year-stat-cell {
-      background: rgba(10, 12, 10, 0.65);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-
-    .year-stat-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-
-    .year-stat-num {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
     }
 
     .item-main {
@@ -658,6 +730,17 @@
       text-overflow: ellipsis;
     }
 
+    .date-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--sage-main);
+      background: rgba(163, 184, 153, 0.12);
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 5px;
+    }
+
     .item-amt {
       font-family: var(--font-mono);
       font-size: 14px;
@@ -676,6 +759,92 @@
 
     .item-drawer.open {
       display: flex;
+    }
+
+    /* Debt / Assets Tab Styles */
+    .debt-hero {
+      background: linear-gradient(155deg, #211615, #121512);
+      border: 1px solid rgba(224, 122, 108, 0.4);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .debt-hero-lbl {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .debt-hero-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--debt-accent);
+      margin-top: 2px;
+    }
+
+    .debt-row-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .debt-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .debt-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .year-summary-box {
+      background: linear-gradient(160deg, #171e18, #111512);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .year-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .year-stat-cell {
+      background: rgba(10, 12, 10, 0.65);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .year-stat-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .year-stat-num {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .field-label {
@@ -767,7 +936,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 5, 0.82);
+      background: rgba(5, 7, 5, 0.84);
       z-index: 60;
       display: none;
       align-items: flex-end;
@@ -788,6 +957,8 @@
       border-radius: 20px;
       padding: 16px;
       margin: auto 0;
+      max-height: 88vh;
+      overflow-y: auto;
     }
 
     .bottom-nav {
@@ -805,18 +976,18 @@
       max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
 
     .nav-btn {
       background: transparent;
       border: 1px solid transparent;
       border-radius: 12px;
-      padding: 9px 6px;
+      padding: 9px 4px;
       color: var(--text-secondary);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -839,7 +1010,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 13px;
-      padding: 20px 10px;
+      padding: 18px 10px;
     }
 
     .toast {
@@ -868,7 +1039,7 @@
         <div class="brand-badge">฿BC</div>
         <div>
           <div class="brand-title">BUDGET <span>BC</span></div>
-          <div class="brand-sub">งบประมาณประจำเดือน</div>
+          <div class="brand-sub">งบประมาณรายหมวด & ตัดหนี้</div>
         </div>
       </div>
       <div class="header-actions">
@@ -888,7 +1059,7 @@
         <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
       </div>
       <div style="margin-bottom:10px;">
-        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27, Feb27)</label>
+        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27)</label>
         <input type="text" id="newMonthInput" class="input-box" placeholder="Jan27" />
       </div>
       <div style="margin-bottom:12px;">
@@ -898,6 +1069,7 @@
       <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
     </div>
 
+    <!-- VIEW 1: MONTHLY -->
     <main id="viewMonthly" class="view-pane active">
       <section class="summary-grid">
         <div class="sum-box">
@@ -914,11 +1086,32 @@
         </div>
       </section>
 
-      <section class="saving-banner">
-        <span class="saving-banner-label">เงินเก็บเดือนนี้ (หักจากคงเหลือสุทธิแล้ว)</span>
-        <span class="saving-banner-val" id="sumSaving">฿0</span>
+      <section class="sub-banners">
+        <div class="mini-banner sav">
+          <span class="mini-banner-lbl">เงินเก็บเดือนนี้</span>
+          <span class="mini-banner-val val-sav" id="sumSaving">฿0</span>
+        </div>
+        <div class="mini-banner debt">
+          <span class="mini-banner-lbl">โอนตัดหนี้เดือนนี้</span>
+          <span class="mini-banner-val val-debt" id="sumDebtPaid">฿0</span>
+        </div>
       </section>
 
+      <!-- BUDGET PROGRESS BARS CARD -->
+      <section class="card" id="budgetBarsCard">
+        <div class="budget-header-row">
+          <div>
+            <div class="budget-rem-lbl">งบคงเหลือรายหมวด (<span id="budgetMonthTag">Dec26</span>)</div>
+            <div class="budget-rem-big val-net" id="budgetTotalRemaining">฿0</div>
+          </div>
+          <button type="button" class="btn-ghost" id="openBudgetLimitModalBtn" style="padding:7px 11px;font-size:12px;">
+            ตั้งค่างบประมาณ ›
+          </button>
+        </div>
+        <div class="budget-prog-list" id="budgetProgressList"></div>
+      </section>
+
+      <!-- CATEGORY TABS -->
       <section class="seg-tabs">
         <button type="button" class="seg-btn active-exp" id="tabExpenseBtn">
           <span class="seg-title" id="tabExpTitle">รายจ่าย (0)</span>
@@ -932,8 +1125,13 @@
           <span class="seg-title" id="tabSavTitle">เงินเก็บ (0)</span>
           <span class="seg-sub val-sav" id="tabSavSub">฿0</span>
         </button>
+        <button type="button" class="seg-btn" id="tabDebtpayBtn">
+          <span class="seg-title" id="tabDebtTitle">ตัดหนี้ (0)</span>
+          <span class="seg-sub val-debt" id="tabDebtSub">฿0</span>
+        </button>
       </section>
 
+      <!-- DONUT CHART -->
       <section class="card">
         <div class="sec-head">
           <span class="sec-title">แผนภูมิวงกลมสัดส่วน</span>
@@ -941,18 +1139,18 @@
         </div>
         <div class="donut-wrap">
           <div class="donut-box">
-            <svg id="donutSvg" width="196" height="196" viewBox="0 0 196 196"></svg>
+            <svg id="donutSvg" width="190" height="190" viewBox="0 0 190 190"></svg>
             <div class="donut-center">
               <div class="donut-center-lbl" id="donutCenterLbl">รวมรายจ่าย</div>
               <div class="donut-center-val" id="donutCenterVal">฿0</div>
               <div class="donut-center-cnt" id="donutCenterCnt">0 รายการ</div>
             </div>
           </div>
-          <div class="donut-hint" id="donutHint">แตะที่สีบนวงกลมหรือรายการเพื่อดูรายละเอียด</div>
           <div class="legend-list" id="donutLegend"></div>
         </div>
       </section>
 
+      <!-- DAILY / ITEM LIST -->
       <section class="card">
         <div class="items-head">
           <div>
@@ -965,10 +1163,31 @@
       </section>
     </main>
 
+    <!-- VIEW 2: DEBT & ASSETS -->
+    <section id="viewDebts" class="view-pane">
+      <div class="debt-hero">
+        <div>
+          <div class="debt-hero-lbl">ยอดหนี้สินคงเหลือรวม</div>
+          <div class="debt-hero-val" id="totalDebtBalance">฿0</div>
+        </div>
+        <button type="button" class="btn-debt" id="quickTransferDebtBtn">โอนตัดหนี้</button>
+      </div>
+
+      <div class="card">
+        <div class="items-head">
+          <span class="sec-title">รายการหนี้สิน / บัญชีกู้</span>
+          <button type="button" class="btn-ghost" id="openAddDebtAccountBtn" style="padding:6px 10px;font-size:12px;">+ เพิ่มก้อนหนี้</button>
+        </div>
+        <div class="item-list" id="debtAccountsList"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: OVERVIEW -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
 
+    <!-- VIEW 4: TOOLS -->
     <section id="viewTools" class="view-pane">
       <div class="card">
         <div class="sec-head">
@@ -976,7 +1195,7 @@
           <span class="sec-meta" id="toolsRoomTag">BUDGET BC</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          ส่งออกข้อมูลของห้องปัจจุบันเป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
+          ส่งออกข้อมูลทั้งหมด (รายเดือน, งบรายหมวด, ยอดหนี้คงเหลือ) เป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
         </p>
         <div class="row-2">
           <button type="button" class="btn-sage" id="exportJsonBtn">Export (.json)</button>
@@ -993,9 +1212,9 @@
           <span class="sec-meta" id="fbStatusText">กำลังเชื่อมต่ออัตโนมัติ...</span>
         </div>
         <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          ระบบเชื่อมต่อโปรเจกต์ <code>budget-61778</code> (<code>asia-southeast1</code>) และซิงก์ให้อัตโนมัติตั้งแต่เปิดหน้าเว็บโดยไม่ต้องกดเชื่อมต่อเอง
+          เชื่อมต่อโปรเจกต์ <code>budget-61778</code> (<code>asia-southeast1</code>) และซิงก์ข้อมูลทุกอุปกรณ์อัตโนมัติ
         </p>
-        <textarea id="firebaseCfgInput" class="input-box mono" rows="6" style="font-size:12px;margin-bottom:8px;"></textarea>
+        <textarea id="firebaseCfgInput" class="input-box mono" rows="5" style="font-size:12px;margin-bottom:8px;"></textarea>
         <div class="row-2">
           <button type="button" class="btn-sage" id="saveFbCfgBtn">ซิงก์ทันที</button>
           <button type="button" class="btn-ghost" id="resetFbCfgBtn">รีเซ็ตค่าเริ่มต้น</button>
@@ -1004,6 +1223,103 @@
     </section>
   </div>
 
+  <!-- MODAL: BUDGET LIMITS SETTING -->
+  <div class="modal-backdrop" id="budgetLimitModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title">ตั้งค่างบประมาณรายหมวด</span>
+        <button type="button" class="btn-ghost" id="closeBudgetLimitModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
+        กำหนดวงเงินต่อเดือนของแต่ละหมวด (ใส่ 0 หากไม่ต้องการแสดงหลอดงบประมาณของหมวดนั้น)
+      </p>
+      <div id="budgetLimitsFormList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div>
+      <button type="button" class="btn-sage" id="saveBudgetLimitsBtn" style="width:100%;">บันทึกเพดานงบประมาณ</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD ITEM / TRANSFER TO DEBT -->
+  <div class="modal-backdrop" id="addItemModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title" id="addModalTitle">เพิ่มรายการ</span>
+        <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+
+      <!-- Mode Switcher inside Modal -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px;">
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="expense" style="padding:7px 4px;font-size:12px;">รายจ่าย</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="income" style="padding:7px 4px;font-size:12px;">รายได้</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="saving" style="padding:7px 4px;font-size:12px;">เงินเก็บ</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="debtpay" style="padding:7px 4px;font-size:12px;">โอนตัดหนี้</button>
+      </div>
+
+      <div id="normalTopicSection">
+        <label class="field-label">เลือกหัวข้อด่วน</label>
+        <div class="chips-wrap" id="topicChipsWrap"></div>
+
+        <div style="display:flex;gap:6px;margin-bottom:12px;">
+          <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่..." style="padding:8px 10px;font-size:14px;" />
+          <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="itemTitleInput">ชื่อรายการ / หมวดหมู่</label>
+          <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, โรงแรม, เงินเดือน" />
+        </div>
+      </div>
+
+      <div id="debtTransferSection" style="display:none;margin-bottom:10px;">
+        <label class="field-label" for="targetDebtSelect">เลือกก้อนหนี้ที่ต้องการโอนตัดยอด</label>
+        <select id="targetDebtSelect" class="select-box"></select>
+        <div id="selectedDebtBalanceHint" style="font-size:11px;color:var(--debt-accent);margin-top:4px;"></div>
+      </div>
+
+      <div class="row-2" style="margin-bottom:10px;">
+        <div>
+          <label class="field-label" for="itemAmountInput">จำนวนเงิน (บาท)</label>
+          <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
+        </div>
+        <div>
+          <label class="field-label" for="itemDateInput">วันที่ใช้จ่าย / โอน</label>
+          <input type="date" id="itemDateInput" class="input-box mono" style="font-size:14px;" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="itemNoteInput">รายละเอียด / โน้ตย่อย</label>
+        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น กาแฟระหว่างทาง, ค่างวดเดือนนี้" />
+      </div>
+
+      <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT DEBT ACCOUNT -->
+  <div class="modal-backdrop" id="debtAccountModal">
+    <div class="modal-sheet">
+      <div class="sec-head">
+        <span class="sec-title" id="debtAccModalTitle">เพิ่มรายการหนี้สิน</span>
+        <button type="button" class="btn-ghost" id="closeDebtAccModalBtn" style="padding:4px 10px;">✕</button>
+      </div>
+      <input type="hidden" id="editDebtAccId" value="" />
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="debtAccNameInput">ชื่อเจ้าหนี้ / บัญชีกู้</label>
+        <input type="text" id="debtAccNameInput" class="input-box" placeholder="เช่น Rabbit cash, A money, Home bc" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="debtAccBalanceInput">ยอดหนี้คงเหลือปัจจุบัน (บาท)</label>
+        <input type="number" inputmode="decimal" id="debtAccBalanceInput" class="input-box mono" placeholder="0" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="debtAccNoteInput">หมายเหตุ (ถ้ามี)</label>
+        <input type="text" id="debtAccNoteInput" class="input-box" placeholder="เช่น ดอกเบี้ย หรือวันครบกำหนดชำระ" />
+      </div>
+      <button type="button" class="btn-debt" id="saveDebtAccBtn" style="width:100%;">บันทึกข้อมูลหนี้สิน</button>
+    </div>
+  </div>
+
+  <!-- MODAL: DELETE MONTH -->
   <div class="modal-backdrop" id="deleteMonthModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1020,41 +1336,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="addItemModal">
-    <div class="modal-sheet">
-      <div class="sec-head">
-        <span class="sec-title" id="addModalTitle">เพิ่มรายการรายจ่าย</span>
-        <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
-      </div>
-
-      <label class="field-label">เลือกหัวข้อด่วน</label>
-      <div class="chips-wrap" id="topicChipsWrap"></div>
-
-      <div style="display:flex;gap:6px;margin-bottom:12px;">
-        <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่..." style="padding:8px 10px;font-size:14px;" />
-        <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="itemTitleInput">ชื่อรายการ</label>
-        <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น ค่าน้ำมัน, เงินเดือน, กองทุนฉุกเฉิน" />
-      </div>
-
-      <div class="row-2" style="margin-bottom:12px;">
-        <div>
-          <label class="field-label" for="itemAmountInput">จำนวนเงิน (บาท)</label>
-          <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
-        </div>
-        <div>
-          <label class="field-label" for="itemNoteInput">โน้ตสั้นๆ (ถ้ามี)</label>
-          <input type="text" id="itemNoteInput" class="input-box" placeholder="รายละเอียดเพิ่มเติม" />
-        </div>
-      </div>
-
-      <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
-    </div>
-  </div>
-
+  <!-- MODAL: ROOM CODE -->
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1064,24 +1346,13 @@
       <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
         พิมพ์รหัสห้องของคุณเพื่อเข้าใช้งานและซิงก์ข้อมูลเฉพาะห้องนั้นอัตโนมัติ
       </p>
-
       <div style="margin-bottom:14px;">
         <label class="field-label" for="roomCodeInput">รหัสห้อง</label>
         <div class="secret-input-wrap">
-          <input
-            type="password"
-            id="roomCodeInput"
-            class="input-box mono"
-            placeholder="พิมพ์รหัสห้อง..."
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            style="font-weight:700;"
-          />
+          <input type="password" id="roomCodeInput" class="input-box mono" placeholder="พิมพ์รหัสห้อง..." autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-weight:700;" />
           <button type="button" class="toggle-eye-btn" id="toggleRoomSecretBtn">ดู</button>
         </div>
       </div>
-
       <button type="button" class="btn-sage" id="saveRoomCodeBtn" style="width:100%;">เข้าสู่ห้อง</button>
     </div>
   </div>
@@ -1089,7 +1360,8 @@
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-btn active" data-view="viewMonthly">รายเดือน</button>
-      <button type="button" class="nav-btn" data-view="viewOverview">สรุปภาพรวม</button>
+      <button type="button" class="nav-btn" data-view="viewDebts">หนี้สิน</button>
+      <button type="button" class="nav-btn" data-view="viewOverview">สรุปปี</button>
       <button type="button" class="nav-btn" data-view="viewTools">เครื่องมือ</button>
     </div>
   </nav>
@@ -1117,37 +1389,29 @@
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
-      localStorage.removeItem("budget_cc_fb_disabled_v1");
-      localStorage.removeItem("budget_cc_fb_cfg_v1");
-      localStorage.removeItem("budget_cc_fb_cfg_v2");
-
       const DEFAULT_ROOM = "CHOP27";
       const PARTNER_ROOM = "BELL23";
       const DEFAULT_MONTH = "Dec26";
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const MONTH_INDEX = {
-        jan: 0, january: 0,
-        feb: 1, february: 1,
-        mar: 2, march: 2,
-        apr: 3, april: 3,
-        may: 4,
-        jun: 5, june: 5,
-        jul: 6, july: 6,
-        aug: 7, august: 7,
-        sep: 8, sept: 8, september: 8,
-        oct: 9, october: 9,
-        nov: 10, november: 10,
-        dec: 11, december: 11
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+        apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+        aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
       };
 
       const FIXED_TOPIC_COLORS = {
         "รถ": "#e5a95c",
         "กิน": "#7bc47f",
+        "รายเดือน": "#5aa9e6",
+        "ถอนไปใช้": "#e07a6c",
+        "ค่าใช้จ่ายในบ้าน": "#c484d4",
         "ซื้อของ": "#c484d4",
         "โรงแรม": "#6ba6e5",
         "น้ำมัน": "#e07a5f",
         "เที่ยว": "#5ec2b7",
+        "กู้": "#e06d53",
         "เงินเดือน": "#8ecae6",
         "เบี้ยเลี้ยง": "#a3b899",
         "โบนัส": "#f4d35e",
@@ -1168,18 +1432,29 @@
         "#ffc6ff", "#e5989b", "#80ed99", "#f4a261", "#48cae4"
       ];
 
+      function getTodayISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatShortDate(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
+        const parts = isoStr.split("-");
+        return `${parts[2]}/${parts[1]}`;
+      }
+
       function getFixedColorForTitle(title) {
         const key = String(title || "อื่นๆ").trim();
-        if (FIXED_TOPIC_COLORS[key]) {
-          return FIXED_TOPIC_COLORS[key];
-        }
+        if (FIXED_TOPIC_COLORS[key]) return FIXED_TOPIC_COLORS[key];
         let hash = 2166136261;
         for (let i = 0; i < key.length; i++) {
           hash ^= key.charCodeAt(i);
           hash = Math.imul(hash, 16777619);
         }
-        const idx = Math.abs(hash) % FALLBACK_COLOR_POOL.length;
-        return FALLBACK_COLOR_POOL[idx];
+        return FALLBACK_COLOR_POOL[Math.abs(hash) % FALLBACK_COLOR_POOL.length];
       }
 
       function normalizeMonthKey(rawKey) {
@@ -1192,8 +1467,7 @@
             let yr = Number(m[2]);
             if (yr >= 2500) yr -= 543;
             if (yr >= 100) yr = yr % 100;
-            const yy = String(yr).padStart(2, "0");
-            return MONTH_NAMES[monthIdx] + yy;
+            return MONTH_NAMES[monthIdx] + String(yr).padStart(2, "0");
           }
         }
         return clean;
@@ -1205,15 +1479,9 @@
         if (m) {
           const yy = Number(m[2]);
           const fullYear = yy >= 70 ? 1900 + yy : 2000 + yy;
-          return {
-            yearNum: fullYear,
-            label: "ปี " + fullYear
-          };
+          return { yearNum: fullYear, label: "ปี " + fullYear };
         }
-        return {
-          yearNum: 0,
-          label: "อื่นๆ"
-        };
+        return { yearNum: 0, label: "อื่นๆ" };
       }
 
       function getMonthSortRank(monthKey) {
@@ -1232,21 +1500,40 @@
 
       function sortMonthKeys(keys) {
         return [...keys].sort((a, b) => {
-          const rankA = getMonthSortRank(a);
-          const rankB = getMonthSortRank(b);
-          if (rankA !== rankB) return rankA - rankB;
-          return String(a).localeCompare(String(b));
+          const rA = getMonthSortRank(a);
+          const rB = getMonthSortRank(b);
+          return rA !== rB ? rA - rB : String(a).localeCompare(String(b));
         });
       }
 
-      const DEFAULT_EXPENSE_TOPICS = ["รถ", "กิน", "ซื้อของ", "โรงแรม", "น้ำมัน", "เที่ยว", "อื่นๆ"];
+      const DEFAULT_EXPENSE_TOPICS = ["กิน", "น้ำมัน", "ถอนไปใช้", "ค่าใช้จ่ายในบ้าน", "โรงแรม", "รถ", "เที่ยว", "อื่นๆ"];
       const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
       const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
+      const DEFAULT_BUDGET_LIMITS = {
+        "กิน": 6000,
+        "น้ำมัน": 6000,
+        "ถอนไปใช้": 6000,
+        "ค่าใช้จ่ายในบ้าน": 2000,
+        "โรงแรม": 2000
+      };
+
+      const DEFAULT_DEBT_ACCOUNTS = [
+        { id: "d_rabbit", name: "Rabbit cash", balance: 27461, note: "" },
+        { id: "d_amoney", name: "A money", balance: 46024, note: "" },
+        { id: "d_uob", name: "B uob", balance: 29930, note: "" },
+        { id: "d_homebc", name: "Home bc", balance: 208000, note: "" },
+        { id: "d_scbup", name: "Scb Up", balance: 19900, note: "" },
+        { id: "d_mom", name: "แม่", balance: 20000, note: "" },
+        { id: "d_bell", name: "Bell", balance: 501100, note: "" },
+        { id: "d_somwang", name: "สมหวัง", balance: 139600, note: "" }
+      ];
+
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
       let activeTab = "expense";
+      let modalMode = "expense";
       let activeMonth = DEFAULT_MONTH;
       let openDrawerId = null;
       let pendingDeleteMonth = null;
@@ -1290,16 +1577,9 @@
 
       function getDefaultTopics(roomCode) {
         const code = normalizeRoom(roomCode);
-        if (code === PARTNER_ROOM) {
-          return {
-            expense: [...DEFAULT_EXPENSE_TOPICS],
-            income: [...BELL23_INCOME_TOPICS],
-            saving: [...DEFAULT_SAVING_TOPICS]
-          };
-        }
         return {
           expense: [...DEFAULT_EXPENSE_TOPICS],
-          income: [...CHOP27_INCOME_TOPICS],
+          income: code === PARTNER_ROOM ? [...BELL23_INCOME_TOPICS] : [...CHOP27_INCOME_TOPICS],
           saving: [...DEFAULT_SAVING_TOPICS]
         };
       }
@@ -1309,33 +1589,45 @@
         if (code === PARTNER_ROOM) {
           return {
             currentMonth: DEFAULT_MONTH,
+            budgetLimits: {},
+            debtAccounts: [],
             months: {
-              [DEFAULT_MONTH]: {
-                expense: [],
-                income: [],
-                saving: []
-              }
+              [DEFAULT_MONTH]: { expense: [], income: [], saving: [], debtpay: [] }
             }
           };
         }
         return {
           currentMonth: DEFAULT_MONTH,
+          budgetLimits: { ...DEFAULT_BUDGET_LIMITS },
+          debtAccounts: DEFAULT_DEBT_ACCOUNTS.map((d) => ({ ...d })),
           months: {
             [DEFAULT_MONTH]: {
               expense: [
-                { id: "e1", title: "รถ", amount: 6500, note: "" },
-                { id: "e2", title: "กิน", amount: 4200, note: "" },
-                { id: "e3", title: "น้ำมัน", amount: 2500, note: "" },
-                { id: "e4", title: "ซื้อของ", amount: 1550, note: "" }
+                { id: "e1", title: "รถ", amount: 6500, note: "", date: getTodayISO() },
+                { id: "e2", title: "กิน", amount: 4200, note: "", date: getTodayISO() },
+                { id: "e3", title: "น้ำมัน", amount: 2500, note: "", date: getTodayISO() }
               ],
               income: [
-                { id: "i1", title: "เงินเดือน", amount: 35000, note: "" },
-                { id: "i2", title: "เบี้ยเลี้ยง", amount: 4600, note: "" }
+                { id: "i1", title: "เงินเดือน", amount: 35000, note: "", date: getTodayISO() },
+                { id: "i2", title: "เบี้ยเลี้ยง", amount: 4600, note: "", date: getTodayISO() }
               ],
-              saving: []
+              saving: [],
+              debtpay: []
             }
           }
         };
+      }
+
+      function sanitizeItemsArray(arr, prefix, fallbackTitle) {
+        if (!Array.isArray(arr)) return [];
+        return arr.map((it, idx) => ({
+          id: String((it && it.id) || (prefix + "_" + idx)),
+          title: String((it && it.title) || fallbackTitle),
+          amount: Math.max(0, Number(it && it.amount) || 0),
+          note: String((it && it.note) || ""),
+          date: String((it && it.date) || ""),
+          debtAccountId: String((it && it.debtAccountId) || "")
+        }));
       }
 
       function sanitizeRoomPayload(rawObj, fallbackRoom) {
@@ -1349,123 +1641,79 @@
           if (!mVal || typeof mVal !== "object") return;
           const normKey = normalizeMonthKey(origKey);
 
-          const expArr = Array.isArray(mVal.expense)
-            ? mVal.expense.map((it, idx) => ({
-                id: String((it && it.id) || ("e_" + normKey + "_" + idx)),
-                title: String((it && it.title) || "อื่นๆ"),
-                amount: Math.max(0, Number(it && it.amount) || 0),
-                note: String((it && it.note) || "")
-              }))
-            : [];
-          const incArr = Array.isArray(mVal.income)
-            ? mVal.income.map((it, idx) => ({
-                id: String((it && it.id) || ("i_" + normKey + "_" + idx)),
-                title: String((it && it.title) || "เงินเดือน"),
-                amount: Math.max(0, Number(it && it.amount) || 0),
-                note: String((it && it.note) || "")
-              }))
-            : [];
-          const savArr = Array.isArray(mVal.saving)
-            ? mVal.saving.map((it, idx) => ({
-                id: String((it && it.id) || ("s_" + normKey + "_" + idx)),
-                title: String((it && it.title) || "สำรองฉุกเฉิน"),
-                amount: Math.max(0, Number(it && it.amount) || 0),
-                note: String((it && it.note) || "")
-              }))
-            : [];
+          const expArr = sanitizeItemsArray(mVal.expense, "e_" + normKey, "อื่นๆ");
+          const incArr = sanitizeItemsArray(mVal.income, "i_" + normKey, "เงินเดือน");
+          const savArr = sanitizeItemsArray(mVal.saving, "s_" + normKey, "สำรองฉุกเฉิน");
+          const debtPayArr = sanitizeItemsArray(mVal.debtpay, "dp_" + normKey, "ตัดหนี้");
 
           if (!cleanMonths[normKey]) {
-            cleanMonths[normKey] = { expense: expArr, income: incArr, saving: savArr };
+            cleanMonths[normKey] = { expense: expArr, income: incArr, saving: savArr, debtpay: debtPayArr };
           } else {
             cleanMonths[normKey].expense = cleanMonths[normKey].expense.concat(expArr);
             cleanMonths[normKey].income = cleanMonths[normKey].income.concat(incArr);
             cleanMonths[normKey].saving = cleanMonths[normKey].saving.concat(savArr);
+            cleanMonths[normKey].debtpay = cleanMonths[normKey].debtpay.concat(debtPayArr);
           }
         });
 
-        const keys = Object.keys(cleanMonths);
-        if (keys.length === 0) {
-          cleanMonths[DEFAULT_MONTH] = { expense: [], income: [], saving: [] };
+        if (Object.keys(cleanMonths).length === 0) {
+          cleanMonths[DEFAULT_MONTH] = { expense: [], income: [], saving: [], debtpay: [] };
         }
+
         const sortedFinalKeys = sortMonthKeys(Object.keys(cleanMonths));
         const orderedMonths = {};
-        sortedFinalKeys.forEach((k) => {
-          orderedMonths[k] = cleanMonths[k];
-        });
+        sortedFinalKeys.forEach((k) => { orderedMonths[k] = cleanMonths[k]; });
 
         const normCurrent = rawObj.currentMonth ? normalizeMonthKey(rawObj.currentMonth) : "";
         const cur = normCurrent && orderedMonths[normCurrent]
           ? normCurrent
           : sortedFinalKeys[sortedFinalKeys.length - 1];
 
+        const cleanLimits = {};
+        if (rawObj.budgetLimits && typeof rawObj.budgetLimits === "object") {
+          Object.entries(rawObj.budgetLimits).forEach(([k, v]) => {
+            const num = Math.max(0, Number(v) || 0);
+            if (num > 0) cleanLimits[String(k)] = num;
+          });
+        } else if (normalizeRoom(fallbackRoom) !== PARTNER_ROOM) {
+          Object.assign(cleanLimits, DEFAULT_BUDGET_LIMITS);
+        }
+
+        let cleanDebts = [];
+        if (Array.isArray(rawObj.debtAccounts)) {
+          cleanDebts = rawObj.debtAccounts.map((d, idx) => ({
+            id: String((d && d.id) || ("debt_" + idx)),
+            name: String((d && d.name) || "รายการหนี้"),
+            balance: Math.max(0, Number(d && d.balance) || 0),
+            note: String((d && d.note) || "")
+          }));
+        } else if (normalizeRoom(fallbackRoom) !== PARTNER_ROOM) {
+          cleanDebts = DEFAULT_DEBT_ACCOUNTS.map((d) => ({ ...d }));
+        }
+
         return {
           currentMonth: cur,
+          budgetLimits: cleanLimits,
+          debtAccounts: cleanDebts,
           months: orderedMonths,
           room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
         };
       }
 
-      function recoverAnySavedDataForRoom(roomCode) {
-        const targetRoom = normalizeRoom(roomCode);
-        const primaryKey = ROOM_DATA_PREFIX + targetRoom;
-
-        try {
-          const directRaw = localStorage.getItem(primaryKey);
-          if (directRaw) {
-            const parsed = JSON.parse(directRaw);
-            const clean = sanitizeRoomPayload(parsed, targetRoom);
-            if (clean) return clean;
-          }
-        } catch (_) {}
-
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || k === primaryKey) continue;
-          if (!k.includes("budget") && !k.includes("BUDGET") && !k.includes("cc")) continue;
-          try {
-            const parsed = JSON.parse(localStorage.getItem(k) || "null");
-            if (!parsed || typeof parsed !== "object") continue;
-
-            if (parsed.rooms && typeof parsed.rooms === "object") {
-              const roomCand = parsed.rooms[targetRoom] || parsed.rooms["MAIN-CC"] || parsed.rooms[DEFAULT_ROOM];
-              const clean = sanitizeRoomPayload(roomCand, targetRoom);
-              if (clean) return clean;
-            }
-
-            if (parsed.data && parsed.data.months) {
-              const clean = sanitizeRoomPayload(parsed.data, targetRoom);
-              if (clean) return clean;
-            }
-
-            if (parsed.months && typeof parsed.months === "object") {
-              const clean = sanitizeRoomPayload(parsed, targetRoom);
-              if (clean) return clean;
-            }
-          } catch (_) {}
-        }
-
-        try {
-          const snapRaw = localStorage.getItem(BACKUP_SNAPSHOT_KEY);
-          if (snapRaw) {
-            const snap = JSON.parse(snapRaw);
-            if (snap && snap.rooms && snap.rooms[targetRoom]) {
-              const clean = sanitizeRoomPayload(snap.rooms[targetRoom], targetRoom);
-              if (clean) return clean;
-            }
-          }
-        } catch (_) {}
-
-        return null;
-      }
-
       function loadRoomData(roomCode) {
         const code = normalizeRoom(roomCode);
         const key = ROOM_DATA_PREFIX + code;
-        const recovered = recoverAnySavedDataForRoom(code);
-        if (recovered) {
-          localStorage.setItem(key, JSON.stringify(recovered));
-          return recovered;
-        }
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const clean = sanitizeRoomPayload(parsed, code);
+            if (clean) {
+              localStorage.setItem(key, JSON.stringify(clean));
+              return clean;
+            }
+          }
+        } catch (_) {}
         const fresh = getDefaultRoomPayload(code);
         localStorage.setItem(key, JSON.stringify(fresh));
         return fresh;
@@ -1561,9 +1809,7 @@
         roomNode.on("value", (snap) => {
           const val = snap.val();
           if (!val || typeof val !== "object") {
-            const localData = loadRoomData(code);
-            const localTopics = loadRoomTopics(code);
-            pushRoomToCloud(code, localData, localTopics);
+            pushRoomToCloud(code, loadRoomData(code), loadRoomTopics(code));
             return;
           }
 
@@ -1571,12 +1817,11 @@
           try {
             if (val.topics && Array.isArray(val.topics.expense) && Array.isArray(val.topics.income)) {
               const defs = getDefaultTopics(code);
-              const mergedTopics = {
+              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify({
                 expense: val.topics.expense,
                 income: val.topics.income,
                 saving: Array.isArray(val.topics.saving) ? val.topics.saving : [...defs.saving]
-              };
-              localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(mergedTopics));
+              }));
             }
             const cleanRemote = sanitizeRoomPayload(val.data, code);
             if (cleanRemote) {
@@ -1599,19 +1844,13 @@
         if (trimmed) {
           try {
             const parsed = JSON.parse(trimmed);
-            if (parsed && parsed.databaseURL) {
-              cfg = parsed;
-            }
-          } catch (_) {
-            cfg = EMBEDDED_FIREBASE_CONFIG;
-          }
+            if (parsed && parsed.databaseURL) cfg = parsed;
+          } catch (_) {}
         }
-
         try {
           setSyncStatus("syncing", "กำลังเชื่อมต่ออัตโนมัติ...");
           await loadScriptOnce(FB_COMPAT_SDK_URL);
           await loadScriptOnce(FB_DB_SDK_URL);
-
           if (!window.firebase.apps.length) {
             window.firebase.initializeApp(cfg);
           }
@@ -1629,9 +1868,7 @@
         el.textContent = msg;
         el.style.display = "block";
         clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => {
-          el.style.display = "none";
-        }, 1800);
+        window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
       }
 
       function formatBaht(num) {
@@ -1648,11 +1885,11 @@
         if (t.includes("กิน") || t.includes("อาหาร")) {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
         }
+        if (t.includes("หนี้") || t.includes("กู้")) {
+          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+        }
         if (t.includes("เงิน") || t.includes("เบี้ย") || t.includes("Job") || t.includes("โบนัส")) {
           return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>';
-        }
-        if (t.includes("สำรอง") || t.includes("ลงทุน") || t.includes("เก็บ") || t.includes("บ้าน")) {
-          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5c-1.5-1.5-3-1.5-4.5 0L12 7.5 9.5 5C8 3.5 6.5 3.5 5 5s-1.5 3 0 4.5l7 7 7-7c1.5-1.5 1.5-3 0-4.5z"/></svg>';
         }
         return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
       }
@@ -1671,168 +1908,102 @@
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, size, size);
 
-        const glow = ctx.createRadialGradient(256, 275, 30, 256, 275, 210);
-        glow.addColorStop(0, "rgba(163, 184, 153, 0.24)");
-        glow.addColorStop(1, "rgba(163, 184, 153, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(256, 275, 210, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(0, 0, 0, 0.38)";
-        ctx.beginPath();
-        ctx.ellipse(264, 412, 132, 20, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        const coinGrad = ctx.createLinearGradient(215, 72, 298, 165);
-        coinGrad.addColorStop(0, "#ffe08c");
-        coinGrad.addColorStop(1, "#d9923b");
-        ctx.fillStyle = coinGrad;
-        ctx.beginPath();
-        ctx.arc(258, 118, 46, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#fff1bd";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(258, 118, 37, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#5c390c";
-        ctx.font = "bold 46px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("฿", 258, 121);
-
-        ctx.strokeStyle = "#f29cb0";
-        ctx.lineWidth = 12;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(382, 276);
-        ctx.bezierCurveTo(426, 250, 434, 294, 404, 296);
-        ctx.bezierCurveTo(382, 298, 392, 266, 428, 268);
-        ctx.stroke();
-
-        ctx.fillStyle = "#e38c9f";
-        ctx.beginPath();
-        ctx.roundRect(184, 358, 34, 46, 14);
-        ctx.roundRect(306, 358, 34, 46, 14);
-        ctx.fill();
-
-        ctx.fillStyle = "#e38c9f";
-        ctx.beginPath();
-        ctx.moveTo(222, 212);
-        ctx.quadraticCurveTo(242, 160, 266, 206);
-        ctx.closePath();
-        ctx.fill();
-
         const bodyGrad = ctx.createRadialGradient(232, 248, 25, 264, 296, 145);
         bodyGrad.addColorStop(0, "#ffd4de");
-        bodyGrad.addColorStop(0.65, "#f7a8ba");
         bodyGrad.addColorStop(1, "#e5899e");
         ctx.fillStyle = bodyGrad;
         ctx.beginPath();
-        ctx.ellipse(266, 296, 126, 102, 0, 0, Math.PI * 2);
+        ctx.ellipse(256, 275, 130, 106, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = "#3a1e26";
-        ctx.beginPath();
-        ctx.roundRect(222, 198, 74, 11, 5.5);
-        ctx.fill();
-
-        ctx.fillStyle = "#f49eb2";
-        ctx.beginPath();
-        ctx.moveTo(192, 224);
-        ctx.quadraticCurveTo(206, 166, 238, 212);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = "#eb8ea3";
-        ctx.beginPath();
-        ctx.ellipse(142, 304, 32, 28, -0.1, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#8a384b";
-        ctx.beginPath();
-        ctx.ellipse(133, 302, 5.5, 8.5, 0, 0, Math.PI * 2);
-        ctx.ellipse(151, 302, 5.5, 8.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#24161a";
-        ctx.beginPath();
-        ctx.arc(182, 266, 13, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.beginPath();
-        ctx.arc(186, 262, 4.5, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "rgba(255, 110, 145, 0.42)";
-        ctx.beginPath();
-        ctx.ellipse(194, 295, 16, 10, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#8a384b";
-        ctx.lineWidth = 4.5;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.arc(174, 314, 12, 0.2, Math.PI * 0.85);
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(110, 42, 58, 0.72)";
-        ctx.font = "bold 32px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText("฿BC", 282, 308);
+        ctx.fillStyle = "#5c390c";
+        ctx.font = "bold 56px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("฿BC", 256, 278);
 
         const pngDataUrl = canvas.toDataURL("image/png");
         document.getElementById("appleTouchIcon").setAttribute("href", pngDataUrl);
         document.getElementById("faviconIcon").setAttribute("href", pngDataUrl);
       }
 
-      function openDeleteMonthModal(mKey) {
-        pendingDeleteMonth = mKey;
-        document.getElementById("deleteMonthTargetLabel").textContent = mKey;
-        document.getElementById("deleteMonthModal").classList.add("open");
-      }
-
-      function closeDeleteMonthModal() {
-        pendingDeleteMonth = null;
-        document.getElementById("deleteMonthModal").classList.remove("open");
-      }
-
-      function performDeleteMonth(mKey) {
-        if (!mKey) return;
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months || !roomData.months[mKey]) return;
-
-        delete roomData.months[mKey];
-        const remainingKeys = sortMonthKeys(Object.keys(roomData.months));
-
-        if (remainingKeys.length === 0) {
-          roomData.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [] };
-          activeMonth = DEFAULT_MONTH;
-        } else if (activeMonth === mKey) {
-          activeMonth = remainingKeys[remainingKeys.length - 1];
-        }
-
-        roomData.currentMonth = activeMonth;
-        openDrawerId = null;
-        selectedDonutTitle = null;
-        saveRoomData(activeRoom, roomData);
-        renderApp();
-        showToast("ลบเดือน " + mKey + " แล้ว");
-      }
-
       function getTabAccentColor(tabKey) {
         if (tabKey === "expense") return "var(--expense-accent)";
         if (tabKey === "saving") return "var(--saving-accent)";
+        if (tabKey === "debtpay") return "var(--debt-accent)";
         return "var(--sage-main)";
       }
 
       function getTabThaiName(tabKey) {
         if (tabKey === "expense") return "รายจ่าย";
         if (tabKey === "saving") return "เงินเก็บ";
+        if (tabKey === "debtpay") return "โอนตัดหนี้";
         return "รายได้";
+      }
+
+      function renderBudgetProgressBars(roomData, expList) {
+        document.getElementById("budgetMonthTag").textContent = activeMonth;
+        const limits = roomData.budgetLimits || {};
+        const listEl = document.getElementById("budgetProgressList");
+        listEl.innerHTML = "";
+
+        const spentByCat = {};
+        expList.forEach((it) => {
+          const k = String(it.title || "อื่นๆ").trim();
+          spentByCat[k] = (spentByCat[k] || 0) + (Number(it.amount) || 0);
+        });
+
+        const limitEntries = Object.entries(limits).filter(([, limitVal]) => Number(limitVal) > 0);
+        if (limitEntries.length === 0) {
+          document.getElementById("budgetTotalRemaining").textContent = "฿0";
+          listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">กด "ตั้งค่างบประมาณ" ด้านบนเพื่อกำหนดเพดานงบแต่ละหมวด</div>';
+          return;
+        }
+
+        let totalLimitSum = 0;
+        let totalSpentInLimited = 0;
+
+        limitEntries.forEach(([catName, limitRaw]) => {
+          const limit = Number(limitRaw) || 0;
+          const spent = spentByCat[catName] || 0;
+          const rem = limit - spent;
+          totalLimitSum += limit;
+          totalSpentInLimited += spent;
+
+          const rawPct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          const barWidth = Math.min(100, Math.max(0, rawPct));
+          const isOver = spent > limit;
+          const isWarn = !isOver && rawPct >= 80;
+
+          const row = document.createElement("div");
+          row.className = "b-prog-item";
+          row.innerHTML = `
+            <div class="b-prog-top">
+              <span class="b-prog-name">
+                <span style="width:9px;height:9px;border-radius:3px;background:${getFixedColorForTitle(catName)};display:inline-block;"></span>
+                ${escapeHtml(catName)}
+              </span>
+              <span class="b-prog-pct" style="color:${isOver ? "var(--danger-accent)" : (isWarn ? "var(--expense-accent)" : "var(--text-primary)")};">
+                ${rawPct}%
+              </span>
+            </div>
+            <div class="b-track">
+              <div class="b-fill ${isOver ? "over" : (isWarn ? "warn" : "")}" style="width:${barWidth}%;"></div>
+            </div>
+            <div class="b-prog-bottom">
+              <span>งบ ${formatBaht(limit)} • ใช้ไป <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(spent)}</strong></span>
+              <span style="color:${rem < 0 ? "var(--danger-accent)" : "var(--text-primary)"};font-weight:700;">
+                ${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}
+              </span>
+            </div>
+          `;
+          listEl.appendChild(row);
+        });
+
+        const totalRem = totalLimitSum - totalSpentInLimited;
+        const bigEl = document.getElementById("budgetTotalRemaining");
+        bigEl.textContent = formatBaht(totalRem);
+        bigEl.className = "budget-rem-big " + (totalRem < 0 ? "val-neg" : "val-net");
       }
 
       function renderApp() {
@@ -1869,14 +2040,14 @@
           const delBtn = document.createElement("button");
           delBtn.type = "button";
           delBtn.className = "m-del-btn";
-          delBtn.title = "ลบเดือน " + mKey;
           delBtn.textContent = "×";
           delBtn.onclick = (e) => {
             e.stopPropagation();
-            openDeleteMonthModal(mKey);
+            pendingDeleteMonth = mKey;
+            document.getElementById("deleteMonthTargetLabel").textContent = mKey;
+            document.getElementById("deleteMonthModal").classList.add("open");
           };
           chip.appendChild(delBtn);
-
           monthsBar.appendChild(chip);
         });
 
@@ -1898,22 +2069,28 @@
         };
         monthsBar.appendChild(addMonthBtn);
 
-        const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [] };
+        const mObj = roomData.months[activeMonth] || { expense: [], income: [], saving: [], debtpay: [] };
         const expList = Array.isArray(mObj.expense) ? mObj.expense : [];
         const incList = Array.isArray(mObj.income) ? mObj.income : [];
         const savList = Array.isArray(mObj.saving) ? mObj.saving : [];
+        const debtPayList = Array.isArray(mObj.debtpay) ? mObj.debtpay : [];
 
         const totalExp = expList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalInc = incList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
         const totalSav = savList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
-        const net = totalInc - totalExp - totalSav;
+        const totalDebtPaid = debtPayList.reduce((acc, it) => acc + (Number(it.amount) || 0), 0);
+        const net = totalInc - totalExp - totalSav - totalDebtPaid;
 
         document.getElementById("sumIncome").textContent = formatBaht(totalInc);
         document.getElementById("sumExpense").textContent = formatBaht(totalExp);
         document.getElementById("sumSaving").textContent = formatBaht(totalSav);
+        document.getElementById("sumDebtPaid").textContent = formatBaht(totalDebtPaid);
+
         const netEl = document.getElementById("sumNet");
         netEl.textContent = formatBaht(net);
         netEl.className = "sum-val " + (net < 0 ? "val-neg" : "val-net");
+
+        renderBudgetProgressBars(roomData, expList);
 
         document.getElementById("tabExpTitle").textContent = `รายจ่าย (${expList.length})`;
         document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
@@ -1921,16 +2098,18 @@
         document.getElementById("tabIncSub").textContent = formatBaht(totalInc);
         document.getElementById("tabSavTitle").textContent = `เงินเก็บ (${savList.length})`;
         document.getElementById("tabSavSub").textContent = formatBaht(totalSav);
+        document.getElementById("tabDebtTitle").textContent = `ตัดหนี้ (${debtPayList.length})`;
+        document.getElementById("tabDebtSub").textContent = formatBaht(totalDebtPaid);
 
-        const expTabBtn = document.getElementById("tabExpenseBtn");
-        const incTabBtn = document.getElementById("tabIncomeBtn");
-        const savTabBtn = document.getElementById("tabSavingBtn");
-        expTabBtn.className = "seg-btn" + (activeTab === "expense" ? " active-exp" : "");
-        incTabBtn.className = "seg-btn" + (activeTab === "income" ? " active-inc" : "");
-        savTabBtn.className = "seg-btn" + (activeTab === "saving" ? " active-sav" : "");
+        document.getElementById("tabExpenseBtn").className = "seg-btn" + (activeTab === "expense" ? " active-exp" : "");
+        document.getElementById("tabIncomeBtn").className = "seg-btn" + (activeTab === "income" ? " active-inc" : "");
+        document.getElementById("tabSavingBtn").className = "seg-btn" + (activeTab === "saving" ? " active-sav" : "");
+        document.getElementById("tabDebtpayBtn").className = "seg-btn" + (activeTab === "debtpay" ? " active-debt" : "");
 
-        const currentList = activeTab === "expense" ? expList : (activeTab === "saving" ? savList : incList);
-        const currentTotal = activeTab === "expense" ? totalExp : (activeTab === "saving" ? totalSav : totalInc);
+        const mapLists = { expense: expList, income: incList, saving: savList, debtpay: debtPayList };
+        const mapTotals = { expense: totalExp, income: totalInc, saving: totalSav, debtpay: totalDebtPaid };
+        const currentList = mapLists[activeTab] || expList;
+        const currentTotal = mapTotals[activeTab] || 0;
 
         renderDonut(currentList, currentTotal);
 
@@ -1940,6 +2119,7 @@
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
         renderItemList(currentList, roomData);
+        renderDebtAccounts(roomData);
         renderOverview(roomData);
       }
 
@@ -1950,7 +2130,6 @@
 
         const svg = document.getElementById("donutSvg");
         const legend = document.getElementById("donutLegend");
-        const hintEl = document.getElementById("donutHint");
         const centerLbl = document.getElementById("donutCenterLbl");
         const centerVal = document.getElementById("donutCenterVal");
         const centerCnt = document.getElementById("donutCenterCnt");
@@ -1958,7 +2137,7 @@
         svg.innerHTML = "";
         legend.innerHTML = "";
 
-        const cx = 98, cy = 98, r = 68, strokeW = 24;
+        const cx = 95, cy = 95, r = 66, strokeW = 22;
         const circumference = 2 * Math.PI * r;
 
         const baseCircle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -1968,13 +2147,6 @@
         baseCircle.setAttribute("fill", "none");
         baseCircle.setAttribute("stroke", "#1d231d");
         baseCircle.setAttribute("stroke-width", strokeW);
-        baseCircle.style.cursor = "pointer";
-        baseCircle.onclick = () => {
-          if (selectedDonutTitle) {
-            selectedDonutTitle = null;
-            renderDonut(list, total);
-          }
-        };
         svg.appendChild(baseCircle);
 
         if (total <= 0 || list.length === 0) {
@@ -1983,19 +2155,14 @@
           centerLbl.style.color = "var(--text-secondary)";
           centerVal.textContent = formatBaht(0);
           centerCnt.textContent = "0 รายการ";
-          hintEl.style.display = "none";
           legend.innerHTML = '<div class="empty-msg">ยังไม่มีรายการในหมวดนี้</div>';
           return;
         }
 
-        hintEl.style.display = "block";
-
         const groupedMap = {};
         list.forEach((item) => {
           const key = item.title || "อื่นๆ";
-          if (!groupedMap[key]) {
-            groupedMap[key] = { amount: 0, count: 0 };
-          }
+          if (!groupedMap[key]) groupedMap[key] = { amount: 0, count: 0 };
           groupedMap[key].amount += (Number(item.amount) || 0);
           groupedMap[key].count += 1;
         });
@@ -2009,26 +2176,20 @@
           }))
           .sort((a, b) => b.amount - a.amount);
 
-        const activeEntry = selectedDonutTitle
-          ? sorted.find((x) => x.title === selectedDonutTitle) || null
-          : null;
-        if (!activeEntry) {
-          selectedDonutTitle = null;
-        }
+        const activeEntry = selectedDonutTitle ? sorted.find((x) => x.title === selectedDonutTitle) || null : null;
+        if (!activeEntry) selectedDonutTitle = null;
 
         if (activeEntry) {
           const pctStr = ((activeEntry.amount / total) * 100).toFixed(1);
           centerLbl.textContent = activeEntry.title;
           centerLbl.style.color = activeEntry.color;
           centerVal.textContent = formatBaht(activeEntry.amount);
-          centerCnt.textContent = `${pctStr}% (${activeEntry.count} รายการ)`;
-          hintEl.textContent = `กำลังดู: ${activeEntry.title} • แตะซ้ำเพื่อดูทั้งหมด`;
+          centerCnt.textContent = `${pctStr}% (${activeEntry.count})`;
         } else {
           centerLbl.textContent = `รวม${labelText}`;
           centerLbl.style.color = "var(--text-secondary)";
           centerVal.textContent = formatBaht(total);
           centerCnt.textContent = `${list.length} รายการ`;
-          hintEl.textContent = "แตะที่สีบนวงกลมหรือรายการเพื่อดูรายละเอียด";
         }
 
         let offset = 0;
@@ -2046,30 +2207,22 @@
           seg.setAttribute("r", r);
           seg.setAttribute("fill", "none");
           seg.setAttribute("stroke", color);
-          seg.setAttribute("stroke-width", isSelected ? strokeW + 7 : strokeW);
+          seg.setAttribute("stroke-width", isSelected ? strokeW + 6 : strokeW);
           seg.setAttribute("stroke-dasharray", `${dash} ${circumference}`);
           seg.setAttribute("stroke-dashoffset", -offset);
           seg.setAttribute("transform", `rotate(-90 ${cx} ${cy})`);
           seg.style.opacity = hasSelection && !isSelected ? "0.35" : "1";
-          if (isSelected) {
-            seg.style.filter = `drop-shadow(0 0 8px ${color})`;
-          }
-
           seg.onclick = (e) => {
             e.stopPropagation();
             selectedDonutTitle = isSelected ? null : entry.title;
             renderDonut(list, total);
           };
-
           svg.appendChild(seg);
           offset += dash;
 
           const pct = (fraction * 100).toFixed(1);
           const row = document.createElement("div");
           row.className = "legend-row" + (isSelected ? " active" : "");
-          if (isSelected) {
-            row.style.borderColor = color;
-          }
           row.innerHTML = `
             <div class="legend-left">
               <span class="legend-dot" style="background:${color};"></span>
@@ -2096,9 +2249,12 @@
           return;
         }
 
+        const sortedItems = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
         const accentColor = getTabAccentColor(activeTab);
-        list.forEach((item) => {
+
+        sortedItems.forEach((item) => {
           const itemFixedColor = getFixedColorForTitle(item.title);
+          const dateBadge = item.date ? `<span class="date-tag">${formatShortDate(item.date)}</span>` : "";
           const card = document.createElement("div");
           card.className = "item-card";
 
@@ -2109,12 +2265,10 @@
               <div class="item-icon" style="color:${itemFixedColor};border-color:${itemFixedColor}44;">${getTopicSvg(item.title)}</div>
               <div style="min-width:0;">
                 <div class="item-name">${escapeHtml(item.title)}</div>
-                ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ""}
+                <div class="item-note">${dateBadge}${escapeHtml(item.note || "")}</div>
               </div>
             </div>
-            <div class="item-amt" style="color:${accentColor};">
-              ${formatBaht(item.amount)}
-            </div>
+            <div class="item-amt" style="color:${accentColor};">${formatBaht(item.amount)}</div>
           `;
           main.onclick = () => {
             openDrawerId = openDrawerId === item.id ? null : item.id;
@@ -2135,9 +2289,15 @@
                 <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
               </div>
             </div>
-            <div>
-              <label class="field-label">โน้ต</label>
-              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" placeholder="รายละเอียดเพิ่มเติม" style="padding:8px 10px;font-size:14px;" />
+            <div class="row-2">
+              <div>
+                <label class="field-label">วันที่</label>
+                <input type="date" class="input-box mono edit-date" value="${escapeAttr(item.date || "")}" style="padding:8px 10px;font-size:13px;" />
+              </div>
+              <div>
+                <label class="field-label">โน้ต</label>
+                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:14px;" />
+              </div>
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
@@ -2146,9 +2306,21 @@
           `;
 
           drawer.querySelector(".save-edit-btn").onclick = () => {
+            const oldAmt = Number(item.amount) || 0;
+            const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
             item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
-            item.amount = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+            item.amount = newAmt;
+            item.date = drawer.querySelector(".edit-date").value;
             item.note = drawer.querySelector(".edit-note").value.trim();
+
+            if (activeTab === "debtpay" && item.debtAccountId) {
+              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+              if (debtObj) {
+                const diff = newAmt - oldAmt;
+                debtObj.balance = Math.max(0, debtObj.balance - diff);
+              }
+            }
+
             openDrawerId = null;
             saveRoomData(activeRoom, roomData);
             renderApp();
@@ -2156,6 +2328,12 @@
           };
 
           drawer.querySelector(".del-item-btn").onclick = () => {
+            if (activeTab === "debtpay" && item.debtAccountId) {
+              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+              if (debtObj) {
+                debtObj.balance += (Number(item.amount) || 0);
+              }
+            }
             const arr = roomData.months[activeMonth][activeTab];
             const idx = arr.findIndex((x) => x.id === item.id);
             if (idx !== -1) arr.splice(idx, 1);
@@ -2167,6 +2345,52 @@
 
           card.appendChild(drawer);
           container.appendChild(card);
+        });
+      }
+
+      function renderDebtAccounts(roomData) {
+        const debts = Array.isArray(roomData.debtAccounts) ? roomData.debtAccounts : [];
+        const totalBalance = debts.reduce((s, d) => s + (Number(d.balance) || 0), 0);
+        document.getElementById("totalDebtBalance").textContent = formatBaht(totalBalance);
+
+        const listEl = document.getElementById("debtAccountsList");
+        listEl.innerHTML = "";
+        if (debts.length === 0) {
+          listEl.innerHTML = '<div class="empty-msg">ยังไม่มีรายการหนี้สิน กด "+ เพิ่มก้อนหนี้" ด้านบนได้เลยครับ</div>';
+          return;
+        }
+
+        debts.forEach((d) => {
+          const card = document.createElement("div");
+          card.className = "debt-row-card";
+          card.innerHTML = `
+            <div class="debt-row-top">
+              <div>
+                <div class="item-name">${escapeHtml(d.name)}</div>
+                ${d.note ? `<div class="item-note">${escapeHtml(d.note)}</div>` : ""}
+              </div>
+              <div class="item-amt val-debt" style="font-size:16px;">${formatBaht(d.balance)}</div>
+            </div>
+            <div class="debt-actions-row">
+              <button type="button" class="btn-ghost edit-debt-btn" style="padding:5px 9px;font-size:11px;">แก้ไขยอด</button>
+              <button type="button" class="btn-debt pay-this-debt-btn" style="padding:5px 10px;font-size:11px;">โอนตัดยอดนี้</button>
+            </div>
+          `;
+
+          card.querySelector(".edit-debt-btn").onclick = () => {
+            document.getElementById("debtAccModalTitle").textContent = "แก้ไขรายการหนี้สิน";
+            document.getElementById("editDebtAccId").value = d.id;
+            document.getElementById("debtAccNameInput").value = d.name;
+            document.getElementById("debtAccBalanceInput").value = d.balance;
+            document.getElementById("debtAccNoteInput").value = d.note || "";
+            document.getElementById("debtAccountModal").classList.add("open");
+          };
+
+          card.querySelector(".pay-this-debt-btn").onclick = () => {
+            openAddItemModalWithMode("debtpay", d.id);
+          };
+
+          listEl.appendChild(card);
         });
       }
 
@@ -2184,55 +2408,49 @@
           const grp = getMonthYearGroup(mKey);
           if (!yearGroupsMap[grp.label]) {
             yearGroupsMap[grp.label] = {
-              yearNum: grp.yearNum,
-              label: grp.label,
-              months: [],
-              totalInc: 0,
-              totalExp: 0,
-              totalSav: 0
+              yearNum: grp.yearNum, label: grp.label, months: [],
+              totalInc: 0, totalExp: 0, totalSav: 0, totalDebt: 0
             };
           }
-          const m = roomData.months[mKey] || { expense: [], income: [], saving: [] };
+          const m = roomData.months[mKey] || { expense: [], income: [], saving: [], debtpay: [] };
           const inc = (m.income || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const exp = (m.expense || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
           const sav = (m.saving || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const net = inc - exp - sav;
+          const debt = (m.debtpay || []).reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const net = inc - exp - sav - debt;
 
-          yearGroupsMap[grp.label].months.push({ mKey, inc, exp, sav, net });
+          yearGroupsMap[grp.label].months.push({ mKey, inc, exp, sav, debt, net });
           yearGroupsMap[grp.label].totalInc += inc;
           yearGroupsMap[grp.label].totalExp += exp;
           yearGroupsMap[grp.label].totalSav += sav;
+          yearGroupsMap[grp.label].totalDebt += debt;
         });
 
-        const yearGroups = Object.values(yearGroupsMap).sort((a, b) => b.yearNum - a.yearNum);
-
-        yearGroups.forEach((yg) => {
-          const yearNet = yg.totalInc - yg.totalExp - yg.totalSav;
+        Object.values(yearGroupsMap).sort((a, b) => b.yearNum - a.yearNum).forEach((yg) => {
+          const yearNet = yg.totalInc - yg.totalExp - yg.totalSav - yg.totalDebt;
           const sectionCard = document.createElement("div");
           sectionCard.className = "card";
-
           sectionCard.innerHTML = `
             <div class="sec-head" style="margin-bottom:8px;">
               <span class="sec-title" style="font-size:15px;">สรุป${escapeHtml(yg.label)}</span>
               <span class="sec-meta">${yg.months.length} เดือน</span>
             </div>
             <div class="year-summary-box">
-              <div style="font-size:11px;color:var(--text-secondary);">ยอดรวมทั้ง${escapeHtml(yg.label)}</div>
               <div class="year-grid-4">
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">ได้ทั้งปี (รายรับ)</div>
+                  <div class="year-stat-lbl">รายรับทั้งปี</div>
                   <div class="year-stat-num val-inc">${formatBaht(yg.totalInc)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">จ่ายทั้งปี (รายจ่าย)</div>
+                  <div class="year-stat-lbl">รายจ่ายทั้งปี</div>
                   <div class="year-stat-num val-exp">${formatBaht(yg.totalExp)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">เก็บทั้งปี (เงินเก็บ)</div>
-                  <div class="year-stat-num val-sav">${formatBaht(yg.totalSav)}</div>
+                  <div class="year-stat-lbl">ตัดหนี้ & เงินเก็บ</div>
+                  <div class="year-stat-num val-debt">${formatBaht(yg.totalDebt + yg.totalSav)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">คงเหลือสุทธิทั้งปี</div>
+                  <div class="year-stat-lbl">คงเหลือสุทธิ</div>
                   <div class="year-stat-num ${yearNet < 0 ? "val-neg" : "val-net"}">${formatBaht(yearNet)}</div>
                 </div>
               </div>
@@ -2246,23 +2464,20 @@
             row.className = "item-card";
             row.style.cursor = "pointer";
             row.innerHTML = `
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
                 <strong class="mono" style="font-size:14px;">${escapeHtml(item.mKey)}</strong>
                 <span class="mono" style="font-weight:700;color:${item.net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(item.net)}</span>
               </div>
-              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);">
+              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary);">
                 <span>ได้: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></span>
                 <span>จ่าย: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></span>
+                <span>หนี้: <strong class="mono val-debt">${formatBaht(item.debt)}</strong></span>
                 <span>เก็บ: <strong class="mono val-sav">${formatBaht(item.sav)}</strong></span>
               </div>
             `;
             row.onclick = () => {
               activeMonth = item.mKey;
-              selectedDonutTitle = null;
-              document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-              document.querySelector('.nav-btn[data-view="viewMonthly"]').classList.add("active");
-              document.querySelectorAll(".view-pane").forEach((p) => p.classList.remove("active"));
-              document.getElementById("viewMonthly").classList.add("active");
+              switchViewPane("viewMonthly");
               renderApp();
             };
             monthsContainer.appendChild(row);
@@ -2274,17 +2489,17 @@
 
       function renderTopicChips() {
         const topicsObj = loadRoomTopics(activeRoom);
-        const list = topicsObj[activeTab] || [];
+        const list = topicsObj[modalMode] || topicsObj.expense || [];
         const wrap = document.getElementById("topicChipsWrap");
         wrap.innerHTML = "";
         list.forEach((topic) => {
           const fixedCol = getFixedColorForTitle(topic);
           const chip = document.createElement("div");
           chip.className = "topic-chip";
-          chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${fixedCol};display:inline-block;"></span><span>${escapeHtml(topic)}</span><span class="chip-del" title="ลบปุ่มนี้">✕</span>`;
+          chip.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${fixedCol};display:inline-block;"></span><span>${escapeHtml(topic)}</span><span class="chip-del">✕</span>`;
           chip.onclick = (e) => {
             if (e.target.classList.contains("chip-del")) {
-              topicsObj[activeTab] = list.filter((x) => x !== topic);
+              topicsObj[modalMode] = list.filter((x) => x !== topic);
               saveRoomTopics(activeRoom, topicsObj);
               renderTopicChips();
               return;
@@ -2297,112 +2512,118 @@
         });
       }
 
+      function syncModalModeUI(preselectDebtId) {
+        document.querySelectorAll(".modal-mode-btn").forEach((btn) => {
+          const m = btn.getAttribute("data-mode");
+          if (m === modalMode) {
+            btn.style.borderColor = "var(--sage-main)";
+            btn.style.background = "var(--sage-soft)";
+            btn.style.color = "var(--text-primary)";
+          } else {
+            btn.style.borderColor = "var(--border-subtle)";
+            btn.style.background = "var(--bg-elevated)";
+            btn.style.color = "var(--text-secondary)";
+          }
+        });
+
+        const normalSec = document.getElementById("normalTopicSection");
+        const debtSec = document.getElementById("debtTransferSection");
+        const saveBtn = document.getElementById("saveNewItemBtn");
+
+        if (modalMode === "debtpay") {
+          document.getElementById("addModalTitle").textContent = "โอนเงินไปตัดหนี้";
+          normalSec.style.display = "none";
+          debtSec.style.display = "block";
+          saveBtn.className = "btn-debt";
+          saveBtn.textContent = "ยืนยันโอนตัดหนี้";
+
+          const roomData = loadRoomData(activeRoom);
+          const sel = document.getElementById("targetDebtSelect");
+          sel.innerHTML = "";
+          const debts = roomData.debtAccounts || [];
+          if (debts.length === 0) {
+            sel.innerHTML = '<option value="">-- ยังไม่มีก้อนหนี้ (ไปเพิ่มในแท็บหนี้สินก่อน) --</option>';
+            document.getElementById("selectedDebtBalanceHint").textContent = "";
+          } else {
+            debts.forEach((d) => {
+              const opt = document.createElement("option");
+              opt.value = d.id;
+              opt.textContent = `${d.name} (คงเหลือ ${formatBaht(d.balance)})`;
+              sel.appendChild(opt);
+            });
+            if (preselectDebtId) sel.value = preselectDebtId;
+            const updateHint = () => {
+              const found = debts.find((x) => x.id === sel.value);
+              document.getElementById("selectedDebtBalanceHint").textContent = found
+                ? `ยอดหนี้ปัจจุบัน: ${formatBaht(found.balance)} (โอนแล้วจะถูกหักลดทันที)`
+                : "";
+            };
+            sel.onchange = updateHint;
+            updateHint();
+          }
+        } else {
+          document.getElementById("addModalTitle").textContent = "เพิ่มรายการ" + getTabThaiName(modalMode);
+          normalSec.style.display = "block";
+          debtSec.style.display = "none";
+          saveBtn.className = "btn-sage";
+          saveBtn.textContent = "บันทึกรายการ";
+          renderTopicChips();
+        }
+      }
+
+      function openAddItemModalWithMode(mode, preselectDebtId) {
+        modalMode = mode || activeTab || "expense";
+        document.getElementById("itemTitleInput").value = "";
+        document.getElementById("itemAmountInput").value = "";
+        document.getElementById("itemNoteInput").value = "";
+        document.getElementById("itemDateInput").value = getTodayISO();
+        syncModalModeUI(preselectDebtId);
+        document.getElementById("addItemModal").classList.add("open");
+      }
+
+      function switchViewPane(targetId) {
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          b.classList.toggle("active", b.getAttribute("data-view") === targetId);
+        });
+        document.querySelectorAll(".view-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === targetId);
+        });
+      }
+
       function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
+      function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
 
-      function escapeAttr(str) {
-        return escapeHtml(str).replace(/'/g, "&#39;");
-      }
-
+      // Event Bindings
       document.getElementById("peekRoomBadgeBtn").onclick = () => {
         isRoomNameRevealed = !isRoomNameRevealed;
         updateRoomBadgeText();
       };
 
-      document.getElementById("confirmDeleteMonthBtn").onclick = () => {
-        const target = pendingDeleteMonth;
-        closeDeleteMonthModal();
-        performDeleteMonth(target);
-      };
+      document.getElementById("tabExpenseBtn").onclick = () => { activeTab = "expense"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+      document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+      document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+      document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
 
-      document.getElementById("cancelDeleteMonthBtn").onclick = closeDeleteMonthModal;
-      document.getElementById("cancelDeleteMonthXBtn").onclick = closeDeleteMonthModal;
+      document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
+      document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
+      document.getElementById("closeAddModalBtn").onclick = () => document.getElementById("addItemModal").classList.remove("open");
 
-      document.getElementById("tabExpenseBtn").onclick = () => {
-        activeTab = "expense";
-        openDrawerId = null;
-        selectedDonutTitle = null;
-        renderApp();
-      };
-
-      document.getElementById("tabIncomeBtn").onclick = () => {
-        activeTab = "income";
-        openDrawerId = null;
-        selectedDonutTitle = null;
-        renderApp();
-      };
-
-      document.getElementById("tabSavingBtn").onclick = () => {
-        activeTab = "saving";
-        openDrawerId = null;
-        selectedDonutTitle = null;
-        renderApp();
-      };
-
-      document.getElementById("closeAddMonthBtn").onclick = () => {
-        document.getElementById("addMonthPanel").style.display = "none";
-      };
-
-      document.getElementById("confirmAddMonthBtn").onclick = () => {
-        const rawName = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
-        if (!rawName) {
-          showToast("กรุณากรอกชื่อเดือน");
-          return;
-        }
-        const name = normalizeMonthKey(rawName);
-        const roomData = loadRoomData(activeRoom);
-        if (roomData.months[name]) {
-          activeMonth = name;
-          selectedDonutTitle = null;
-          document.getElementById("addMonthPanel").style.display = "none";
-          renderApp();
-          return;
-        }
-        const cloneFrom = document.getElementById("cloneMonthSelect").value;
-        if (cloneFrom && roomData.months[cloneFrom]) {
-          const src = roomData.months[cloneFrom];
-          roomData.months[name] = {
-            expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + Date.now() + "_" + i })),
-            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i })),
-            saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + Date.now() + "_" + i }))
-          };
-        } else {
-          roomData.months[name] = { expense: [], income: [], saving: [] };
-        }
-        activeMonth = name;
-        selectedDonutTitle = null;
-        document.getElementById("newMonthInput").value = "";
-        document.getElementById("addMonthPanel").style.display = "none";
-        saveRoomData(activeRoom, roomData);
-        renderApp();
-        showToast("สร้างเดือน " + name + " แล้ว");
-      };
-
-      document.getElementById("openAddDrawerBtn").onclick = () => {
-        document.getElementById("addModalTitle").textContent = "เพิ่มรายการ" + getTabThaiName(activeTab);
-        document.getElementById("itemTitleInput").value = "";
-        document.getElementById("itemAmountInput").value = "";
-        document.getElementById("itemNoteInput").value = "";
-        renderTopicChips();
-        document.getElementById("addItemModal").classList.add("open");
-      };
-
-      document.getElementById("closeAddModalBtn").onclick = () => {
-        document.getElementById("addItemModal").classList.remove("open");
-      };
+      document.querySelectorAll(".modal-mode-btn").forEach((btn) => {
+        btn.onclick = () => {
+          modalMode = btn.getAttribute("data-mode");
+          syncModalModeUI();
+        };
+      });
 
       document.getElementById("addCustomChipBtn").onclick = () => {
         const val = document.getElementById("newChipInput").value.trim();
         if (!val) return;
         const topicsObj = loadRoomTopics(activeRoom);
-        if (!Array.isArray(topicsObj[activeTab])) topicsObj[activeTab] = [];
-        if (!topicsObj[activeTab].includes(val)) {
-          topicsObj[activeTab].push(val);
+        if (!Array.isArray(topicsObj[modalMode])) topicsObj[modalMode] = [];
+        if (!topicsObj[modalMode].includes(val)) {
+          topicsObj[modalMode].push(val);
           saveRoomTopics(activeRoom, topicsObj);
           renderTopicChips();
         }
@@ -2411,86 +2632,241 @@
       };
 
       document.getElementById("saveNewItemBtn").onclick = () => {
-        const title = document.getElementById("itemTitleInput").value.trim();
         const amount = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
+        const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
         const note = document.getElementById("itemNoteInput").value.trim();
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months[activeMonth]) {
+          roomData.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
+        }
+
+        if (modalMode === "debtpay") {
+          const debtId = document.getElementById("targetDebtSelect").value;
+          const debtObj = (roomData.debtAccounts || []).find((d) => d.id === debtId);
+          if (!debtObj) {
+            showToast("กรุณาเลือกก้อนหนี้ที่จะตัดยอด");
+            return;
+          }
+          if (amount <= 0) {
+            showToast("กรุณากรอกจำนวนเงินที่โอนตัดหนี้");
+            return;
+          }
+          debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - amount);
+          if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
+          roomData.months[activeMonth].debtpay.push({
+            id: "dp_" + Date.now(),
+            title: "ตัดหนี้: " + debtObj.name,
+            amount,
+            note,
+            date: dateVal,
+            debtAccountId: debtObj.id
+          });
+          activeTab = "debtpay";
+          saveRoomData(activeRoom, roomData);
+          document.getElementById("addItemModal").classList.remove("open");
+          renderApp();
+          showToast(`ตัดยอด ${debtObj.name} ลง ${formatBaht(amount)} แล้ว`);
+          return;
+        }
+
+        const title = document.getElementById("itemTitleInput").value.trim();
         if (!title) {
           showToast("กรุณาเลือกหรือกรอกชื่อรายการ");
           return;
         }
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[activeMonth]) {
-          roomData.months[activeMonth] = { expense: [], income: [], saving: [] };
+        if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
+          roomData.months[activeMonth][modalMode] = [];
         }
-        if (!Array.isArray(roomData.months[activeMonth][activeTab])) {
-          roomData.months[activeMonth][activeTab] = [];
-        }
-        const prefix = activeTab === "expense" ? "e_" : (activeTab === "saving" ? "s_" : "i_");
-        roomData.months[activeMonth][activeTab].push({
+        const prefix = modalMode === "expense" ? "e_" : (modalMode === "saving" ? "s_" : "i_");
+        roomData.months[activeMonth][modalMode].push({
           id: prefix + Date.now(),
           title,
           amount,
-          note
+          note,
+          date: dateVal
         });
+        activeTab = modalMode;
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
         showToast("บันทึกรายการแล้ว");
       };
 
+      // Budget Limits Modal
+      document.getElementById("openBudgetLimitModalBtn").onclick = () => {
+        const roomData = loadRoomData(activeRoom);
+        const topics = loadRoomTopics(activeRoom).expense || DEFAULT_EXPENSE_TOPICS;
+        const limits = roomData.budgetLimits || {};
+        const allCats = Array.from(new Set([...Object.keys(limits), ...topics]));
+
+        const formList = document.getElementById("budgetLimitsFormList");
+        formList.innerHTML = "";
+        allCats.forEach((cat) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-elevated);padding:8px 10px;border-radius:11px;border:1px solid var(--border-subtle);";
+          row.innerHTML = `
+            <span style="font-size:13px;font-weight:600;">${escapeHtml(cat)}</span>
+            <input type="number" inputmode="decimal" class="input-box mono budget-limit-inp" data-cat="${escapeAttr(cat)}" value="${Number(limits[cat]) || 0}" style="width:130px;padding:7px 10px;font-size:14px;text-align:right;" />
+          `;
+          formList.appendChild(row);
+        });
+        document.getElementById("budgetLimitModal").classList.add("open");
+      };
+
+      document.getElementById("closeBudgetLimitModalBtn").onclick = () => {
+        document.getElementById("budgetLimitModal").classList.remove("open");
+      };
+
+      document.getElementById("saveBudgetLimitsBtn").onclick = () => {
+        const roomData = loadRoomData(activeRoom);
+        const newLimits = {};
+        document.querySelectorAll(".budget-limit-inp").forEach((inp) => {
+          const cat = inp.getAttribute("data-cat");
+          const val = Math.max(0, Number(inp.value) || 0);
+          if (val > 0) newLimits[cat] = val;
+        });
+        roomData.budgetLimits = newLimits;
+        saveRoomData(activeRoom, roomData);
+        document.getElementById("budgetLimitModal").classList.remove("open");
+        renderApp();
+        showToast("บันทึกเพดานงบประมาณแล้ว");
+      };
+
+      // Debt Account Modal
+      document.getElementById("openAddDebtAccountBtn").onclick = () => {
+        document.getElementById("debtAccModalTitle").textContent = "เพิ่มรายการหนี้สิน";
+        document.getElementById("editDebtAccId").value = "";
+        document.getElementById("debtAccNameInput").value = "";
+        document.getElementById("debtAccBalanceInput").value = "";
+        document.getElementById("debtAccNoteInput").value = "";
+        document.getElementById("debtAccountModal").classList.add("open");
+      };
+
+      document.getElementById("closeDebtAccModalBtn").onclick = () => {
+        document.getElementById("debtAccountModal").classList.remove("open");
+      };
+
+      document.getElementById("saveDebtAccBtn").onclick = () => {
+        const name = document.getElementById("debtAccNameInput").value.trim();
+        const balance = Math.max(0, Number(document.getElementById("debtAccBalanceInput").value) || 0);
+        const note = document.getElementById("debtAccNoteInput").value.trim();
+        const editId = document.getElementById("editDebtAccId").value;
+        if (!name) {
+          showToast("กรุณากรอกชื่อรายการหนี้");
+          return;
+        }
+        const roomData = loadRoomData(activeRoom);
+        if (!Array.isArray(roomData.debtAccounts)) roomData.debtAccounts = [];
+
+        if (editId) {
+          const target = roomData.debtAccounts.find((d) => d.id === editId);
+          if (target) {
+            target.name = name;
+            target.balance = balance;
+            target.note = note;
+          }
+        } else {
+          roomData.debtAccounts.push({
+            id: "debt_" + Date.now(),
+            name,
+            balance,
+            note
+          });
+        }
+        saveRoomData(activeRoom, roomData);
+        document.getElementById("debtAccountModal").classList.remove("open");
+        renderApp();
+        showToast("บันทึกข้อมูลหนี้สินแล้ว");
+      };
+
+      // Month Management
+      document.getElementById("closeAddMonthBtn").onclick = () => {
+        document.getElementById("addMonthPanel").style.display = "none";
+      };
+
+      document.getElementById("confirmAddMonthBtn").onclick = () => {
+        const rawName = document.getElementById("newMonthInput").value.trim().replace(/\s+/g, "");
+        if (!rawName) return;
+        const name = normalizeMonthKey(rawName);
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months[name]) {
+          const cloneFrom = document.getElementById("cloneMonthSelect").value;
+          if (cloneFrom && roomData.months[cloneFrom]) {
+            const src = roomData.months[cloneFrom];
+            roomData.months[name] = {
+              expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + Date.now() + "_" + i })),
+              income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + Date.now() + "_" + i })),
+              saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + Date.now() + "_" + i })),
+              debtpay: []
+            };
+          } else {
+            roomData.months[name] = { expense: [], income: [], saving: [], debtpay: [] };
+          }
+        }
+        activeMonth = name;
+        document.getElementById("newMonthInput").value = "";
+        document.getElementById("addMonthPanel").style.display = "none";
+        saveRoomData(activeRoom, roomData);
+        renderApp();
+        showToast("สร้างเดือน " + name + " แล้ว");
+      };
+
+      document.getElementById("confirmDeleteMonthBtn").onclick = () => {
+        if (!pendingDeleteMonth) return;
+        const roomData = loadRoomData(activeRoom);
+        delete roomData.months[pendingDeleteMonth];
+        const remKeys = sortMonthKeys(Object.keys(roomData.months));
+        if (remKeys.length === 0) {
+          roomData.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [], debtpay: [] };
+          activeMonth = DEFAULT_MONTH;
+        } else {
+          activeMonth = remKeys[remKeys.length - 1];
+        }
+        roomData.currentMonth = activeMonth;
+        pendingDeleteMonth = null;
+        document.getElementById("deleteMonthModal").classList.remove("open");
+        saveRoomData(activeRoom, roomData);
+        renderApp();
+        showToast("ลบเดือนเรียบร้อย");
+      };
+      document.getElementById("cancelDeleteMonthBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
+      document.getElementById("cancelDeleteMonthXBtn").onclick = () => document.getElementById("deleteMonthModal").classList.remove("open");
+
+      // Room Code Modal
       const roomCodeInput = document.getElementById("roomCodeInput");
       const toggleRoomSecretBtn = document.getElementById("toggleRoomSecretBtn");
-
       document.getElementById("openRoomBtn").onclick = () => {
         roomCodeInput.value = "";
         roomCodeInput.type = "password";
         toggleRoomSecretBtn.textContent = "ดู";
         document.getElementById("roomModal").classList.add("open");
-        setTimeout(() => roomCodeInput.focus(), 60);
       };
-
-      document.getElementById("closeRoomModalBtn").onclick = () => {
-        roomCodeInput.value = "";
-        document.getElementById("roomModal").classList.remove("open");
-      };
-
+      document.getElementById("closeRoomModalBtn").onclick = () => document.getElementById("roomModal").classList.remove("open");
       toggleRoomSecretBtn.onclick = () => {
         const isHidden = roomCodeInput.type === "password";
         roomCodeInput.type = isHidden ? "text" : "password";
         toggleRoomSecretBtn.textContent = isHidden ? "ซ่อน" : "ดู";
       };
-
       document.getElementById("saveRoomCodeBtn").onclick = () => {
         const rawVal = roomCodeInput.value.trim();
-        if (!rawVal) {
-          showToast("กรุณากรอกรหัสห้อง");
-          return;
-        }
-        const nextRoom = normalizeRoom(rawVal);
-        activeRoom = nextRoom;
+        if (!rawVal) return;
+        activeRoom = normalizeRoom(rawVal);
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
         const d = loadRoomData(activeRoom);
         const keys = sortMonthKeys(Object.keys(d.months));
         activeMonth = d.currentMonth || keys[keys.length - 1];
-        openDrawerId = null;
-        selectedDonutTitle = null;
-        roomCodeInput.value = "";
         document.getElementById("roomModal").classList.remove("open");
         renderApp();
         bindFirebaseRoomListener(activeRoom);
         showToast("เข้าสู่ห้องและซิงก์อัตโนมัติแล้ว");
       };
 
+      // Bottom Nav
       document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.onclick = () => {
-          const target = btn.getAttribute("data-view");
-          document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-          btn.classList.add("active");
-          document.querySelectorAll(".view-pane").forEach((p) => p.classList.remove("active"));
-          document.getElementById(target).classList.add("active");
-        };
+        btn.onclick = () => switchViewPane(btn.getAttribute("data-view"));
       });
 
+      // Export / Import JSON
       document.getElementById("exportJsonBtn").onclick = () => {
         const payload = {
           app: "BUDGET BC",
@@ -2520,16 +2896,10 @@
             if (targetData && targetData.months) {
               const cleaned = sanitizeRoomPayload(targetData, activeRoom);
               saveRoomData(activeRoom, cleaned);
-              if (parsed.topics && parsed.topics.expense && parsed.topics.income) {
-                saveRoomTopics(activeRoom, parsed.topics);
-              }
-              const keys = sortMonthKeys(Object.keys(cleaned.months));
-              activeMonth = cleaned.currentMonth || keys[keys.length - 1];
-              selectedDonutTitle = null;
+              if (parsed.topics) saveRoomTopics(activeRoom, parsed.topics);
+              activeMonth = cleaned.currentMonth;
               renderApp();
               showToast("นำเข้าข้อมูลเรียบร้อย");
-            } else {
-              showToast("รูปแบบไฟล์ JSON ไม่ถูกต้อง");
             }
           } catch (_) {
             showToast("อ่านไฟล์ JSON ไม่สำเร็จ");
@@ -2540,36 +2910,20 @@
       };
 
       const defaultFbText = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
-      const savedFb = localStorage.getItem(FB_CFG_KEY) || defaultFbText;
-      document.getElementById("firebaseCfgInput").value = savedFb;
-
+      document.getElementById("firebaseCfgInput").value = localStorage.getItem(FB_CFG_KEY) || defaultFbText;
       document.getElementById("saveFbCfgBtn").onclick = async () => {
         const raw = document.getElementById("firebaseCfgInput").value.trim() || defaultFbText;
-        try {
-          const parsed = JSON.parse(raw);
-          if (!parsed.databaseURL) {
-            showToast("กรุณาใส่ databaseURL ใน Config ด้วย");
-            return;
-          }
-          localStorage.setItem(FB_CFG_KEY, raw);
-          await initFirebaseSync(raw);
-          if (fbDbRef) {
-            pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
-            showToast("ซิงก์ข้อมูลเรียบร้อย");
-          }
-        } catch (_) {
-          showToast("รูปแบบ JSON ไม่ถูกต้อง");
+        localStorage.setItem(FB_CFG_KEY, raw);
+        await initFirebaseSync(raw);
+        if (fbDbRef) {
+          pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
+          showToast("ซิงก์ข้อมูลเรียบร้อย");
         }
       };
-
       document.getElementById("resetFbCfgBtn").onclick = async () => {
         localStorage.setItem(FB_CFG_KEY, defaultFbText);
         document.getElementById("firebaseCfgInput").value = defaultFbText;
         await initFirebaseSync(defaultFbText);
-        if (fbDbRef) {
-          pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
-          showToast("รีเซ็ตและซิงก์อัตโนมัติแล้ว");
-        }
       };
 
       renderPiggyIconPNG();
