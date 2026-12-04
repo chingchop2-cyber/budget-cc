@@ -571,7 +571,6 @@
       <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือน</button>
     </div>
 
-    <!-- มุมมอง 1: จัดสรรรายเดือน -->
     <main class="view-pane active" id="viewMonthly">
       <section class="card">
         <div class="summary-stack">
@@ -666,7 +665,6 @@
       </section>
     </main>
 
-    <!-- มุมมอง 2: หนี้สิน -->
     <section class="view-pane" id="viewDebts">
       <div class="card">
         <div class="sec-head">
@@ -684,13 +682,11 @@
       </div>
     </section>
 
-    <!-- มุมมอง 3: สรุปปี -->
     <section class="view-pane" id="viewOverview">
       <div id="overviewList"></div>
     </section>
   </div>
 
-  <!-- Modal ตั้งกรอบงบและสรุปยอดใช้ไปจริงรายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -711,7 +707,6 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่มรายการรายเดือน / โอนตัดหนี้ -->
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -796,7 +791,6 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ -->
   <div class="modal-backdrop" id="debtAccountModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -820,7 +814,6 @@
     </div>
   </div>
 
-  <!-- Modal ยืนยันลบเดือน -->
   <div class="modal-backdrop" id="deleteMonthModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -837,7 +830,6 @@
     </div>
   </div>
 
-  <!-- Modal กรอกรหัสห้อง -->
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -858,7 +850,6 @@
     </div>
   </div>
 
-  <!-- แถบนำทางด้านล่าง 3 แท็บ -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-btn active" data-view="viewMonthly">จัดสรรรายเดือน</button>
@@ -1069,6 +1060,7 @@
       let modalMode = "expense";
       let incomeSourceType = "normal";
       let activeMonth = DEFAULT_MONTH;
+      let lockedMonthKey = null;
       let openDrawerId = null;
       let openDebtDrawerId = null;
       let pendingDeleteMonth = null;
@@ -1318,7 +1310,6 @@
 
         setSyncStatus("syncing", "ส่ง...");
         try {
-          // ป้องกันกรณีเครื่องที่ว่างเปล่าบังเอิญเขียนทับข้อมูลที่มีอยู่แล้วบนคลาวด์
           if (!hasAnyRoomEntries(cleanData)) {
             const snap = await fbDbRef.child("rooms/" + code).once("value");
             const existingVal = snap.val();
@@ -1427,8 +1418,13 @@
           localStorage.setItem(ROOM_DATA_PREFIX + code, JSON.stringify(cleanRemote));
 
           if (code === activeRoom && shouldApply) {
-            if (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]) {
-              activeMonth = cleanRemote.currentMonth;
+            const nextM = lockedMonthKey && cleanRemote.months[lockedMonthKey]
+              ? lockedMonthKey
+              : (cleanRemote.currentMonth && cleanRemote.months[cleanRemote.currentMonth]
+                ? cleanRemote.currentMonth
+                : activeMonth);
+            if (cleanRemote.months[nextM]) {
+              activeMonth = nextM;
             }
             openDebtDrawerId = null;
             openDrawerId = null;
@@ -1678,9 +1674,11 @@
 
         const monthKeys = sortMonthKeys(Object.keys(roomData.months));
         if (!roomData.months[activeMonth]) {
-          activeMonth = roomData.currentMonth && roomData.months[roomData.currentMonth]
-            ? roomData.currentMonth
-            : monthKeys[monthKeys.length - 1];
+          activeMonth = (lockedMonthKey && roomData.months[lockedMonthKey])
+            ? lockedMonthKey
+            : (roomData.currentMonth && roomData.months[roomData.currentMonth]
+              ? roomData.currentMonth
+              : monthKeys[monthKeys.length - 1]);
         }
         roomData.currentMonth = activeMonth;
         localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(roomData));
@@ -1697,6 +1695,7 @@
           selBtn.textContent = mKey;
           selBtn.onclick = () => {
             activeMonth = mKey;
+            lockedMonthKey = mKey;
             openDrawerId = null;
             openDebtDrawerId = null;
             selectedDonutTitle = null;
@@ -1736,6 +1735,9 @@
             cloneSel.appendChild(opt);
           });
           panel.style.display = panel.style.display === "none" ? "block" : "none";
+          if (panel.style.display === "block") {
+            setTimeout(() => document.getElementById("newMonthInput").focus(), 50);
+          }
         };
         monthsBar.appendChild(addMonthBtn);
 
@@ -2293,6 +2295,7 @@
             `;
             row.onclick = () => {
               activeMonth = item.mKey;
+              lockedMonthKey = item.mKey;
               switchViewPane("viewMonthly");
               renderApp();
             };
@@ -2894,7 +2897,14 @@
         document.getElementById("addMonthPanel").style.display = "none";
       };
 
-      document.getElementById("confirmAddMonthBtn").onclick = () => {
+      document.getElementById("newMonthInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("confirmAddMonthBtn").click();
+        }
+      });
+
+      document.getElementById("confirmAddMonthBtn").onclick = async () => {
         const rawInput = document.getElementById("newMonthInput").value.trim();
         if (!rawInput) {
           showToast("กรุณาพิมพ์ชื่อเดือน เช่น Jan27");
@@ -2904,33 +2914,27 @@
         const cloneFrom = document.getElementById("cloneMonthSelect").value;
         const freshRoom = loadRoomData(activeRoom);
 
-        if (freshRoom.months[mKey]) {
-          activeMonth = mKey;
-          freshRoom.currentMonth = mKey;
-          saveRoomData(activeRoom, freshRoom);
-          document.getElementById("addMonthPanel").style.display = "none";
-          document.getElementById("newMonthInput").value = "";
-          renderApp();
-          showToast("มีเดือน " + mKey + " อยู่แล้ว สลับไปเดือนนี้ให้ครับ");
-          return;
-        }
-
-        if (cloneFrom && freshRoom.months[cloneFrom]) {
-          const src = freshRoom.months[cloneFrom];
-          freshRoom.months[mKey] = {
-            expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + mKey + "_" + i + "_" + Date.now() })),
-            income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + mKey + "_" + i + "_" + Date.now() })),
-            saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + mKey + "_" + i + "_" + Date.now() })),
-            debtpay: (src.debtpay || []).map((x, i) => ({ ...x, id: "dp_" + mKey + "_" + i + "_" + Date.now() }))
-          };
-          if (freshRoom.customBudgets && Array.isArray(freshRoom.customBudgets[cloneFrom])) {
-            freshRoom.customBudgets[mKey] = freshRoom.customBudgets[cloneFrom].map((r, i) => ({
-              ...r,
-              id: "cb_" + mKey + "_" + i + "_" + Date.now()
-            }));
+        if (!freshRoom.months[mKey]) {
+          if (cloneFrom && freshRoom.months[cloneFrom]) {
+            const src = freshRoom.months[cloneFrom];
+            freshRoom.months[mKey] = {
+              expense: (src.expense || []).map((x, i) => ({ ...x, id: "e_" + mKey + "_" + i + "_" + Date.now() })),
+              income: (src.income || []).map((x, i) => ({ ...x, id: "i_" + mKey + "_" + i + "_" + Date.now() })),
+              saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + mKey + "_" + i + "_" + Date.now() })),
+              debtpay: (src.debtpay || []).map((x, i) => ({ ...x, id: "dp_" + mKey + "_" + i + "_" + Date.now() }))
+            };
+            if (freshRoom.customBudgets && Array.isArray(freshRoom.customBudgets[cloneFrom])) {
+              if (!freshRoom.customBudgets || typeof freshRoom.customBudgets !== "object") {
+                freshRoom.customBudgets = {};
+              }
+              freshRoom.customBudgets[mKey] = freshRoom.customBudgets[cloneFrom].map((r, i) => ({
+                ...r,
+                id: "cb_" + mKey + "_" + i + "_" + Date.now()
+              }));
+            }
+          } else {
+            freshRoom.months[mKey] = { expense: [], income: [], saving: [], debtpay: [] };
           }
-        } else {
-          freshRoom.months[mKey] = { expense: [], income: [], saving: [], debtpay: [] };
         }
 
         const sorted = sortMonthKeys(Object.keys(freshRoom.months));
@@ -2939,12 +2943,13 @@
         freshRoom.months = ordered;
         freshRoom.currentMonth = mKey;
         activeMonth = mKey;
+        lockedMonthKey = mKey;
 
-        saveRoomData(activeRoom, freshRoom);
         document.getElementById("addMonthPanel").style.display = "none";
         document.getElementById("newMonthInput").value = "";
         renderApp();
-        showToast("สร้างเดือน " + mKey + " เรียบร้อยแล้ว");
+        await saveRoomData(activeRoom, freshRoom);
+        showToast("สร้างและเลือกเดือน " + mKey + " แล้ว");
       };
 
       function closeDeleteMonthModal() {
@@ -2973,6 +2978,7 @@
         if (activeMonth === target || !freshRoom.months[activeMonth]) {
           activeMonth = remainingKeys[remainingKeys.length - 1];
         }
+        lockedMonthKey = activeMonth;
         freshRoom.currentMonth = activeMonth;
 
         saveRoomData(activeRoom, freshRoom);
@@ -3014,6 +3020,7 @@
         }
         const nextRoom = normalizeRoom(rawCode);
         activeRoom = nextRoom;
+        lockedMonthKey = null;
         lastAppliedTs = 0;
         localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom);
 
