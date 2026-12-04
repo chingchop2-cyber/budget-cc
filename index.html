@@ -67,7 +67,7 @@
       max-width: 480px;
       margin: 0 auto;
       padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 86px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 92px);
       padding-left: 14px;
       padding-right: 14px;
     }
@@ -325,8 +325,8 @@
       font-weight: 700;
     }
 
-    .val-inc { color: var(--sage-main); }
-    .val-exp { color: var(--expense-accent); }
+    .val-inc { color: #5ec285; }
+    .val-exp { color: #e86f68; }
     .val-sav { color: var(--saving-accent); }
     .val-debt { color: var(--debt-accent); }
     .val-net { color: var(--text-primary); }
@@ -740,15 +740,6 @@
       margin-right: 5px;
     }
 
-    .type-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
-      margin-right: 5px;
-    }
-
     .item-amt {
       font-family: var(--font-mono);
       font-size: 14px;
@@ -769,26 +760,196 @@
       display: flex;
     }
 
-    .daily-nav-bar {
+    /* สไตล์หน้ารายวันแบบสมุดบัญชีตามภาพ */
+    .ledger-month-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+
+    .ledger-month-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ledger-top-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 6px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .ledger-sum-cell {
+      padding: 0 4px;
+      min-width: 0;
+    }
+
+    .ledger-sum-lbl {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+    }
+
+    .ledger-sum-val {
+      font-family: var(--font-mono);
+      font-size: clamp(12px, 3.5vw, 15px);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-group-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 15px;
+      margin-bottom: 11px;
+      overflow: hidden;
+    }
+
+    .day-group-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      padding: 9px 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border-bottom: 1px solid var(--border-subtle);
     }
 
-    .daily-date-center {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
+    .day-num-badge {
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 7px;
     }
 
-    .daily-thai-label {
+    .day-num-txt {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .weekday-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      color: #fff;
+      background: #4b5563;
+    }
+
+    .weekday-pill.sun { background: #c94a4a; }
+    .weekday-pill.mon { background: #c99a2e; color: #111; }
+    .weekday-pill.tue { background: #c96898; }
+    .weekday-pill.wed { background: #3b9664; }
+    .weekday-pill.thu { background: #c97b38; }
+    .weekday-pill.fri { background: #3b7ec9; }
+    .weekday-pill.sat { background: #7c4ec9; }
+
+    .day-totals-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
       font-size: 12px;
+      font-weight: 700;
+    }
+
+    .day-tx-row {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(38, 48, 41, 0.65);
+    }
+
+    .day-tx-row:last-child {
+      border-bottom: none;
+    }
+
+    .day-tx-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .day-tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .day-cat-emoji {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .day-cat-title {
+      font-size: 14px;
       font-weight: 600;
-      color: var(--sage-main);
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-sub-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .day-tx-amt {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .fab-plus-btn {
+      position: fixed;
+      right: max(18px, calc((100vw - 480px) / 2 + 18px));
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 74px);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #e86f68, #c4453e);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      z-index: 45;
+    }
+
+    .fab-plus-btn.visible {
+      display: flex;
     }
 
     .daily-type-switch {
@@ -811,15 +972,15 @@
     }
 
     .daily-type-btn.active-exp {
-      background: rgba(229, 169, 92, 0.2);
-      border-color: var(--expense-accent);
-      color: var(--expense-bright);
+      background: rgba(232, 111, 104, 0.2);
+      border-color: #e86f68;
+      color: #ff9c96;
     }
 
     .daily-type-btn.active-inc {
-      background: rgba(163, 184, 153, 0.2);
-      border-color: var(--sage-main);
-      color: var(--sage-bright);
+      background: rgba(94, 194, 133, 0.2);
+      border-color: #5ec285;
+      color: #96e8b5;
     }
 
     .debt-hero {
@@ -1225,47 +1386,33 @@
       </section>
     </main>
 
-    <!-- หน้า 2: รายวัน -->
+    <!-- หน้า 2: รายวัน (สมุดบัญชีรายวัน แสดงเป็นรายวันในเดือนที่เลือก & ตัดงบประมาณตามหมวดหมู่) -->
     <section id="viewDaily" class="view-pane">
-      <div class="card" style="padding:12px;">
-        <div class="daily-nav-bar">
-          <button type="button" class="btn-ghost" id="prevDayBtn" style="padding:8px 12px;">‹</button>
-          <div class="daily-date-center">
-            <span class="daily-thai-label" id="dailyThaiDateLabel">วันนี้</span>
-            <input type="date" id="dailyDatePicker" class="input-box mono" style="padding:6px 10px;font-size:14px;text-align:center;max-width:175px;" />
-          </div>
-          <button type="button" class="btn-ghost" id="nextDayBtn" style="padding:8px 12px;">›</button>
+      <div class="ledger-month-strip">
+        <button type="button" class="btn-ghost" id="dailyPrevMonthBtn" style="padding:5px 11px;">‹</button>
+        <div style="text-align:center;">
+          <div class="ledger-month-label" id="dailyMonthTitle">ธ.ค. 2569</div>
+          <div style="font-size:11px;color:var(--text-secondary);">สมุดบัญชีรายวัน • ตัดงบตามหมวดอัตโนมัติ</div>
         </div>
-        <div style="display:flex;justify-content:center;">
-          <button type="button" class="peek-pill" id="jumpTodayBtn">กลับไปวันนี้</button>
-        </div>
+        <button type="button" class="btn-ghost" id="dailyNextMonthBtn" style="padding:5px 11px;">›</button>
       </div>
 
-      <section class="summary-grid">
-        <div class="sum-box">
-          <div class="sum-label">รายรับวันนี้</div>
-          <div class="sum-val val-inc" id="dailyIncSum">฿0</div>
+      <section class="ledger-top-summary">
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">รายรับ</div>
+          <div class="ledger-sum-val val-inc" id="ledgerMonthInc">฿0</div>
         </div>
-        <div class="sum-box">
-          <div class="sum-label">รายจ่ายวันนี้</div>
-          <div class="sum-val val-exp" id="dailyExpSum">฿0</div>
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">รายจ่าย</div>
+          <div class="ledger-sum-val val-exp" id="ledgerMonthExp">฿0</div>
         </div>
-        <div class="sum-box">
-          <div class="sum-label">สุทธิวันนี้</div>
-          <div class="sum-val val-net" id="dailyNetSum">฿0</div>
+        <div class="ledger-sum-cell">
+          <div class="ledger-sum-lbl">รวม</div>
+          <div class="ledger-sum-val val-net" id="ledgerMonthNet">฿0</div>
         </div>
       </section>
 
-      <section class="card">
-        <div class="items-head">
-          <div>
-            <span class="sec-title">จดรายรับ-รายจ่ายรายวัน</span>
-            <span class="sec-meta" id="dailyCountBadge" style="margin-left:6px;">0 รายการ</span>
-          </div>
-          <button type="button" class="btn-sage" id="openAddDailyBtn">+ จดรายการ</button>
-        </div>
-        <div class="item-list" id="dailyItemList"></div>
-      </section>
+      <div id="dailyLedgerGroups"></div>
     </section>
 
     <!-- หน้า 3: หนี้สิน -->
@@ -1292,6 +1439,9 @@
       <div id="overviewList"></div>
     </section>
   </div>
+
+  <!-- ปุ่มลอย + มุมขวาล่างสำหรับหน้ารายวัน -->
+  <button type="button" class="fab-plus-btn" id="fabAddDailyBtn" title="จดรายการรายวัน">+</button>
 
   <!-- Modal ตั้งค่างบประมาณรายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
@@ -1364,7 +1514,7 @@
     </div>
   </div>
 
-  <!-- Modal เพิ่มรายการรายวัน -->
+  <!-- Modal จดรายการรายวัน (เลือกหมวดหมู่เพื่อตัดงบประมาณ) -->
   <div class="modal-backdrop" id="addDailyModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1373,13 +1523,16 @@
       </div>
 
       <div class="daily-type-switch">
-        <button type="button" class="daily-type-btn active-exp" id="dailyTypeExpBtn">รายจ่ายวันนี้</button>
-        <button type="button" class="daily-type-btn" id="dailyTypeIncBtn">รายรับวันนี้</button>
+        <button type="button" class="daily-type-btn active-exp" id="dailyTypeExpBtn">รายจ่าย</button>
+        <button type="button" class="daily-type-btn" id="dailyTypeIncBtn">รายรับ</button>
       </div>
 
+      <label class="field-label">เลือกหมวดหมู่ (รายจ่ายจะไปตัดงบประมาณหมวดนั้น)</label>
+      <div class="chips-wrap" id="dailyCatChipsWrap"></div>
+
       <div style="margin-bottom:10px;">
-        <label class="field-label" for="dailyTitleInput">รายการ</label>
-        <input type="text" id="dailyTitleInput" class="input-box" placeholder="เช่น กาแฟ, ข้าวเที่ยง, ค่าทางด่วน" />
+        <label class="field-label" for="dailyCategoryInput">หมวดหมู่</label>
+        <input type="text" id="dailyCategoryInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, ถอนไปใช้, Fx" />
       </div>
 
       <div class="row-2" style="margin-bottom:10px;">
@@ -1394,8 +1547,8 @@
       </div>
 
       <div style="margin-bottom:14px;">
-        <label class="field-label" for="dailyNoteInput">โน้ตเพิ่มเติม (ถ้ามี)</label>
-        <input type="text" id="dailyNoteInput" class="input-box" placeholder="เช่น ร้านหน้าปากซอย" />
+        <label class="field-label" for="dailyNoteInput">รายละเอียด / บัญชี (เช่น เงินสด, ข้าวเที่ยง)</label>
+        <input type="text" id="dailyNoteInput" class="input-box" placeholder="เช่น เงินสด" />
       </div>
 
       <button type="button" class="btn-sage" id="saveDailyItemBtn" style="width:100%;">บันทึกรายวัน</button>
@@ -1505,6 +1658,8 @@
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const THAI_MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const THAI_WEEKDAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
+      const WEEKDAY_CLASSES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
       const MONTH_INDEX = {
         jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
         apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
@@ -1522,6 +1677,7 @@
         "โรงแรม": "#6ba6e5",
         "น้ำมัน": "#e07a5f",
         "เที่ยว": "#5ec2b7",
+        "Fx": "#8ecae6",
         "กู้": "#e06d53",
         "เงินเดือน": "#8ecae6",
         "เบี้ยเลี้ยง": "#a3b899",
@@ -1557,21 +1713,28 @@
         return `${parts[2]}/${parts[1]}`;
       }
 
-      function formatThaiFullDate(isoStr) {
-        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || "";
-        const [y, m, d] = isoStr.split("-").map(Number);
-        const today = getTodayISO();
-        const prefix = isoStr === today ? "วันนี้ • " : "";
-        return `${prefix}${d} ${THAI_MONTH_SHORT[m - 1]} ${y + 543}`;
+      function monthKeyToYearMonth(monthKey) {
+        const norm = normalizeMonthKey(monthKey);
+        const m = norm.match(/^([A-Za-z]{3})(\d{2})$/);
+        if (m) {
+          const mIdx = MONTH_INDEX[m[1].toLowerCase()];
+          if (mIdx !== undefined) {
+            const yy = Number(m[2]);
+            const yearNum = yy >= 70 ? 1900 + yy : 2000 + yy;
+            return { yearNum, monthIdx: mIdx, thaiLabel: `${THAI_MONTH_SHORT[mIdx]} ${yearNum + 543}` };
+          }
+        }
+        const now = new Date();
+        return {
+          yearNum: now.getFullYear(),
+          monthIdx: now.getMonth(),
+          thaiLabel: `${THAI_MONTH_SHORT[now.getMonth()]} ${now.getFullYear() + 543}`
+        };
       }
 
-      function shiftISODate(isoStr, deltaDays) {
-        const [y, m, d] = (isoStr || getTodayISO()).split("-").map(Number);
-        const dt = new Date(y, m - 1, d + deltaDays);
-        const ny = dt.getFullYear();
-        const nm = String(dt.getMonth() + 1).padStart(2, "0");
-        const nd = String(dt.getDate()).padStart(2, "0");
-        return `${ny}-${nm}-${nd}`;
+      function yearMonthToMonthKey(yearNum, monthIdx) {
+        const yy = String(yearNum % 100).padStart(2, "0");
+        return MONTH_NAMES[monthIdx] + yy;
       }
 
       function getFixedColorForTitle(title) {
@@ -1583,6 +1746,18 @@
           hash = Math.imul(hash, 16777619);
         }
         return FALLBACK_COLOR_POOL[Math.abs(hash) % FALLBACK_COLOR_POOL.length];
+      }
+
+      function getCategoryEmoji(catName) {
+        const t = String(catName || "");
+        if (t.includes("กิน") || t.includes("อาหาร") || t.includes("กาแฟ")) return "🍽️";
+        if (t.includes("น้ำมัน") || t.includes("รถ") || t.includes("ทางด่วน")) return "🚖";
+        if (t.includes("ถอน") || t.includes("เงินสด")) return "💸";
+        if (t.includes("fx") || t.includes("ทอง") || t.includes("ลงทุน")) return "📈";
+        if (t.includes("บ้าน") || t.includes("ของ")) return "🏠";
+        if (t.includes("โรงแรม") || t.includes("เที่ยว")) return "🏨";
+        if (t.includes("เงินเดือน") || t.includes("โบนัส") || t.includes("เบี้ย")) return "💰";
+        return "📌";
       }
 
       function normalizeMonthKey(rawKey) {
@@ -1634,8 +1809,8 @@
         });
       }
 
-      const DEFAULT_EXPENSE_TOPICS = ["กิน", "น้ำมัน", "ถอนไปใช้", "ค่าใช้จ่ายในบ้าน", "โรงแรม", "รถ", "เที่ยว", "อื่นๆ"];
-      const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "อื่นๆ"];
+      const DEFAULT_EXPENSE_TOPICS = ["กิน", "น้ำมัน", "ถอนไปใช้", "ค่าใช้จ่ายในบ้าน", "โรงแรม", "รถ", "เที่ยว", "Fx", "อื่นๆ"];
+      const CHOP27_INCOME_TOPICS = ["เงินเดือน", "เบี้ยเลี้ยง", "โบนัส", "ฟรีแลนซ์", "ขายของ", "ดอกเบี้ย", "Fx", "อื่นๆ"];
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
       const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
@@ -1653,11 +1828,11 @@
       let modalMode = "expense";
       let dailyModalType = "expense";
       let activeMonth = DEFAULT_MONTH;
-      let selectedDailyDate = getTodayISO();
       let openDrawerId = null;
-      let openDailyDrawerId = null;
+      let openDailyTxId = null;
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
+      let currentViewId = "viewMonthly";
 
       let fbDbRef = null;
       let fbLegacyDbRef = null;
@@ -1718,7 +1893,8 @@
           amount: Math.max(0, Number(it && it.amount) || 0),
           note: String((it && it.note) || ""),
           date: String((it && it.date) || ""),
-          debtAccountId: String((it && it.debtAccountId) || "")
+          debtAccountId: String((it && it.debtAccountId) || ""),
+          fromDailyId: String((it && it.fromDailyId) || "")
         }));
       }
 
@@ -1730,7 +1906,7 @@
           clean[dateKey] = arr.map((it, idx) => ({
             id: String((it && it.id) || ("day_" + dateKey + "_" + idx)),
             type: (it && it.type === "income") ? "income" : "expense",
-            title: String((it && it.title) || "รายการรายวัน"),
+            category: String((it && (it.category || it.title)) || "กิน"),
             amount: Math.max(0, Number(it && it.amount) || 0),
             note: String((it && it.note) || "")
           }));
@@ -1824,7 +2000,6 @@
         return hasMonthItems || hasMoreThanDefaultMonth || hasDaily || hasDebts;
       }
 
-      // ค้นหาข้อมูลจากทุกคีย์เดิม (v3, v1 และ snapshot) เพื่อไม่ให้ข้อมูลที่ลงไว้หาย
       function recoverFromStorage(roomCode) {
         const code = normalizeRoom(roomCode);
         const candidates = [];
@@ -1950,6 +2125,41 @@
         pushRoomToCloud(code, loadRoomData(code), topics);
       }
 
+      // เชื่อมรายการรายวันให้ไปตัดยอดกับงบประมาณรายเดือนของเดือนที่ตรงกัน
+      function syncDailyExpenseToMonthBudget(roomData, dateStr, dailyId, category, amount, note) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        const [y, m] = dateStr.split("-").map(Number);
+        const targetMonthKey = yearMonthToMonthKey(y, m - 1);
+        if (!roomData.months[targetMonthKey]) {
+          roomData.months[targetMonthKey] = { expense: [], income: [], saving: [], debtpay: [] };
+        }
+        const expArr = roomData.months[targetMonthKey].expense || [];
+        const existingIdx = expArr.findIndex((x) => x.fromDailyId === dailyId);
+        const entryObj = {
+          id: existingIdx !== -1 ? expArr[existingIdx].id : ("e_day_" + dailyId),
+          title: category || "อื่นๆ",
+          amount: Math.max(0, Number(amount) || 0),
+          note: note ? `${note} (รายวัน)` : "บันทึกรายวัน",
+          date: dateStr,
+          fromDailyId: dailyId
+        };
+        if (existingIdx !== -1) {
+          expArr[existingIdx] = entryObj;
+        } else {
+          expArr.push(entryObj);
+        }
+        roomData.months[targetMonthKey].expense = expArr;
+      }
+
+      function removeDailyExpenseFromMonthBudget(roomData, dateStr, dailyId) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        const [y, m] = dateStr.split("-").map(Number);
+        const targetMonthKey = yearMonthToMonthKey(y, m - 1);
+        const mObj = roomData.months[targetMonthKey];
+        if (!mObj || !Array.isArray(mObj.expense)) return;
+        mObj.expense = mObj.expense.filter((x) => x.fromDailyId !== dailyId);
+      }
+
       function loadScriptOnce(src) {
         return new Promise((resolve, reject) => {
           if (document.querySelector(`script[src="${src}"]`)) {
@@ -2016,7 +2226,6 @@
             setSyncStatus("online");
             return;
           }
-          // ถ้าใน v3 ยังไม่มี ให้ลองดึงข้อมูลจาก v1 ของเดิมขึ้นมาซ่อมให้ทันที
           if (legacyNode) {
             legacyNode.once("value", (oldSnap) => {
               const oldVal = oldSnap.val();
@@ -2311,115 +2520,156 @@
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
         renderItemList(currentList, roomData);
-        renderDailyView(roomData);
+        renderDailyLedgerView(roomData);
         renderDebtAccounts(roomData);
         renderOverview(roomData);
       }
 
-      function renderDailyView(roomData) {
-        document.getElementById("dailyDatePicker").value = selectedDailyDate;
-        document.getElementById("dailyThaiDateLabel").textContent = formatThaiFullDate(selectedDailyDate);
+      // แสดงสมุดบัญชีรายวันเป็นกลุ่มตามวันที่เหมือนตัวอย่าง
+      function renderDailyLedgerView(roomData) {
+        const ym = monthKeyToYearMonth(activeMonth);
+        document.getElementById("dailyMonthTitle").textContent = ym.thaiLabel;
 
+        const prefix = `${ym.yearNum}-${String(ym.monthIdx + 1).padStart(2, "0")}-`;
         const dailyMap = roomData.dailyEntries || {};
-        const dayItems = Array.isArray(dailyMap[selectedDailyDate]) ? dailyMap[selectedDailyDate] : [];
+        const dateKeys = Object.keys(dailyMap)
+          .filter((dk) => dk.startsWith(prefix) && Array.isArray(dailyMap[dk]) && dailyMap[dk].length > 0)
+          .sort((a, b) => b.localeCompare(a));
 
-        const dayInc = dayItems
-          .filter((x) => x.type === "income")
-          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const dayExp = dayItems
-          .filter((x) => x.type !== "income")
-          .reduce((s, x) => s + (Number(x.amount) || 0), 0);
-        const dayNet = dayInc - dayExp;
+        let mInc = 0, mExp = 0;
+        dateKeys.forEach((dk) => {
+          (dailyMap[dk] || []).forEach((it) => {
+            if (it.type === "income") mInc += Number(it.amount) || 0;
+            else mExp += Number(it.amount) || 0;
+          });
+        });
+        const mNet = mInc - mExp;
 
-        document.getElementById("dailyIncSum").textContent = formatBaht(dayInc);
-        document.getElementById("dailyExpSum").textContent = formatBaht(dayExp);
-        const netEl = document.getElementById("dailyNetSum");
-        netEl.textContent = formatBaht(dayNet);
-        netEl.className = "sum-val " + (dayNet < 0 ? "val-neg" : "val-net");
+        document.getElementById("ledgerMonthInc").textContent = formatBaht(mInc);
+        document.getElementById("ledgerMonthExp").textContent = formatBaht(mExp);
+        const netEl = document.getElementById("ledgerMonthNet");
+        netEl.textContent = formatBaht(mNet);
+        netEl.className = "ledger-sum-val " + (mNet < 0 ? "val-neg" : "val-net");
 
-        document.getElementById("dailyCountBadge").textContent = `${dayItems.length} รายการ`;
+        const groupsContainer = document.getElementById("dailyLedgerGroups");
+        groupsContainer.innerHTML = "";
 
-        const listEl = document.getElementById("dailyItemList");
-        listEl.innerHTML = "";
-        if (dayItems.length === 0) {
-          listEl.innerHTML = '<div class="empty-msg">ยังไม่มีรายการรายวันของวันนี้ กด "+ จดรายการ" ได้เลยครับ</div>';
+        if (dateKeys.length === 0) {
+          groupsContainer.innerHTML = `<div class="card"><div class="empty-msg">ยังไม่มีรายการรายวันในเดือน ${escapeHtml(ym.thaiLabel)}<br/>กดปุ่ม + มุมขวาล่างเพื่อจดรายการได้เลยครับ</div></div>`;
           return;
         }
 
-        dayItems.forEach((item) => {
-          const isInc = item.type === "income";
-          const accent = isInc ? "var(--sage-main)" : "var(--expense-accent)";
-          const typeLabel = isInc ? "รายรับ" : "รายจ่าย";
-          const itemColor = getFixedColorForTitle(item.title);
+        dateKeys.forEach((dk) => {
+          const [y, m, d] = dk.split("-").map(Number);
+          const dtObj = new Date(y, m - 1, d);
+          const wIdx = dtObj.getDay();
+          const wLabel = THAI_WEEKDAYS[wIdx];
+          const wClass = WEEKDAY_CLASSES[wIdx];
+          const dayItems = dailyMap[dk] || [];
 
-          const card = document.createElement("div");
-          card.className = "item-card";
+          const dayInc = dayItems.filter((x) => x.type === "income").reduce((s, x) => s + (Number(x.amount) || 0), 0);
+          const dayExp = dayItems.filter((x) => x.type !== "income").reduce((s, x) => s + (Number(x.amount) || 0), 0);
 
-          const main = document.createElement("div");
-          main.className = "item-main";
-          main.innerHTML = `
-            <div class="item-info">
-              <div class="item-icon" style="color:${itemColor};border-color:${itemColor}44;">${getTopicSvg(item.title)}</div>
-              <div style="min-width:0;">
-                <div class="item-name">${escapeHtml(item.title)}</div>
-                <div class="item-note">
-                  <span class="type-pill" style="background:${accent}22;color:${accent};">${typeLabel}</span>
-                  ${escapeHtml(item.note || "")}
+          const groupCard = document.createElement("div");
+          groupCard.className = "day-group-card";
+          groupCard.innerHTML = `
+            <div class="day-group-header">
+              <div class="day-num-badge">
+                <span class="day-num-txt">${String(d).padStart(2, "0")}</span>
+                <span class="weekday-pill ${wClass}">${wLabel}</span>
+              </div>
+              <div class="day-totals-right">
+                <span class="val-inc">${formatBaht(dayInc)}</span>
+                <span class="val-exp">${formatBaht(dayExp)}</span>
+              </div>
+            </div>
+            <div class="day-tx-container"></div>
+          `;
+
+          const txContainer = groupCard.querySelector(".day-tx-container");
+          dayItems.forEach((tx) => {
+            const isInc = tx.type === "income";
+            const catName = tx.category || "อื่นๆ";
+            const emoji = getCategoryEmoji(catName);
+            const rowDiv = document.createElement("div");
+            rowDiv.className = "day-tx-row";
+
+            const mainDiv = document.createElement("div");
+            mainDiv.className = "day-tx-main";
+            mainDiv.innerHTML = `
+              <div class="day-tx-left">
+                <div class="day-cat-emoji">${emoji}</div>
+                <div style="min-width:0;">
+                  <div class="day-cat-title">${escapeHtml(catName)}</div>
+                  <div class="day-sub-note">${escapeHtml(tx.note || "")}</div>
                 </div>
               </div>
-            </div>
-            <div class="item-amt" style="color:${accent};">${isInc ? "+" : "-"}${formatBaht(item.amount)}</div>
-          `;
-          main.onclick = () => {
-            openDailyDrawerId = openDailyDrawerId === item.id ? null : item.id;
-            renderDailyView(roomData);
-          };
-          card.appendChild(main);
+              <div class="day-tx-amt ${isInc ? "val-inc" : "val-exp"}">${formatBaht(tx.amount)}</div>
+            `;
+            mainDiv.onclick = () => {
+              openDailyTxId = openDailyTxId === tx.id ? null : tx.id;
+              renderDailyLedgerView(roomData);
+            };
+            rowDiv.appendChild(mainDiv);
 
-          const drawer = document.createElement("div");
-          drawer.className = "item-drawer" + (openDailyDrawerId === item.id ? " open" : "");
-          drawer.innerHTML = `
-            <div class="row-2">
-              <div>
-                <label class="field-label">แก้ไขรายการ</label>
-                <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
+            const drawer = document.createElement("div");
+            drawer.className = "item-drawer" + (openDailyTxId === tx.id ? " open" : "");
+            drawer.innerHTML = `
+              <div class="row-2">
+                <div>
+                  <label class="field-label">หมวดหมู่</label>
+                  <input type="text" class="input-box edit-cat" value="${escapeAttr(catName)}" style="padding:7px 9px;font-size:14px;" />
+                </div>
+                <div>
+                  <label class="field-label">จำนวนเงิน</label>
+                  <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(tx.amount) || 0}" style="padding:7px 9px;font-size:14px;" />
+                </div>
               </div>
               <div>
-                <label class="field-label">แก้ไขยอดเงิน</label>
-                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
+                <label class="field-label">รายละเอียด / บัญชี</label>
+                <input type="text" class="input-box edit-note" value="${escapeAttr(tx.note || "")}" style="padding:7px 9px;font-size:14px;" />
               </div>
-            </div>
-            <div>
-              <label class="field-label">โน้ต</label>
-              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:14px;" />
-            </div>
-            <div style="display:flex;justify-content:space-between;gap:8px;">
-              <button type="button" class="btn-danger-soft del-daily-btn">ลบรายการ</button>
-              <button type="button" class="btn-sage save-daily-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
-            </div>
-          `;
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <button type="button" class="btn-danger-soft del-tx-btn">ลบรายการ</button>
+                <button type="button" class="btn-sage save-tx-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
+              </div>
+            `;
 
-          drawer.querySelector(".save-daily-btn").onclick = () => {
-            item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
-            item.amount = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
-            item.note = drawer.querySelector(".edit-note").value.trim();
-            openDailyDrawerId = null;
-            saveRoomData(activeRoom, roomData);
-            renderApp();
-            showToast("อัปเดตรายการรายวันแล้ว");
-          };
+            drawer.querySelector(".save-tx-btn").onclick = () => {
+              const newCat = drawer.querySelector(".edit-cat").value.trim() || catName;
+              const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+              const newNote = drawer.querySelector(".edit-note").value.trim();
 
-          drawer.querySelector(".del-daily-btn").onclick = () => {
-            const arr = roomData.dailyEntries[selectedDailyDate] || [];
-            roomData.dailyEntries[selectedDailyDate] = arr.filter((x) => x.id !== item.id);
-            openDailyDrawerId = null;
-            saveRoomData(activeRoom, roomData);
-            renderApp();
-            showToast("ลบรายการรายวันแล้ว");
-          };
+              tx.category = newCat;
+              tx.amount = newAmt;
+              tx.note = newNote;
 
-          card.appendChild(drawer);
-          listEl.appendChild(card);
+              if (tx.type !== "income") {
+                syncDailyExpenseToMonthBudget(roomData, dk, tx.id, newCat, newAmt, newNote);
+              }
+              openDailyTxId = null;
+              saveRoomData(activeRoom, roomData);
+              renderApp();
+              showToast("อัปเดตรายการและงบประมาณแล้ว");
+            };
+
+            drawer.querySelector(".del-tx-btn").onclick = () => {
+              roomData.dailyEntries[dk] = (roomData.dailyEntries[dk] || []).filter((x) => x.id !== tx.id);
+              if (roomData.dailyEntries[dk].length === 0) {
+                delete roomData.dailyEntries[dk];
+              }
+              removeDailyExpenseFromMonthBudget(roomData, dk, tx.id);
+              openDailyTxId = null;
+              saveRoomData(activeRoom, roomData);
+              renderApp();
+              showToast("ลบรายการและคืนยอดงบประมาณแล้ว");
+            };
+
+            rowDiv.appendChild(drawer);
+            txContainer.appendChild(rowDiv);
+          });
+
+          groupsContainer.appendChild(groupCard);
         });
       }
 
@@ -2822,6 +3072,26 @@
         });
       }
 
+      function renderDailyCategoryChips() {
+        const topicsObj = loadRoomTopics(activeRoom);
+        const list = dailyModalType === "income"
+          ? (topicsObj.income || CHOP27_INCOME_TOPICS)
+          : (topicsObj.expense || DEFAULT_EXPENSE_TOPICS);
+        const wrap = document.getElementById("dailyCatChipsWrap");
+        wrap.innerHTML = "";
+        list.forEach((cat) => {
+          const chip = document.createElement("div");
+          chip.className = "topic-chip";
+          chip.innerHTML = `<span>${getCategoryEmoji(cat)}</span><span>${escapeHtml(cat)}</span>`;
+          chip.onclick = () => {
+            document.getElementById("dailyCategoryInput").value = cat;
+            wrap.querySelectorAll(".topic-chip").forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+          };
+          wrap.appendChild(chip);
+        });
+      }
+
       function syncModalModeUI(preselectDebtId) {
         document.querySelectorAll(".modal-mode-btn").forEach((btn) => {
           const m = btn.getAttribute("data-mode");
@@ -2896,15 +3166,38 @@
           "daily-type-btn" + (dailyModalType === "expense" ? " active-exp" : "");
         document.getElementById("dailyTypeIncBtn").className =
           "daily-type-btn" + (dailyModalType === "income" ? " active-inc" : "");
+        renderDailyCategoryChips();
+      }
+
+      function getDefaultDateForActiveMonth() {
+        const ym = monthKeyToYearMonth(activeMonth);
+        const now = new Date();
+        if (now.getFullYear() === ym.yearNum && now.getMonth() === ym.monthIdx) {
+          return getTodayISO();
+        }
+        return `${ym.yearNum}-${String(ym.monthIdx + 1).padStart(2, "0")}-01`;
+      }
+
+      function openAddDailyModal() {
+        dailyModalType = "expense";
+        syncDailyTypeButtons();
+        document.getElementById("dailyCategoryInput").value = "กิน";
+        document.getElementById("dailyAmountInput").value = "";
+        document.getElementById("dailyNoteInput").value = "";
+        document.getElementById("dailyModalDateInput").value = getDefaultDateForActiveMonth();
+        document.getElementById("addDailyModal").classList.add("open");
       }
 
       function switchViewPane(targetId) {
+        currentViewId = targetId;
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.getAttribute("data-view") === targetId);
         });
         document.querySelectorAll(".view-pane").forEach((p) => {
           p.classList.toggle("active", p.id === targetId);
         });
+        const fab = document.getElementById("fabAddDailyBtn");
+        fab.classList.toggle("visible", targetId === "viewDaily");
       }
 
       function escapeHtml(str) {
@@ -2922,38 +3215,34 @@
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
 
-      document.getElementById("dailyDatePicker").onchange = (e) => {
-        if (e.target.value) {
-          selectedDailyDate = e.target.value;
-          openDailyDrawerId = null;
-          renderDailyView(loadRoomData(activeRoom));
+      // เปลี่ยนเดือนในหน้าสมุดบัญชีรายวัน
+      document.getElementById("dailyPrevMonthBtn").onclick = () => {
+        const ym = monthKeyToYearMonth(activeMonth);
+        const dt = new Date(ym.yearNum, ym.monthIdx - 1, 1);
+        const nextKey = yearMonthToMonthKey(dt.getFullYear(), dt.getMonth());
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months[nextKey]) {
+          roomData.months[nextKey] = { expense: [], income: [], saving: [], debtpay: [] };
+          saveRoomData(activeRoom, roomData);
         }
-      };
-      document.getElementById("prevDayBtn").onclick = () => {
-        selectedDailyDate = shiftISODate(selectedDailyDate, -1);
-        openDailyDrawerId = null;
-        renderDailyView(loadRoomData(activeRoom));
-      };
-      document.getElementById("nextDayBtn").onclick = () => {
-        selectedDailyDate = shiftISODate(selectedDailyDate, 1);
-        openDailyDrawerId = null;
-        renderDailyView(loadRoomData(activeRoom));
-      };
-      document.getElementById("jumpTodayBtn").onclick = () => {
-        selectedDailyDate = getTodayISO();
-        openDailyDrawerId = null;
-        renderDailyView(loadRoomData(activeRoom));
+        activeMonth = nextKey;
+        renderApp();
       };
 
-      document.getElementById("openAddDailyBtn").onclick = () => {
-        dailyModalType = "expense";
-        syncDailyTypeButtons();
-        document.getElementById("dailyTitleInput").value = "";
-        document.getElementById("dailyAmountInput").value = "";
-        document.getElementById("dailyNoteInput").value = "";
-        document.getElementById("dailyModalDateInput").value = selectedDailyDate;
-        document.getElementById("addDailyModal").classList.add("open");
+      document.getElementById("dailyNextMonthBtn").onclick = () => {
+        const ym = monthKeyToYearMonth(activeMonth);
+        const dt = new Date(ym.yearNum, ym.monthIdx + 1, 1);
+        const nextKey = yearMonthToMonthKey(dt.getFullYear(), dt.getMonth());
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.months[nextKey]) {
+          roomData.months[nextKey] = { expense: [], income: [], saving: [], debtpay: [] };
+          saveRoomData(activeRoom, roomData);
+        }
+        activeMonth = nextKey;
+        renderApp();
       };
+
+      document.getElementById("fabAddDailyBtn").onclick = openAddDailyModal;
       document.getElementById("closeAddDailyModalBtn").onclick = () => {
         document.getElementById("addDailyModal").classList.remove("open");
       };
@@ -2967,15 +3256,11 @@
       };
 
       document.getElementById("saveDailyItemBtn").onclick = () => {
-        const title = document.getElementById("dailyTitleInput").value.trim();
+        const category = document.getElementById("dailyCategoryInput").value.trim() || "อื่นๆ";
         const amount = Math.max(0, Number(document.getElementById("dailyAmountInput").value) || 0);
-        const dateVal = document.getElementById("dailyModalDateInput").value || selectedDailyDate;
+        const dateVal = document.getElementById("dailyModalDateInput").value || getTodayISO();
         const note = document.getElementById("dailyNoteInput").value.trim();
 
-        if (!title) {
-          showToast("กรุณากรอกชื่อรายการรายวัน");
-          return;
-        }
         const roomData = loadRoomData(activeRoom);
         if (!roomData.dailyEntries || typeof roomData.dailyEntries !== "object") {
           roomData.dailyEntries = {};
@@ -2983,19 +3268,30 @@
         if (!Array.isArray(roomData.dailyEntries[dateVal])) {
           roomData.dailyEntries[dateVal] = [];
         }
+
+        const dailyId = "day_" + Date.now();
         roomData.dailyEntries[dateVal].push({
-          id: "day_" + Date.now(),
+          id: dailyId,
           type: dailyModalType,
-          title,
+          category,
           amount,
           note
         });
 
-        selectedDailyDate = dateVal;
+        // ถ้ารายวันเป็น "รายจ่าย" ให้ตัดเข้าหมวดงบประมาณรายเดือนที่ตรงกันด้วย
+        if (dailyModalType !== "income") {
+          syncDailyExpenseToMonthBudget(roomData, dateVal, dailyId, category, amount, note);
+        }
+
+        const [dy, dm] = dateVal.split("-").map(Number);
+        activeMonth = yearMonthToMonthKey(dy, dm - 1);
+
         saveRoomData(activeRoom, roomData);
         document.getElementById("addDailyModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกรายการรายวันแล้ว (ไม่กระทบงบรายเดือน)");
+        showToast(dailyModalType === "income"
+          ? "บันทึกรายรับรายวันแล้ว"
+          : `บันทึกรายจ่ายหมวด "${category}" และตัดงบแล้ว`);
       };
 
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
@@ -3081,7 +3377,7 @@
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกรายการงบรายเดือนแล้ว");
+        showToast("บันทึกรายการแล้ว");
       };
 
       document.getElementById("openBudgetLimitModalBtn").onclick = () => {
