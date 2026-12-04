@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="BUDGET BC" />
-  <title>BUDGET BC — งบประมาณและตัดหนี้</title>
+  <title>BUDGET BC — ไกด์จัดสรรงบรายเดือน</title>
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="512x512" href="" />
   <link id="faviconIcon" rel="icon" type="image/png" href="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -67,7 +67,7 @@
       max-width: 480px;
       margin: 0 auto;
       padding-top: calc(env(safe-area-inset-top, 14px) + 12px);
-      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 92px);
+      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 84px);
       padding-left: 14px;
       padding-right: 14px;
     }
@@ -760,229 +760,6 @@
       display: flex;
     }
 
-    /* สไตล์หน้ารายวันแบบสมุดบัญชีตามภาพ */
-    .ledger-month-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 14px;
-      margin-bottom: 10px;
-    }
-
-    .ledger-month-label {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .ledger-top-summary {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      padding: 10px 6px;
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .ledger-sum-cell {
-      padding: 0 4px;
-      min-width: 0;
-    }
-
-    .ledger-sum-lbl {
-      font-size: 11px;
-      color: var(--text-secondary);
-      margin-bottom: 2px;
-    }
-
-    .ledger-sum-val {
-      font-family: var(--font-mono);
-      font-size: clamp(12px, 3.5vw, 15px);
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .day-group-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 15px;
-      margin-bottom: 11px;
-      overflow: hidden;
-    }
-
-    .day-group-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 12px;
-      background: rgba(255, 255, 255, 0.02);
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .day-num-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .day-num-txt {
-      font-family: var(--font-mono);
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-primary);
-    }
-
-    .weekday-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      color: #fff;
-      background: #4b5563;
-    }
-
-    .weekday-pill.sun { background: #c94a4a; }
-    .weekday-pill.mon { background: #c99a2e; color: #111; }
-    .weekday-pill.tue { background: #c96898; }
-    .weekday-pill.wed { background: #3b9664; }
-    .weekday-pill.thu { background: #c97b38; }
-    .weekday-pill.fri { background: #3b7ec9; }
-    .weekday-pill.sat { background: #7c4ec9; }
-
-    .day-totals-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .day-tx-row {
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(38, 48, 41, 0.65);
-    }
-
-    .day-tx-row:last-child {
-      border-bottom: none;
-    }
-
-    .day-tx-main {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .day-tx-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .day-cat-emoji {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-
-    .day-cat-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .day-sub-note {
-      font-size: 12px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .day-tx-amt {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
-
-    .fab-plus-btn {
-      position: fixed;
-      right: max(18px, calc((100vw - 480px) / 2 + 18px));
-      bottom: calc(env(safe-area-inset-bottom, 12px) + 74px);
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: linear-gradient(145deg, #e86f68, #c4453e);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 28px;
-      font-weight: 400;
-      line-height: 1;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
-      cursor: pointer;
-      z-index: 45;
-    }
-
-    .fab-plus-btn.visible {
-      display: flex;
-    }
-
-    .daily-type-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .daily-type-btn {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      padding: 8px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      cursor: pointer;
-    }
-
-    .daily-type-btn.active-exp {
-      background: rgba(232, 111, 104, 0.2);
-      border-color: #e86f68;
-      color: #ff9c96;
-    }
-
-    .daily-type-btn.active-inc {
-      background: rgba(94, 194, 133, 0.2);
-      border-color: #5ec285;
-      color: #96e8b5;
-    }
-
     .debt-hero {
       background: linear-gradient(155deg, #211615, #121512);
       border: 1px solid rgba(224, 122, 108, 0.4);
@@ -1203,8 +980,8 @@
       max-width: 480px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
     }
 
     .nav-btn {
@@ -1266,7 +1043,7 @@
         <div class="brand-badge">฿BC</div>
         <div>
           <div class="brand-title">BUDGET <span>BC</span></div>
-          <div class="brand-sub">งบประมาณรายหมวด & ตัดหนี้</div>
+          <div class="brand-sub">ไกด์จัดสรรงบรายเดือน & ตัดหนี้</div>
         </div>
       </div>
       <div class="header-actions">
@@ -1278,7 +1055,7 @@
       </div>
     </header>
 
-    <!-- หน้า 1: รายเดือน -->
+    <!-- หน้า 1: ไกด์จัดสรรรายเดือน -->
     <main id="viewMonthly" class="view-pane active">
       <div class="months-bar" id="monthsBar"></div>
 
@@ -1288,11 +1065,11 @@
           <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
         </div>
         <div style="margin-bottom:10px;">
-          <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27)</label>
+          <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Jan27, Feb27)</label>
           <input type="text" id="newMonthInput" class="input-box" placeholder="Jan27" />
         </div>
         <div style="margin-bottom:12px;">
-          <label class="field-label" for="cloneMonthSelect">คัดลอกโครงรายการจาก</label>
+          <label class="field-label" for="cloneMonthSelect">คัดลอกโครงจัดสรรจาก</label>
           <select id="cloneMonthSelect" class="select-box"></select>
         </div>
         <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
@@ -1300,26 +1077,26 @@
 
       <section class="summary-grid">
         <div class="sum-box">
-          <div class="sum-label">รายรับรวม</div>
+          <div class="sum-label">เงินเข้าเดือนนี้</div>
           <div class="sum-val val-inc" id="sumIncome">฿0</div>
         </div>
         <div class="sum-box">
-          <div class="sum-label">รายจ่ายรวม</div>
+          <div class="sum-label">จัดสรรใช้จ่าย</div>
           <div class="sum-val val-exp" id="sumExpense">฿0</div>
         </div>
         <div class="sum-box">
-          <div class="sum-label">คงเหลือสุทธิ</div>
+          <div class="sum-label">เหลือรอจัดสรร</div>
           <div class="sum-val val-net" id="sumNet">฿0</div>
         </div>
       </section>
 
       <section class="sub-banners">
         <div class="mini-banner sav">
-          <span class="mini-banner-lbl">เงินเก็บเดือนนี้</span>
+          <span class="mini-banner-lbl">กองเงินเก็บเดือนนี้</span>
           <span class="mini-banner-val val-sav" id="sumSaving">฿0</span>
         </div>
         <div class="mini-banner debt">
-          <span class="mini-banner-lbl">โอนตัดหนี้เดือนนี้</span>
+          <span class="mini-banner-lbl">กองโอนตัดหนี้เดือนนี้</span>
           <span class="mini-banner-val val-debt" id="sumDebtPaid">฿0</span>
         </div>
       </section>
@@ -1327,11 +1104,11 @@
       <section class="card" id="budgetBarsCard">
         <div class="budget-header-row">
           <div>
-            <div class="budget-rem-lbl">งบคงเหลือรายหมวด (<span id="budgetMonthTag">Dec26</span>)</div>
+            <div class="budget-rem-lbl">กรอบงบคงเหลือรายหมวด (<span id="budgetMonthTag">Dec26</span>)</div>
             <div class="budget-rem-big val-net" id="budgetTotalRemaining">฿0</div>
           </div>
           <button type="button" class="btn-ghost" id="openBudgetLimitModalBtn" style="padding:7px 11px;font-size:12px;">
-            ตั้งค่างบประมาณ ›
+            ตั้งกรอบงบ ›
           </button>
         </div>
         <div class="budget-prog-list" id="budgetProgressList"></div>
@@ -1339,35 +1116,35 @@
 
       <section class="seg-tabs">
         <button type="button" class="seg-btn active-exp" id="tabExpenseBtn">
-          <span class="seg-title" id="tabExpTitle">รายจ่าย (0)</span>
+          <span class="seg-title" id="tabExpTitle">กองใช้จ่าย (0)</span>
           <span class="seg-sub val-exp" id="tabExpSub">฿0</span>
         </button>
         <button type="button" class="seg-btn" id="tabIncomeBtn">
-          <span class="seg-title" id="tabIncTitle">รายได้ (0)</span>
+          <span class="seg-title" id="tabIncTitle">แหล่งเงิน (0)</span>
           <span class="seg-sub val-inc" id="tabIncSub">฿0</span>
         </button>
         <button type="button" class="seg-btn" id="tabSavingBtn">
-          <span class="seg-title" id="tabSavTitle">เงินเก็บ (0)</span>
+          <span class="seg-title" id="tabSavTitle">กองเงินเก็บ (0)</span>
           <span class="seg-sub val-sav" id="tabSavSub">฿0</span>
         </button>
         <button type="button" class="seg-btn" id="tabDebtpayBtn">
-          <span class="seg-title" id="tabDebtTitle">ตัดหนี้ (0)</span>
+          <span class="seg-title" id="tabDebtTitle">กองตัดหนี้ (0)</span>
           <span class="seg-sub val-debt" id="tabDebtSub">฿0</span>
         </button>
       </section>
 
       <section class="card">
         <div class="sec-head">
-          <span class="sec-title">แผนภูมิวงกลมสัดส่วน</span>
-          <span class="sec-meta" id="donutMeta">รายจ่าย • Dec26</span>
+          <span class="sec-title">สัดส่วนการจัดสรร</span>
+          <span class="sec-meta" id="donutMeta">กองใช้จ่าย • Dec26</span>
         </div>
         <div class="donut-wrap">
           <div class="donut-box">
             <svg id="donutSvg" width="190" height="190" viewBox="0 0 190 190"></svg>
             <div class="donut-center">
-              <div class="donut-center-lbl" id="donutCenterLbl">รวมรายจ่าย</div>
+              <div class="donut-center-lbl" id="donutCenterLbl">รวมกองใช้จ่าย</div>
               <div class="donut-center-val" id="donutCenterVal">฿0</div>
-              <div class="donut-center-cnt" id="donutCenterCnt">0 รายการ</div>
+              <div class="donut-center-cnt" id="donutCenterCnt">0 กอง</div>
             </div>
           </div>
           <div class="legend-list" id="donutLegend"></div>
@@ -1377,45 +1154,16 @@
       <section class="card">
         <div class="items-head">
           <div>
-            <span class="sec-title" id="listHeading" style="color:var(--expense-accent);">รายจ่าย</span>
+            <span class="sec-title" id="listHeading" style="color:var(--expense-accent);">กองใช้จ่าย</span>
             <span class="mono" id="listTotalBadge" style="margin-left:8px;font-size:13px;color:var(--text-secondary);">฿0</span>
           </div>
-          <button type="button" class="btn-sage" id="openAddDrawerBtn">+ เพิ่มรายการ</button>
+          <button type="button" class="btn-sage" id="openAddDrawerBtn">+ เพิ่มกอง/ยอด</button>
         </div>
         <div class="item-list" id="itemList"></div>
       </section>
     </main>
 
-    <!-- หน้า 2: รายวัน (สมุดบัญชีรายวัน แสดงเป็นรายวันในเดือนที่เลือก & ตัดงบประมาณตามหมวดหมู่) -->
-    <section id="viewDaily" class="view-pane">
-      <div class="ledger-month-strip">
-        <button type="button" class="btn-ghost" id="dailyPrevMonthBtn" style="padding:5px 11px;">‹</button>
-        <div style="text-align:center;">
-          <div class="ledger-month-label" id="dailyMonthTitle">ธ.ค. 2569</div>
-          <div style="font-size:11px;color:var(--text-secondary);">สมุดบัญชีรายวัน • ตัดงบตามหมวดอัตโนมัติ</div>
-        </div>
-        <button type="button" class="btn-ghost" id="dailyNextMonthBtn" style="padding:5px 11px;">›</button>
-      </div>
-
-      <section class="ledger-top-summary">
-        <div class="ledger-sum-cell">
-          <div class="ledger-sum-lbl">รายรับ</div>
-          <div class="ledger-sum-val val-inc" id="ledgerMonthInc">฿0</div>
-        </div>
-        <div class="ledger-sum-cell">
-          <div class="ledger-sum-lbl">รายจ่าย</div>
-          <div class="ledger-sum-val val-exp" id="ledgerMonthExp">฿0</div>
-        </div>
-        <div class="ledger-sum-cell">
-          <div class="ledger-sum-lbl">รวม</div>
-          <div class="ledger-sum-val val-net" id="ledgerMonthNet">฿0</div>
-        </div>
-      </section>
-
-      <div id="dailyLedgerGroups"></div>
-    </section>
-
-    <!-- หน้า 3: หนี้สิน -->
+    <!-- หน้า 2: หนี้สิน -->
     <section id="viewDebts" class="view-pane">
       <div class="debt-hero">
         <div>
@@ -1434,57 +1182,54 @@
       </div>
     </section>
 
-    <!-- หน้า 4: สรุปปี -->
+    <!-- หน้า 3: สรุปปี -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
   </div>
 
-  <!-- ปุ่มลอย + มุมขวาล่างสำหรับหน้ารายวัน -->
-  <button type="button" class="fab-plus-btn" id="fabAddDailyBtn" title="จดรายการรายวัน">+</button>
-
-  <!-- Modal ตั้งค่างบประมาณรายเดือน -->
+  <!-- Modal ตั้งกรอบงบประมาณรายเดือน -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title">ตั้งค่างบประมาณรายหมวด</span>
+        <span class="sec-title">ตั้งกรอบงบรายเดือน</span>
         <button type="button" class="btn-ghost" id="closeBudgetLimitModalBtn" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
-        กำหนดวงเงินต่อเดือนของแต่ละหมวด (ใส่ 0 หากไม่ต้องการแสดงหลอดงบประมาณของหมวดนั้น)
+        กำหนดกรอบงบของแต่ละกองต่อเดือน (ใส่ 0 หากไม่แสดงหลอดของกองนั้น)
       </p>
       <div id="budgetLimitsFormList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div>
-      <button type="button" class="btn-sage" id="saveBudgetLimitsBtn" style="width:100%;">บันทึกเพดานงบประมาณ</button>
+      <button type="button" class="btn-sage" id="saveBudgetLimitsBtn" style="width:100%;">บันทึกกรอบงบ</button>
     </div>
   </div>
 
-  <!-- Modal เพิ่มรายการ (หน้ารายเดือน) -->
+  <!-- Modal เพิ่มกอง/ยอดจัดสรร -->
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title" id="addModalTitle">เพิ่มรายการงบรายเดือน</span>
+        <span class="sec-title" id="addModalTitle">เพิ่มกองจัดสรรรายเดือน</span>
         <button type="button" class="btn-ghost" id="closeAddModalBtn" style="padding:4px 10px;">✕</button>
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px;">
-        <button type="button" class="btn-ghost modal-mode-btn" data-mode="expense" style="padding:7px 4px;font-size:12px;">รายจ่าย</button>
-        <button type="button" class="btn-ghost modal-mode-btn" data-mode="income" style="padding:7px 4px;font-size:12px;">รายได้</button>
-        <button type="button" class="btn-ghost modal-mode-btn" data-mode="saving" style="padding:7px 4px;font-size:12px;">เงินเก็บ</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="expense" style="padding:7px 4px;font-size:12px;">กองใช้จ่าย</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="income" style="padding:7px 4px;font-size:12px;">แหล่งเงิน</button>
+        <button type="button" class="btn-ghost modal-mode-btn" data-mode="saving" style="padding:7px 4px;font-size:12px;">กองเงินเก็บ</button>
         <button type="button" class="btn-ghost modal-mode-btn" data-mode="debtpay" style="padding:7px 4px;font-size:12px;">โอนตัดหนี้</button>
       </div>
 
       <div id="normalTopicSection">
-        <label class="field-label">เลือกหัวข้อด่วน</label>
+        <label class="field-label">เลือกกอง/หมวดด่วน</label>
         <div class="chips-wrap" id="topicChipsWrap"></div>
 
         <div style="display:flex;gap:6px;margin-bottom:12px;">
-          <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มตัวเลือกใหม่..." style="padding:8px 10px;font-size:14px;" />
+          <input type="text" id="newChipInput" class="input-box" placeholder="เพิ่มปุ่มกองใหม่..." style="padding:8px 10px;font-size:14px;" />
           <button type="button" class="btn-ghost" id="addCustomChipBtn" style="flex-shrink:0;">+ เพิ่มปุ่ม</button>
         </div>
 
         <div style="margin-bottom:10px;">
-          <label class="field-label" for="itemTitleInput">ชื่อรายการ / หมวดหมู่</label>
-          <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, โรงแรม, เงินเดือน" />
+          <label class="field-label" for="itemTitleInput">ชื่อกอง / หมวดหมู่</label>
+          <input type="text" id="itemTitleInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, ค่าใช้จ่ายในบ้าน, เงินเดือน" />
         </div>
       </div>
 
@@ -1496,62 +1241,21 @@
 
       <div class="row-2" style="margin-bottom:10px;">
         <div>
-          <label class="field-label" for="itemAmountInput">จำนวนเงิน (บาท)</label>
+          <label class="field-label" for="itemAmountInput">ยอดจัดสรร (บาท)</label>
           <input type="number" inputmode="decimal" id="itemAmountInput" class="input-box mono" placeholder="0" />
         </div>
         <div>
-          <label class="field-label" for="itemDateInput">วันที่</label>
+          <label class="field-label" for="itemDateInput">วันที่อ้างอิง</label>
           <input type="date" id="itemDateInput" class="input-box mono" style="font-size:14px;" />
         </div>
       </div>
 
       <div style="margin-bottom:12px;">
-        <label class="field-label" for="itemNoteInput">รายละเอียด / โน้ตย่อย</label>
-        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น งบคร่าวๆ ประจำเดือน" />
+        <label class="field-label" for="itemNoteInput">โน้ต / เงื่อนไขการจัดสรร</label>
+        <input type="text" id="itemNoteInput" class="input-box" placeholder="เช่น แบ่งใส่ pocket หรือโอนวันเงินเดือนออก" />
       </div>
 
       <button type="button" class="btn-sage" id="saveNewItemBtn" style="width:100%;">บันทึกรายการ</button>
-    </div>
-  </div>
-
-  <!-- Modal จดรายการรายวัน (เลือกหมวดหมู่เพื่อตัดงบประมาณ) -->
-  <div class="modal-backdrop" id="addDailyModal">
-    <div class="modal-sheet">
-      <div class="sec-head">
-        <span class="sec-title">จดรายการรายวัน</span>
-        <button type="button" class="btn-ghost" id="closeAddDailyModalBtn" style="padding:4px 10px;">✕</button>
-      </div>
-
-      <div class="daily-type-switch">
-        <button type="button" class="daily-type-btn active-exp" id="dailyTypeExpBtn">รายจ่าย</button>
-        <button type="button" class="daily-type-btn" id="dailyTypeIncBtn">รายรับ</button>
-      </div>
-
-      <label class="field-label">เลือกหมวดหมู่ (รายจ่ายจะไปตัดงบประมาณหมวดนั้น)</label>
-      <div class="chips-wrap" id="dailyCatChipsWrap"></div>
-
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="dailyCategoryInput">หมวดหมู่</label>
-        <input type="text" id="dailyCategoryInput" class="input-box" placeholder="เช่น กิน, น้ำมัน, ถอนไปใช้, Fx" />
-      </div>
-
-      <div class="row-2" style="margin-bottom:10px;">
-        <div>
-          <label class="field-label" for="dailyAmountInput">จำนวนเงิน (บาท)</label>
-          <input type="number" inputmode="decimal" id="dailyAmountInput" class="input-box mono" placeholder="0" />
-        </div>
-        <div>
-          <label class="field-label" for="dailyModalDateInput">วันที่</label>
-          <input type="date" id="dailyModalDateInput" class="input-box mono" style="font-size:14px;" />
-        </div>
-      </div>
-
-      <div style="margin-bottom:14px;">
-        <label class="field-label" for="dailyNoteInput">รายละเอียด / บัญชี (เช่น เงินสด, ข้าวเที่ยง)</label>
-        <input type="text" id="dailyNoteInput" class="input-box" placeholder="เช่น เงินสด" />
-      </div>
-
-      <button type="button" class="btn-sage" id="saveDailyItemBtn" style="width:100%;">บันทึกรายวัน</button>
     </div>
   </div>
 
@@ -1587,7 +1291,7 @@
         <button type="button" class="btn-ghost" id="cancelDeleteMonthXBtn" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:13px;color:var(--text-primary);margin-top:0;margin-bottom:14px;">
-        ต้องการลบเดือน <strong class="mono" id="deleteMonthTargetLabel"></strong> และรายการทั้งหมดในเดือนนี้ใช่หรือไม่?
+        ต้องการลบเดือน <strong class="mono" id="deleteMonthTargetLabel"></strong> และข้อมูลจัดสรรในเดือนนี้ใช่หรือไม่?
       </p>
       <div class="row-2">
         <button type="button" class="btn-ghost" id="cancelDeleteMonthBtn">ยกเลิก</button>
@@ -1617,11 +1321,10 @@
     </div>
   </div>
 
-  <!-- แถบนำทางด้านล่าง 4 แท็บ -->
+  <!-- แถบนำทางด้านล่าง 3 แท็บ -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-      <button type="button" class="nav-btn active" data-view="viewMonthly">รายเดือน</button>
-      <button type="button" class="nav-btn" data-view="viewDaily">รายวัน</button>
+      <button type="button" class="nav-btn active" data-view="viewMonthly">จัดสรรรายเดือน</button>
       <button type="button" class="nav-btn" data-view="viewDebts">หนี้สิน</button>
       <button type="button" class="nav-btn" data-view="viewOverview">สรุปปี</button>
     </div>
@@ -1657,9 +1360,6 @@
       const DEFAULT_MONTH = "Dec26";
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-      const THAI_MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-      const THAI_WEEKDAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัส", "ศุกร์", "เสาร์"];
-      const WEEKDAY_CLASSES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
       const MONTH_INDEX = {
         jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
         apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
@@ -1713,30 +1413,6 @@
         return `${parts[2]}/${parts[1]}`;
       }
 
-      function monthKeyToYearMonth(monthKey) {
-        const norm = normalizeMonthKey(monthKey);
-        const m = norm.match(/^([A-Za-z]{3})(\d{2})$/);
-        if (m) {
-          const mIdx = MONTH_INDEX[m[1].toLowerCase()];
-          if (mIdx !== undefined) {
-            const yy = Number(m[2]);
-            const yearNum = yy >= 70 ? 1900 + yy : 2000 + yy;
-            return { yearNum, monthIdx: mIdx, thaiLabel: `${THAI_MONTH_SHORT[mIdx]} ${yearNum + 543}` };
-          }
-        }
-        const now = new Date();
-        return {
-          yearNum: now.getFullYear(),
-          monthIdx: now.getMonth(),
-          thaiLabel: `${THAI_MONTH_SHORT[now.getMonth()]} ${now.getFullYear() + 543}`
-        };
-      }
-
-      function yearMonthToMonthKey(yearNum, monthIdx) {
-        const yy = String(yearNum % 100).padStart(2, "0");
-        return MONTH_NAMES[monthIdx] + yy;
-      }
-
       function getFixedColorForTitle(title) {
         const key = String(title || "อื่นๆ").trim();
         if (FIXED_TOPIC_COLORS[key]) return FIXED_TOPIC_COLORS[key];
@@ -1746,18 +1422,6 @@
           hash = Math.imul(hash, 16777619);
         }
         return FALLBACK_COLOR_POOL[Math.abs(hash) % FALLBACK_COLOR_POOL.length];
-      }
-
-      function getCategoryEmoji(catName) {
-        const t = String(catName || "");
-        if (t.includes("กิน") || t.includes("อาหาร") || t.includes("กาแฟ")) return "🍽️";
-        if (t.includes("น้ำมัน") || t.includes("รถ") || t.includes("ทางด่วน")) return "🚖";
-        if (t.includes("ถอน") || t.includes("เงินสด")) return "💸";
-        if (t.includes("fx") || t.includes("ทอง") || t.includes("ลงทุน")) return "📈";
-        if (t.includes("บ้าน") || t.includes("ของ")) return "🏠";
-        if (t.includes("โรงแรม") || t.includes("เที่ยว")) return "🏨";
-        if (t.includes("เงินเดือน") || t.includes("โบนัส") || t.includes("เบี้ย")) return "💰";
-        return "📌";
       }
 
       function normalizeMonthKey(rawKey) {
@@ -1826,13 +1490,10 @@
       let isRoomNameRevealed = false;
       let activeTab = "expense";
       let modalMode = "expense";
-      let dailyModalType = "expense";
       let activeMonth = DEFAULT_MONTH;
       let openDrawerId = null;
-      let openDailyTxId = null;
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
-      let currentViewId = "viewMonthly";
 
       let fbDbRef = null;
       let fbLegacyDbRef = null;
@@ -1878,7 +1539,6 @@
           currentMonth: DEFAULT_MONTH,
           budgetLimits: code === PARTNER_ROOM ? {} : { ...DEFAULT_BUDGET_LIMITS },
           debtAccounts: [],
-          dailyEntries: {},
           months: {
             [DEFAULT_MONTH]: { expense: [], income: [], saving: [], debtpay: [] }
           }
@@ -1893,25 +1553,8 @@
           amount: Math.max(0, Number(it && it.amount) || 0),
           note: String((it && it.note) || ""),
           date: String((it && it.date) || ""),
-          debtAccountId: String((it && it.debtAccountId) || ""),
-          fromDailyId: String((it && it.fromDailyId) || "")
+          debtAccountId: String((it && it.debtAccountId) || "")
         }));
-      }
-
-      function sanitizeDailyEntries(rawDaily) {
-        const clean = {};
-        if (!rawDaily || typeof rawDaily !== "object") return clean;
-        Object.entries(rawDaily).forEach(([dateKey, arr]) => {
-          if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !Array.isArray(arr)) return;
-          clean[dateKey] = arr.map((it, idx) => ({
-            id: String((it && it.id) || ("day_" + dateKey + "_" + idx)),
-            type: (it && it.type === "income") ? "income" : "expense",
-            category: String((it && (it.category || it.title)) || "กิน"),
-            amount: Math.max(0, Number(it && it.amount) || 0),
-            note: String((it && it.note) || "")
-          }));
-        });
-        return clean;
       }
 
       function sanitizeRoomPayload(rawObj, fallbackRoom) {
@@ -1973,13 +1616,10 @@
           }));
         }
 
-        const cleanDaily = sanitizeDailyEntries(rawObj.dailyEntries);
-
         return {
           currentMonth: cur,
           budgetLimits: cleanLimits,
           debtAccounts: cleanDebts,
-          dailyEntries: cleanDaily,
           months: orderedMonths,
           room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
         };
@@ -1995,9 +1635,8 @@
         );
         const hasMoreThanDefaultMonth = Object.keys(payload.months).length > 1 ||
           (Object.keys(payload.months).length === 1 && !payload.months[DEFAULT_MONTH]);
-        const hasDaily = payload.dailyEntries && Object.keys(payload.dailyEntries).length > 0;
         const hasDebts = Array.isArray(payload.debtAccounts) && payload.debtAccounts.length > 0;
-        return hasMonthItems || hasMoreThanDefaultMonth || hasDaily || hasDebts;
+        return hasMonthItems || hasMoreThanDefaultMonth || hasDebts;
       }
 
       function recoverFromStorage(roomCode) {
@@ -2053,8 +1692,7 @@
         const code = normalizeRoom(roomCode);
         const cloudPayload = {
           ...dataObj,
-          debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : [],
-          dailyEntries: dataObj.dailyEntries && typeof dataObj.dailyEntries === "object" ? dataObj.dailyEntries : {}
+          debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : []
         };
         const record = {
           data: cloudPayload,
@@ -2123,41 +1761,6 @@
         localStorage.setItem(ROOM_TOPICS_PREFIX + code, JSON.stringify(topics));
         localStorage.setItem(ROOM_TOPICS_LEGACY_PREFIX + code, JSON.stringify(topics));
         pushRoomToCloud(code, loadRoomData(code), topics);
-      }
-
-      // เชื่อมรายการรายวันให้ไปตัดยอดกับงบประมาณรายเดือนของเดือนที่ตรงกัน
-      function syncDailyExpenseToMonthBudget(roomData, dateStr, dailyId, category, amount, note) {
-        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-        const [y, m] = dateStr.split("-").map(Number);
-        const targetMonthKey = yearMonthToMonthKey(y, m - 1);
-        if (!roomData.months[targetMonthKey]) {
-          roomData.months[targetMonthKey] = { expense: [], income: [], saving: [], debtpay: [] };
-        }
-        const expArr = roomData.months[targetMonthKey].expense || [];
-        const existingIdx = expArr.findIndex((x) => x.fromDailyId === dailyId);
-        const entryObj = {
-          id: existingIdx !== -1 ? expArr[existingIdx].id : ("e_day_" + dailyId),
-          title: category || "อื่นๆ",
-          amount: Math.max(0, Number(amount) || 0),
-          note: note ? `${note} (รายวัน)` : "บันทึกรายวัน",
-          date: dateStr,
-          fromDailyId: dailyId
-        };
-        if (existingIdx !== -1) {
-          expArr[existingIdx] = entryObj;
-        } else {
-          expArr.push(entryObj);
-        }
-        roomData.months[targetMonthKey].expense = expArr;
-      }
-
-      function removeDailyExpenseFromMonthBudget(roomData, dateStr, dailyId) {
-        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-        const [y, m] = dateStr.split("-").map(Number);
-        const targetMonthKey = yearMonthToMonthKey(y, m - 1);
-        const mObj = roomData.months[targetMonthKey];
-        if (!mObj || !Array.isArray(mObj.expense)) return;
-        mObj.expense = mObj.expense.filter((x) => x.fromDailyId !== dailyId);
       }
 
       function loadScriptOnce(src) {
@@ -2336,10 +1939,10 @@
       }
 
       function getTabThaiName(tabKey) {
-        if (tabKey === "expense") return "รายจ่าย";
-        if (tabKey === "saving") return "เงินเก็บ";
-        if (tabKey === "debtpay") return "โอนตัดหนี้";
-        return "รายได้";
+        if (tabKey === "expense") return "กองใช้จ่าย";
+        if (tabKey === "saving") return "กองเงินเก็บ";
+        if (tabKey === "debtpay") return "กองตัดหนี้";
+        return "แหล่งเงิน";
       }
 
       function renderBudgetProgressBars(roomData, expList) {
@@ -2357,7 +1960,7 @@
         const limitEntries = Object.entries(limits).filter(([, limitVal]) => Number(limitVal) > 0);
         if (limitEntries.length === 0) {
           document.getElementById("budgetTotalRemaining").textContent = "฿0";
-          listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">กด "ตั้งค่างบประมาณ" ด้านบนเพื่อกำหนดเพดานงบแต่ละหมวด</div>';
+          listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">กด "ตั้งกรอบงบ" ด้านบนเพื่อกำหนดเพดานแต่ละกอง</div>';
           return;
         }
 
@@ -2392,7 +1995,7 @@
               <div class="b-fill ${isOver ? "over" : (isWarn ? "warn" : "")}" style="width:${barWidth}%;"></div>
             </div>
             <div class="b-prog-bottom">
-              <span>งบ ${formatBaht(limit)} • ใช้ไป <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(spent)}</strong></span>
+              <span>กรอบ ${formatBaht(limit)} • จัดสรร <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(spent)}</strong></span>
               <span style="color:${rem < 0 ? "var(--danger-accent)" : "var(--text-primary)"};font-weight:700;">
                 ${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}
               </span>
@@ -2493,13 +2096,13 @@
 
         renderBudgetProgressBars(roomData, expList);
 
-        document.getElementById("tabExpTitle").textContent = `รายจ่าย (${expList.length})`;
+        document.getElementById("tabExpTitle").textContent = `กองใช้จ่าย (${expList.length})`;
         document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
-        document.getElementById("tabIncTitle").textContent = `รายได้ (${incList.length})`;
+        document.getElementById("tabIncTitle").textContent = `แหล่งเงิน (${incList.length})`;
         document.getElementById("tabIncSub").textContent = formatBaht(totalInc);
-        document.getElementById("tabSavTitle").textContent = `เงินเก็บ (${savList.length})`;
+        document.getElementById("tabSavTitle").textContent = `กองเงินเก็บ (${savList.length})`;
         document.getElementById("tabSavSub").textContent = formatBaht(totalSav);
-        document.getElementById("tabDebtTitle").textContent = `ตัดหนี้ (${debtPayList.length})`;
+        document.getElementById("tabDebtTitle").textContent = `กองตัดหนี้ (${debtPayList.length})`;
         document.getElementById("tabDebtSub").textContent = formatBaht(totalDebtPaid);
 
         document.getElementById("tabExpenseBtn").className = "seg-btn" + (activeTab === "expense" ? " active-exp" : "");
@@ -2520,157 +2123,8 @@
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
         renderItemList(currentList, roomData);
-        renderDailyLedgerView(roomData);
         renderDebtAccounts(roomData);
         renderOverview(roomData);
-      }
-
-      // แสดงสมุดบัญชีรายวันเป็นกลุ่มตามวันที่เหมือนตัวอย่าง
-      function renderDailyLedgerView(roomData) {
-        const ym = monthKeyToYearMonth(activeMonth);
-        document.getElementById("dailyMonthTitle").textContent = ym.thaiLabel;
-
-        const prefix = `${ym.yearNum}-${String(ym.monthIdx + 1).padStart(2, "0")}-`;
-        const dailyMap = roomData.dailyEntries || {};
-        const dateKeys = Object.keys(dailyMap)
-          .filter((dk) => dk.startsWith(prefix) && Array.isArray(dailyMap[dk]) && dailyMap[dk].length > 0)
-          .sort((a, b) => b.localeCompare(a));
-
-        let mInc = 0, mExp = 0;
-        dateKeys.forEach((dk) => {
-          (dailyMap[dk] || []).forEach((it) => {
-            if (it.type === "income") mInc += Number(it.amount) || 0;
-            else mExp += Number(it.amount) || 0;
-          });
-        });
-        const mNet = mInc - mExp;
-
-        document.getElementById("ledgerMonthInc").textContent = formatBaht(mInc);
-        document.getElementById("ledgerMonthExp").textContent = formatBaht(mExp);
-        const netEl = document.getElementById("ledgerMonthNet");
-        netEl.textContent = formatBaht(mNet);
-        netEl.className = "ledger-sum-val " + (mNet < 0 ? "val-neg" : "val-net");
-
-        const groupsContainer = document.getElementById("dailyLedgerGroups");
-        groupsContainer.innerHTML = "";
-
-        if (dateKeys.length === 0) {
-          groupsContainer.innerHTML = `<div class="card"><div class="empty-msg">ยังไม่มีรายการรายวันในเดือน ${escapeHtml(ym.thaiLabel)}<br/>กดปุ่ม + มุมขวาล่างเพื่อจดรายการได้เลยครับ</div></div>`;
-          return;
-        }
-
-        dateKeys.forEach((dk) => {
-          const [y, m, d] = dk.split("-").map(Number);
-          const dtObj = new Date(y, m - 1, d);
-          const wIdx = dtObj.getDay();
-          const wLabel = THAI_WEEKDAYS[wIdx];
-          const wClass = WEEKDAY_CLASSES[wIdx];
-          const dayItems = dailyMap[dk] || [];
-
-          const dayInc = dayItems.filter((x) => x.type === "income").reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          const dayExp = dayItems.filter((x) => x.type !== "income").reduce((s, x) => s + (Number(x.amount) || 0), 0);
-
-          const groupCard = document.createElement("div");
-          groupCard.className = "day-group-card";
-          groupCard.innerHTML = `
-            <div class="day-group-header">
-              <div class="day-num-badge">
-                <span class="day-num-txt">${String(d).padStart(2, "0")}</span>
-                <span class="weekday-pill ${wClass}">${wLabel}</span>
-              </div>
-              <div class="day-totals-right">
-                <span class="val-inc">${formatBaht(dayInc)}</span>
-                <span class="val-exp">${formatBaht(dayExp)}</span>
-              </div>
-            </div>
-            <div class="day-tx-container"></div>
-          `;
-
-          const txContainer = groupCard.querySelector(".day-tx-container");
-          dayItems.forEach((tx) => {
-            const isInc = tx.type === "income";
-            const catName = tx.category || "อื่นๆ";
-            const emoji = getCategoryEmoji(catName);
-            const rowDiv = document.createElement("div");
-            rowDiv.className = "day-tx-row";
-
-            const mainDiv = document.createElement("div");
-            mainDiv.className = "day-tx-main";
-            mainDiv.innerHTML = `
-              <div class="day-tx-left">
-                <div class="day-cat-emoji">${emoji}</div>
-                <div style="min-width:0;">
-                  <div class="day-cat-title">${escapeHtml(catName)}</div>
-                  <div class="day-sub-note">${escapeHtml(tx.note || "")}</div>
-                </div>
-              </div>
-              <div class="day-tx-amt ${isInc ? "val-inc" : "val-exp"}">${formatBaht(tx.amount)}</div>
-            `;
-            mainDiv.onclick = () => {
-              openDailyTxId = openDailyTxId === tx.id ? null : tx.id;
-              renderDailyLedgerView(roomData);
-            };
-            rowDiv.appendChild(mainDiv);
-
-            const drawer = document.createElement("div");
-            drawer.className = "item-drawer" + (openDailyTxId === tx.id ? " open" : "");
-            drawer.innerHTML = `
-              <div class="row-2">
-                <div>
-                  <label class="field-label">หมวดหมู่</label>
-                  <input type="text" class="input-box edit-cat" value="${escapeAttr(catName)}" style="padding:7px 9px;font-size:14px;" />
-                </div>
-                <div>
-                  <label class="field-label">จำนวนเงิน</label>
-                  <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(tx.amount) || 0}" style="padding:7px 9px;font-size:14px;" />
-                </div>
-              </div>
-              <div>
-                <label class="field-label">รายละเอียด / บัญชี</label>
-                <input type="text" class="input-box edit-note" value="${escapeAttr(tx.note || "")}" style="padding:7px 9px;font-size:14px;" />
-              </div>
-              <div style="display:flex;justify-content:space-between;gap:8px;">
-                <button type="button" class="btn-danger-soft del-tx-btn">ลบรายการ</button>
-                <button type="button" class="btn-sage save-tx-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
-              </div>
-            `;
-
-            drawer.querySelector(".save-tx-btn").onclick = () => {
-              const newCat = drawer.querySelector(".edit-cat").value.trim() || catName;
-              const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
-              const newNote = drawer.querySelector(".edit-note").value.trim();
-
-              tx.category = newCat;
-              tx.amount = newAmt;
-              tx.note = newNote;
-
-              if (tx.type !== "income") {
-                syncDailyExpenseToMonthBudget(roomData, dk, tx.id, newCat, newAmt, newNote);
-              }
-              openDailyTxId = null;
-              saveRoomData(activeRoom, roomData);
-              renderApp();
-              showToast("อัปเดตรายการและงบประมาณแล้ว");
-            };
-
-            drawer.querySelector(".del-tx-btn").onclick = () => {
-              roomData.dailyEntries[dk] = (roomData.dailyEntries[dk] || []).filter((x) => x.id !== tx.id);
-              if (roomData.dailyEntries[dk].length === 0) {
-                delete roomData.dailyEntries[dk];
-              }
-              removeDailyExpenseFromMonthBudget(roomData, dk, tx.id);
-              openDailyTxId = null;
-              saveRoomData(activeRoom, roomData);
-              renderApp();
-              showToast("ลบรายการและคืนยอดงบประมาณแล้ว");
-            };
-
-            rowDiv.appendChild(drawer);
-            txContainer.appendChild(rowDiv);
-          });
-
-          groupsContainer.appendChild(groupCard);
-        });
       }
 
       function renderDonut(list, total) {
@@ -2705,7 +2159,7 @@
           centerLbl.style.color = "var(--text-secondary)";
           centerVal.textContent = formatBaht(0);
           centerCnt.textContent = "0 รายการ";
-          legend.innerHTML = '<div class="empty-msg">ยังไม่มีรายการในหมวดนี้</div>';
+          legend.innerHTML = '<div class="empty-msg">ยังไม่มีรายการจัดสรรในหมวดนี้</div>';
           return;
         }
 
@@ -2795,7 +2249,7 @@
         const container = document.getElementById("itemList");
         container.innerHTML = "";
         if (list.length === 0) {
-          container.innerHTML = '<div class="empty-msg">ยังไม่มีรายการ กด "+ เพิ่มรายการ" ด้านบนได้เลยครับ</div>';
+          container.innerHTML = '<div class="empty-msg">ยังไม่มีรายการ กด "+ เพิ่มกอง/ยอด" เพื่อวางแผนเดือนนี้ได้เลยครับ</div>';
           return;
         }
 
@@ -2831,11 +2285,11 @@
           drawer.innerHTML = `
             <div class="row-2">
               <div>
-                <label class="field-label">แก้ไขชื่อ</label>
+                <label class="field-label">แก้ไขชื่อกอง</label>
                 <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
               </div>
               <div>
-                <label class="field-label">แก้ไขยอดเงิน</label>
+                <label class="field-label">แก้ไขยอดจัดสรร</label>
                 <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
               </div>
             </div>
@@ -2874,7 +2328,7 @@
             openDrawerId = null;
             saveRoomData(activeRoom, roomData);
             renderApp();
-            showToast("อัปเดตรายการแล้ว");
+            showToast("อัปเดตการจัดสรรแล้ว");
           };
 
           drawer.querySelector(".del-item-btn").onclick = () => {
@@ -2998,11 +2452,11 @@
             <div class="year-summary-box">
               <div class="year-grid-4">
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">รายรับทั้งปี</div>
+                  <div class="year-stat-lbl">เงินเข้ารวมทั้งปี</div>
                   <div class="year-stat-num val-inc">${formatBaht(yg.totalInc)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">รายจ่ายทั้งปี</div>
+                  <div class="year-stat-lbl">จัดสรรใช้จ่ายทั้งปี</div>
                   <div class="year-stat-num val-exp">${formatBaht(yg.totalExp)}</div>
                 </div>
                 <div class="year-stat-cell">
@@ -3010,7 +2464,7 @@
                   <div class="year-stat-num val-debt">${formatBaht(yg.totalDebt + yg.totalSav)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">คงเหลือสุทธิ</div>
+                  <div class="year-stat-lbl">คงเหลือรอจัดสรร</div>
                   <div class="year-stat-num ${yearNet < 0 ? "val-neg" : "val-net"}">${formatBaht(yearNet)}</div>
                 </div>
               </div>
@@ -3029,8 +2483,8 @@
                 <span class="mono" style="font-weight:700;color:${item.net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(item.net)}</span>
               </div>
               <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary);">
-                <span>ได้: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></span>
-                <span>จ่าย: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></span>
+                <span>เข้า: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></span>
+                <span>ใช้: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></span>
                 <span>หนี้: <strong class="mono val-debt">${formatBaht(item.debt)}</strong></span>
                 <span>เก็บ: <strong class="mono val-sav">${formatBaht(item.sav)}</strong></span>
               </div>
@@ -3065,26 +2519,6 @@
               return;
             }
             document.getElementById("itemTitleInput").value = topic;
-            wrap.querySelectorAll(".topic-chip").forEach((c) => c.classList.remove("selected"));
-            chip.classList.add("selected");
-          };
-          wrap.appendChild(chip);
-        });
-      }
-
-      function renderDailyCategoryChips() {
-        const topicsObj = loadRoomTopics(activeRoom);
-        const list = dailyModalType === "income"
-          ? (topicsObj.income || CHOP27_INCOME_TOPICS)
-          : (topicsObj.expense || DEFAULT_EXPENSE_TOPICS);
-        const wrap = document.getElementById("dailyCatChipsWrap");
-        wrap.innerHTML = "";
-        list.forEach((cat) => {
-          const chip = document.createElement("div");
-          chip.className = "topic-chip";
-          chip.innerHTML = `<span>${getCategoryEmoji(cat)}</span><span>${escapeHtml(cat)}</span>`;
-          chip.onclick = () => {
-            document.getElementById("dailyCategoryInput").value = cat;
             wrap.querySelectorAll(".topic-chip").forEach((c) => c.classList.remove("selected"));
             chip.classList.add("selected");
           };
@@ -3142,7 +2576,7 @@
             updateHint();
           }
         } else {
-          document.getElementById("addModalTitle").textContent = "เพิ่มงบ" + getTabThaiName(modalMode) + "รายเดือน";
+          document.getElementById("addModalTitle").textContent = "เพิ่ม" + getTabThaiName(modalMode) + "รายเดือน";
           normalSec.style.display = "block";
           debtSec.style.display = "none";
           saveBtn.className = "btn-sage";
@@ -3161,43 +2595,13 @@
         document.getElementById("addItemModal").classList.add("open");
       }
 
-      function syncDailyTypeButtons() {
-        document.getElementById("dailyTypeExpBtn").className =
-          "daily-type-btn" + (dailyModalType === "expense" ? " active-exp" : "");
-        document.getElementById("dailyTypeIncBtn").className =
-          "daily-type-btn" + (dailyModalType === "income" ? " active-inc" : "");
-        renderDailyCategoryChips();
-      }
-
-      function getDefaultDateForActiveMonth() {
-        const ym = monthKeyToYearMonth(activeMonth);
-        const now = new Date();
-        if (now.getFullYear() === ym.yearNum && now.getMonth() === ym.monthIdx) {
-          return getTodayISO();
-        }
-        return `${ym.yearNum}-${String(ym.monthIdx + 1).padStart(2, "0")}-01`;
-      }
-
-      function openAddDailyModal() {
-        dailyModalType = "expense";
-        syncDailyTypeButtons();
-        document.getElementById("dailyCategoryInput").value = "กิน";
-        document.getElementById("dailyAmountInput").value = "";
-        document.getElementById("dailyNoteInput").value = "";
-        document.getElementById("dailyModalDateInput").value = getDefaultDateForActiveMonth();
-        document.getElementById("addDailyModal").classList.add("open");
-      }
-
       function switchViewPane(targetId) {
-        currentViewId = targetId;
         document.querySelectorAll(".nav-btn").forEach((b) => {
           b.classList.toggle("active", b.getAttribute("data-view") === targetId);
         });
         document.querySelectorAll(".view-pane").forEach((p) => {
           p.classList.toggle("active", p.id === targetId);
         });
-        const fab = document.getElementById("fabAddDailyBtn");
-        fab.classList.toggle("visible", targetId === "viewDaily");
       }
 
       function escapeHtml(str) {
@@ -3214,85 +2618,6 @@
       document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
-
-      // เปลี่ยนเดือนในหน้าสมุดบัญชีรายวัน
-      document.getElementById("dailyPrevMonthBtn").onclick = () => {
-        const ym = monthKeyToYearMonth(activeMonth);
-        const dt = new Date(ym.yearNum, ym.monthIdx - 1, 1);
-        const nextKey = yearMonthToMonthKey(dt.getFullYear(), dt.getMonth());
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[nextKey]) {
-          roomData.months[nextKey] = { expense: [], income: [], saving: [], debtpay: [] };
-          saveRoomData(activeRoom, roomData);
-        }
-        activeMonth = nextKey;
-        renderApp();
-      };
-
-      document.getElementById("dailyNextMonthBtn").onclick = () => {
-        const ym = monthKeyToYearMonth(activeMonth);
-        const dt = new Date(ym.yearNum, ym.monthIdx + 1, 1);
-        const nextKey = yearMonthToMonthKey(dt.getFullYear(), dt.getMonth());
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[nextKey]) {
-          roomData.months[nextKey] = { expense: [], income: [], saving: [], debtpay: [] };
-          saveRoomData(activeRoom, roomData);
-        }
-        activeMonth = nextKey;
-        renderApp();
-      };
-
-      document.getElementById("fabAddDailyBtn").onclick = openAddDailyModal;
-      document.getElementById("closeAddDailyModalBtn").onclick = () => {
-        document.getElementById("addDailyModal").classList.remove("open");
-      };
-      document.getElementById("dailyTypeExpBtn").onclick = () => {
-        dailyModalType = "expense";
-        syncDailyTypeButtons();
-      };
-      document.getElementById("dailyTypeIncBtn").onclick = () => {
-        dailyModalType = "income";
-        syncDailyTypeButtons();
-      };
-
-      document.getElementById("saveDailyItemBtn").onclick = () => {
-        const category = document.getElementById("dailyCategoryInput").value.trim() || "อื่นๆ";
-        const amount = Math.max(0, Number(document.getElementById("dailyAmountInput").value) || 0);
-        const dateVal = document.getElementById("dailyModalDateInput").value || getTodayISO();
-        const note = document.getElementById("dailyNoteInput").value.trim();
-
-        const roomData = loadRoomData(activeRoom);
-        if (!roomData.dailyEntries || typeof roomData.dailyEntries !== "object") {
-          roomData.dailyEntries = {};
-        }
-        if (!Array.isArray(roomData.dailyEntries[dateVal])) {
-          roomData.dailyEntries[dateVal] = [];
-        }
-
-        const dailyId = "day_" + Date.now();
-        roomData.dailyEntries[dateVal].push({
-          id: dailyId,
-          type: dailyModalType,
-          category,
-          amount,
-          note
-        });
-
-        // ถ้ารายวันเป็น "รายจ่าย" ให้ตัดเข้าหมวดงบประมาณรายเดือนที่ตรงกันด้วย
-        if (dailyModalType !== "income") {
-          syncDailyExpenseToMonthBudget(roomData, dateVal, dailyId, category, amount, note);
-        }
-
-        const [dy, dm] = dateVal.split("-").map(Number);
-        activeMonth = yearMonthToMonthKey(dy, dm - 1);
-
-        saveRoomData(activeRoom, roomData);
-        document.getElementById("addDailyModal").classList.remove("open");
-        renderApp();
-        showToast(dailyModalType === "income"
-          ? "บันทึกรายรับรายวันแล้ว"
-          : `บันทึกรายจ่ายหมวด "${category}" และตัดงบแล้ว`);
-      };
 
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
@@ -3359,7 +2684,7 @@
 
         const title = document.getElementById("itemTitleInput").value.trim();
         if (!title) {
-          showToast("กรุณาเลือกหรือกรอกชื่อรายการ");
+          showToast("กรุณาเลือกหรือกรอกชื่อกอง/รายการ");
           return;
         }
         if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
@@ -3377,7 +2702,7 @@
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกรายการแล้ว");
+        showToast("บันทึกการจัดสรรแล้ว");
       };
 
       document.getElementById("openBudgetLimitModalBtn").onclick = () => {
@@ -3416,7 +2741,7 @@
         saveRoomData(activeRoom, roomData);
         document.getElementById("budgetLimitModal").classList.remove("open");
         renderApp();
-        showToast("บันทึกเพดานงบประมาณแล้ว");
+        showToast("บันทึกกรอบงบรายเดือนแล้ว");
       };
 
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
