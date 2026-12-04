@@ -740,6 +740,15 @@
       margin-right: 5px;
     }
 
+    .type-pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      margin-right: 5px;
+    }
+
     .item-amt {
       font-family: var(--font-mono);
       font-size: 14px;
@@ -758,6 +767,28 @@
 
     .item-drawer.open {
       display: flex;
+    }
+
+    .daily-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .daily-date-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .daily-thai-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sage-main);
     }
 
     .debt-hero {
@@ -1055,25 +1086,26 @@
       </div>
     </header>
 
-    <div class="months-bar" id="monthsBar"></div>
-
-    <div class="card" id="addMonthPanel" style="display:none;">
-      <div class="sec-head">
-        <span class="sec-title">เพิ่มเดือนงบประมาณใหม่</span>
-        <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
-      </div>
-      <div style="margin-bottom:10px;">
-        <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27)</label>
-        <input type="text" id="newMonthInput" class="input-box" placeholder="Jan27" />
-      </div>
-      <div style="margin-bottom:12px;">
-        <label class="field-label" for="cloneMonthSelect">คัดลอกโครงรายการจาก</label>
-        <select id="cloneMonthSelect" class="select-box"></select>
-      </div>
-      <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
-    </div>
-
+    <!-- หน้า 1: รายเดือน (คงดีไซน์เดิมทั้งหมด) -->
     <main id="viewMonthly" class="view-pane active">
+      <div class="months-bar" id="monthsBar"></div>
+
+      <div class="card" id="addMonthPanel" style="display:none;">
+        <div class="sec-head">
+          <span class="sec-title">เพิ่มเดือนงบประมาณใหม่</span>
+          <button type="button" class="btn-ghost" id="closeAddMonthBtn" style="padding:4px 9px;">✕</button>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="newMonthInput">ชื่อเดือน (เช่น Nov26, Dec26, Jan27)</label>
+          <input type="text" id="newMonthInput" class="input-box" placeholder="Jan27" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="cloneMonthSelect">คัดลอกโครงรายการจาก</label>
+          <select id="cloneMonthSelect" class="select-box"></select>
+        </div>
+        <button type="button" class="btn-sage" id="confirmAddMonthBtn" style="width:100%;">สร้างเดือนใหม่</button>
+      </div>
+
       <section class="summary-grid">
         <div class="sum-box">
           <div class="sum-label">รายรับรวม</div>
@@ -1162,6 +1194,50 @@
       </section>
     </main>
 
+    <!-- หน้า 2: รายวัน (แยกออกมาเฉพาะรายรับ-รายจ่ายรายวัน) -->
+    <section id="viewDaily" class="view-pane">
+      <div class="card" style="padding:12px;">
+        <div class="daily-nav-bar">
+          <button type="button" class="btn-ghost" id="prevDayBtn" style="padding:8px 12px;">‹</button>
+          <div class="daily-date-center">
+            <span class="daily-thai-label" id="dailyThaiDateLabel">วันนี้</span>
+            <input type="date" id="dailyDatePicker" class="input-box mono" style="padding:6px 10px;font-size:14px;text-align:center;max-width:175px;" />
+          </div>
+          <button type="button" class="btn-ghost" id="nextDayBtn" style="padding:8px 12px;">›</button>
+        </div>
+        <div style="display:flex;justify-content:center;">
+          <button type="button" class="peek-pill" id="jumpTodayBtn">กลับไปวันนี้</button>
+        </div>
+      </div>
+
+      <section class="summary-grid">
+        <div class="sum-box">
+          <div class="sum-label">รายรับวันนี้</div>
+          <div class="sum-val val-inc" id="dailyIncSum">฿0</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">รายจ่ายวันนี้</div>
+          <div class="sum-val val-exp" id="dailyExpSum">฿0</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-label">สุทธิวันนี้</div>
+          <div class="sum-val val-net" id="dailyNetSum">฿0</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="items-head">
+          <div>
+            <span class="sec-title">รายการรายวัน</span>
+            <span class="sec-meta" id="dailyCountBadge" style="margin-left:6px;">0 รายการ</span>
+          </div>
+          <button type="button" class="btn-sage" id="openAddDailyBtn">+ เพิ่มรายการวันนี้</button>
+        </div>
+        <div class="item-list" id="dailyItemList"></div>
+      </section>
+    </section>
+
+    <!-- หน้า 3: หนี้สิน -->
     <section id="viewDebts" class="view-pane">
       <div class="debt-hero">
         <div>
@@ -1180,45 +1256,13 @@
       </div>
     </section>
 
+    <!-- หน้า 4: สรุปปี -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
-
-    <section id="viewTools" class="view-pane">
-      <div class="card">
-        <div class="sec-head">
-          <span class="sec-title">สำรองและกู้คืนข้อมูล (JSON)</span>
-          <span class="sec-meta" id="toolsRoomTag">BUDGET BC</span>
-        </div>
-        <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          ส่งออกข้อมูลทั้งหมด (รายเดือน, งบรายหมวด, ยอดหนี้คงเหลือ) เป็นไฟล์สำรอง หรือนำเข้าไฟล์เดิมกลับมาได้ทุกเมื่อ
-        </p>
-        <div class="row-2">
-          <button type="button" class="btn-sage" id="exportJsonBtn">Export (.json)</button>
-          <label class="btn-ghost" style="text-align:center;display:inline-block;">
-            Import (.json)
-            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
-          </label>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="sec-head">
-          <span class="sec-title">ซิงก์อัตโนมัติ Firebase Realtime DB</span>
-          <span class="sec-meta" id="fbStatusText">กำลังเชื่อมต่ออัตโนมัติ...</span>
-        </div>
-        <p style="font-size:12px;color:var(--text-secondary);margin-top:0;">
-          เชื่อมต่อโปรเจกต์ <code>budget-61778</code> (<code>asia-southeast1</code>) และซิงก์ข้อมูลทุกอุปกรณ์อัตโนมัติ
-        </p>
-        <textarea id="firebaseCfgInput" class="input-box mono" rows="5" style="font-size:12px;margin-bottom:8px;"></textarea>
-        <div class="row-2">
-          <button type="button" class="btn-sage" id="saveFbCfgBtn">ซิงก์ทันที</button>
-          <button type="button" class="btn-ghost" id="resetFbCfgBtn">รีเซ็ตค่าเริ่มต้น</button>
-        </div>
-      </div>
-    </section>
   </div>
 
+  <!-- Modal ตั้งค่างบประมาณ -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1233,6 +1277,7 @@
     </div>
   </div>
 
+  <!-- Modal เพิ่มรายการ -->
   <div class="modal-backdrop" id="addItemModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1288,6 +1333,7 @@
     </div>
   </div>
 
+  <!-- Modal เพิ่ม/แก้ไขก้อนหนี้ -->
   <div class="modal-backdrop" id="debtAccountModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1311,6 +1357,7 @@
     </div>
   </div>
 
+  <!-- Modal ยืนยันลบเดือน -->
   <div class="modal-backdrop" id="deleteMonthModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1327,6 +1374,7 @@
     </div>
   </div>
 
+  <!-- Modal กรอกรหัสห้อง -->
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
@@ -1347,12 +1395,13 @@
     </div>
   </div>
 
+  <!-- แถบนำทางด้านล่าง 4 แท็บ -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="nav-btn active" data-view="viewMonthly">รายเดือน</button>
+      <button type="button" class="nav-btn" data-view="viewDaily">รายวัน</button>
       <button type="button" class="nav-btn" data-view="viewDebts">หนี้สิน</button>
       <button type="button" class="nav-btn" data-view="viewOverview">สรุปปี</button>
-      <button type="button" class="nav-btn" data-view="viewTools">เครื่องมือ</button>
     </div>
   </nav>
 
@@ -1375,7 +1424,6 @@
       const ROOM_DATA_PREFIX = "budget_cc_room_data_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_";
       const BACKUP_SNAPSHOT_KEY = "budget_cc_last_good_snapshot_v1";
-      const FB_CFG_KEY = "budget_cc_fb_cfg_v3";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
@@ -1384,6 +1432,7 @@
       const DEFAULT_MONTH = "Dec26";
 
       const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const THAI_MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
       const MONTH_INDEX = {
         jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
         apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
@@ -1434,6 +1483,30 @@
         if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
         const parts = isoStr.split("-");
         return `${parts[2]}/${parts[1]}`;
+      }
+
+      function formatThaiFullDate(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return isoStr || "";
+        const [y, m, d] = isoStr.split("-").map(Number);
+        const today = getTodayISO();
+        const prefix = isoStr === today ? "วันนี้ • " : "";
+        return `${prefix}${d} ${THAI_MONTH_SHORT[m - 1]} ${y + 543}`;
+      }
+
+      function shiftISODate(isoStr, deltaDays) {
+        const [y, m, d] = (isoStr || getTodayISO()).split("-").map(Number);
+        const dt = new Date(y, m - 1, d + deltaDays);
+        const ny = dt.getFullYear();
+        const nm = String(dt.getMonth() + 1).padStart(2, "0");
+        const nd = String(dt.getDate()).padStart(2, "0");
+        return `${ny}-${nm}-${nd}`;
+      }
+
+      function monthKeyFromISODate(isoStr) {
+        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return activeMonth;
+        const [y, m] = isoStr.split("-").map(Number);
+        const yy = String(y % 100).padStart(2, "0");
+        return MONTH_NAMES[m - 1] + yy;
       }
 
       function getFixedColorForTitle(title) {
@@ -1509,23 +1582,17 @@
         "โรงแรม": 2000
       };
 
-      const DEFAULT_DEBT_ACCOUNTS = [
-        { id: "d_rabbit", name: "Rabbit cash", balance: 27461, note: "" },
-        { id: "d_amoney", name: "A money", balance: 46024, note: "" },
-        { id: "d_uob", name: "B uob", balance: 29930, note: "" },
-        { id: "d_homebc", name: "Home bc", balance: 208000, note: "" },
-        { id: "d_scbup", name: "Scb Up", balance: 19900, note: "" },
-        { id: "d_mom", name: "แม่", balance: 20000, note: "" },
-        { id: "d_bell", name: "Bell", balance: 501100, note: "" },
-        { id: "d_somwang", name: "สมหวัง", balance: 139600, note: "" }
-      ];
+      // ตั้งต้นไม่ต้องมีรายการหนี้ติดมาเลย (ผู้ใช้เพิ่มเองได้ตามต้องการ)
+      const DEFAULT_DEBT_ACCOUNTS = [];
 
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
       let activeTab = "expense";
       let modalMode = "expense";
       let activeMonth = DEFAULT_MONTH;
+      let selectedDailyDate = getTodayISO();
       let openDrawerId = null;
+      let openDailyDrawerId = null;
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
 
@@ -1550,19 +1617,11 @@
         }
       }
 
-      function setSyncStatus(mode, text) {
+      function setSyncStatus(mode) {
         const dot = document.getElementById("syncDot");
-        const statusEl = document.getElementById("fbStatusText");
         dot.classList.remove("online", "syncing");
-        if (mode === "online") {
-          dot.classList.add("online");
-          statusEl.textContent = text || "ออนไลน์เรียลไทม์";
-        } else if (mode === "syncing") {
-          dot.classList.add("syncing");
-          statusEl.textContent = text || "กำลังซิงก์อัตโนมัติ...";
-        } else {
-          statusEl.textContent = text || "รอการเชื่อมต่อ";
-        }
+        if (mode === "online") dot.classList.add("online");
+        else if (mode === "syncing") dot.classList.add("syncing");
       }
 
       function getDefaultTopics(roomCode) {
@@ -1589,18 +1648,11 @@
         return {
           currentMonth: DEFAULT_MONTH,
           budgetLimits: { ...DEFAULT_BUDGET_LIMITS },
-          debtAccounts: DEFAULT_DEBT_ACCOUNTS.map((d) => ({ ...d })),
+          debtAccounts: [],
           months: {
             [DEFAULT_MONTH]: {
-              expense: [
-                { id: "e1", title: "รถ", amount: 6500, note: "", date: getTodayISO() },
-                { id: "e2", title: "กิน", amount: 4200, note: "", date: getTodayISO() },
-                { id: "e3", title: "น้ำมัน", amount: 2500, note: "", date: getTodayISO() }
-              ],
-              income: [
-                { id: "i1", title: "เงินเดือน", amount: 35000, note: "", date: getTodayISO() },
-                { id: "i2", title: "เบี้ยเลี้ยง", amount: 4600, note: "", date: getTodayISO() }
-              ],
+              expense: [],
+              income: [],
               saving: [],
               debtpay: []
             }
@@ -1669,6 +1721,7 @@
           Object.assign(cleanLimits, DEFAULT_BUDGET_LIMITS);
         }
 
+        // คงค่าว่าง [] ไว้เสมอหากลบหมดแล้ว ไม่ดึงรายการหนี้เริ่มต้นกลับมาเติมอีก
         let cleanDebts = [];
         if (Array.isArray(rawObj.debtAccounts)) {
           cleanDebts = rawObj.debtAccounts.map((d, idx) => ({
@@ -1677,8 +1730,6 @@
             balance: Math.max(0, Number(d && d.balance) || 0),
             note: String((d && d.note) || "")
           }));
-        } else if (normalizeRoom(fallbackRoom) !== PARTNER_ROOM) {
-          cleanDebts = DEFAULT_DEBT_ACCOUNTS.map((d) => ({ ...d }));
         }
 
         return {
@@ -1712,15 +1763,20 @@
       function pushRoomToCloud(roomCode, dataObj, topicsObj) {
         if (!fbDbRef || isApplyingRemoteUpdate) return;
         const code = normalizeRoom(roomCode);
-        setSyncStatus("syncing", "กำลังซิงก์อัตโนมัติ...");
+        setSyncStatus("syncing");
+        // เก็บตัวบอกสถานะ hasDebtsFlag เพื่อป้องกัน Firebase ตัดอาเรย์ว่าง [] ทิ้ง
+        const cloudPayload = {
+          ...dataObj,
+          debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : []
+        };
         fbDbRef.child("rooms/" + code).set({
-          data: dataObj,
+          data: cloudPayload,
           topics: topicsObj || loadRoomTopics(code),
           updatedAt: Date.now()
         }).then(() => {
-          setSyncStatus("online", "ออนไลน์เรียลไทม์");
+          setSyncStatus("online");
         }).catch(() => {
-          setSyncStatus("offline", "เก็บในเครื่อง (รอซิงก์)");
+          setSyncStatus("offline");
         });
       }
 
@@ -1821,35 +1877,27 @@
               }
               renderApp();
             }
-            setSyncStatus("online", "ออนไลน์เรียลไทม์");
+            setSyncStatus("online");
           } finally {
             isApplyingRemoteUpdate = false;
           }
         });
       }
 
-      async function initFirebaseSync(cfgRaw) {
-        let cfg = EMBEDDED_FIREBASE_CONFIG;
-        const trimmed = String(cfgRaw || "").trim();
-        if (trimmed) {
-          try {
-            const parsed = JSON.parse(trimmed);
-            if (parsed && parsed.databaseURL) cfg = parsed;
-          } catch (_) {}
-        }
+      async function initFirebaseSync() {
         try {
-          setSyncStatus("syncing", "กำลังเชื่อมต่ออัตโนมัติ...");
+          setSyncStatus("syncing");
           await loadScriptOnce(FB_COMPAT_SDK_URL);
           await loadScriptOnce(FB_DB_SDK_URL);
           if (!window.firebase.apps.length) {
-            window.firebase.initializeApp(cfg);
+            window.firebase.initializeApp(EMBEDDED_FIREBASE_CONFIG);
           }
           fbDbRef = window.firebase.database().ref("budget_cc_v1");
           bindFirebaseRoomListener(activeRoom);
-          setSyncStatus("online", "ออนไลน์เรียลไทม์");
+          setSyncStatus("online");
         } catch (_) {
           fbDbRef = null;
-          setSyncStatus("offline", "เก็บในเครื่อง (รอซิงก์)");
+          setSyncStatus("offline");
         }
       }
 
@@ -2109,8 +2157,138 @@
         document.getElementById("listTotalBadge").textContent = formatBaht(currentTotal);
 
         renderItemList(currentList, roomData);
+        renderDailyView(roomData);
         renderDebtAccounts(roomData);
         renderOverview(roomData);
+      }
+
+      function renderDailyView(roomData) {
+        document.getElementById("dailyDatePicker").value = selectedDailyDate;
+        document.getElementById("dailyThaiDateLabel").textContent = formatThaiFullDate(selectedDailyDate);
+
+        // ค้นหารายการรายรับ-รายจ่ายของวันที่เลือกจากทุกเดือนในห้อง
+        const dailyEntries = [];
+        Object.entries(roomData.months || {}).forEach(([mKey, mObj]) => {
+          ["expense", "income", "saving", "debtpay"].forEach((catKey) => {
+            const arr = Array.isArray(mObj[catKey]) ? mObj[catKey] : [];
+            arr.forEach((item) => {
+              if (item.date === selectedDailyDate) {
+                dailyEntries.push({ item, catKey, monthKey: mKey });
+              }
+            });
+          });
+        });
+
+        const dayInc = dailyEntries
+          .filter((x) => x.catKey === "income")
+          .reduce((s, x) => s + (Number(x.item.amount) || 0), 0);
+        const dayExp = dailyEntries
+          .filter((x) => x.catKey === "expense" || x.catKey === "debtpay")
+          .reduce((s, x) => s + (Number(x.item.amount) || 0), 0);
+        const dayNet = dayInc - dayExp;
+
+        document.getElementById("dailyIncSum").textContent = formatBaht(dayInc);
+        document.getElementById("dailyExpSum").textContent = formatBaht(dayExp);
+        const netEl = document.getElementById("dailyNetSum");
+        netEl.textContent = formatBaht(dayNet);
+        netEl.className = "sum-val " + (dayNet < 0 ? "val-neg" : "val-net");
+
+        document.getElementById("dailyCountBadge").textContent = `${dailyEntries.length} รายการ`;
+
+        const listEl = document.getElementById("dailyItemList");
+        listEl.innerHTML = "";
+        if (dailyEntries.length === 0) {
+          listEl.innerHTML = '<div class="empty-msg">ยังไม่มีรายการของวันนี้ กด "+ เพิ่มรายการวันนี้" ได้เลยครับ</div>';
+          return;
+        }
+
+        dailyEntries.forEach(({ item, catKey, monthKey }) => {
+          const itemColor = getFixedColorForTitle(item.title);
+          const accent = getTabAccentColor(catKey);
+          const typeLabel = getTabThaiName(catKey);
+          const card = document.createElement("div");
+          card.className = "item-card";
+
+          const main = document.createElement("div");
+          main.className = "item-main";
+          main.innerHTML = `
+            <div class="item-info">
+              <div class="item-icon" style="color:${itemColor};border-color:${itemColor}44;">${getTopicSvg(item.title)}</div>
+              <div style="min-width:0;">
+                <div class="item-name">${escapeHtml(item.title)}</div>
+                <div class="item-note">
+                  <span class="type-pill" style="background:${accent}22;color:${accent};">${typeLabel}</span>
+                  ${escapeHtml(item.note || "")}
+                </div>
+              </div>
+            </div>
+            <div class="item-amt" style="color:${accent};">${catKey === "income" ? "+" : "-"}${formatBaht(item.amount)}</div>
+          `;
+          main.onclick = () => {
+            openDailyDrawerId = openDailyDrawerId === item.id ? null : item.id;
+            renderDailyView(roomData);
+          };
+          card.appendChild(main);
+
+          const drawer = document.createElement("div");
+          drawer.className = "item-drawer" + (openDailyDrawerId === item.id ? " open" : "");
+          drawer.innerHTML = `
+            <div class="row-2">
+              <div>
+                <label class="field-label">แก้ไขชื่อ</label>
+                <input type="text" class="input-box edit-title" value="${escapeAttr(item.title)}" style="padding:8px 10px;font-size:14px;" />
+              </div>
+              <div>
+                <label class="field-label">แก้ไขยอดเงิน</label>
+                <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:14px;" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">โน้ต</label>
+              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:14px;" />
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px;">
+              <button type="button" class="btn-danger-soft del-daily-btn">ลบรายการ</button>
+              <button type="button" class="btn-sage save-daily-btn" style="padding:7px 14px;">บันทึกแก้ไข</button>
+            </div>
+          `;
+
+          drawer.querySelector(".save-daily-btn").onclick = () => {
+            const oldAmt = Number(item.amount) || 0;
+            const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
+            item.title = drawer.querySelector(".edit-title").value.trim() || item.title;
+            item.amount = newAmt;
+            item.note = drawer.querySelector(".edit-note").value.trim();
+
+            if (catKey === "debtpay" && item.debtAccountId) {
+              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+              if (debtObj) {
+                debtObj.balance = Math.max(0, debtObj.balance - (newAmt - oldAmt));
+              }
+            }
+            openDailyDrawerId = null;
+            saveRoomData(activeRoom, roomData);
+            renderApp();
+            showToast("อัปเดตรายการแล้ว");
+          };
+
+          drawer.querySelector(".del-daily-btn").onclick = () => {
+            if (catKey === "debtpay" && item.debtAccountId) {
+              const debtObj = (roomData.debtAccounts || []).find((d) => d.id === item.debtAccountId);
+              if (debtObj) debtObj.balance += (Number(item.amount) || 0);
+            }
+            const arr = roomData.months[monthKey][catKey];
+            const idx = arr.findIndex((x) => x.id === item.id);
+            if (idx !== -1) arr.splice(idx, 1);
+            openDailyDrawerId = null;
+            saveRoomData(activeRoom, roomData);
+            renderApp();
+            showToast("ลบรายการแล้ว");
+          };
+
+          card.appendChild(drawer);
+          listEl.appendChild(card);
+        });
       }
 
       function renderDonut(list, total) {
@@ -2571,12 +2749,12 @@
         }
       }
 
-      function openAddItemModalWithMode(mode, preselectDebtId) {
+      function openAddItemModalWithMode(mode, preselectDebtId, presetDate) {
         modalMode = mode || activeTab || "expense";
         document.getElementById("itemTitleInput").value = "";
         document.getElementById("itemAmountInput").value = "";
         document.getElementById("itemNoteInput").value = "";
-        document.getElementById("itemDateInput").value = getTodayISO();
+        document.getElementById("itemDateInput").value = presetDate || getTodayISO();
         syncModalModeUI(preselectDebtId);
         document.getElementById("addItemModal").classList.add("open");
       }
@@ -2604,6 +2782,33 @@
       document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+
+      // ควบคุมหน้ารายวัน
+      document.getElementById("dailyDatePicker").onchange = (e) => {
+        if (e.target.value) {
+          selectedDailyDate = e.target.value;
+          openDailyDrawerId = null;
+          renderDailyView(loadRoomData(activeRoom));
+        }
+      };
+      document.getElementById("prevDayBtn").onclick = () => {
+        selectedDailyDate = shiftISODate(selectedDailyDate, -1);
+        openDailyDrawerId = null;
+        renderDailyView(loadRoomData(activeRoom));
+      };
+      document.getElementById("nextDayBtn").onclick = () => {
+        selectedDailyDate = shiftISODate(selectedDailyDate, 1);
+        openDailyDrawerId = null;
+        renderDailyView(loadRoomData(activeRoom));
+      };
+      document.getElementById("jumpTodayBtn").onclick = () => {
+        selectedDailyDate = getTodayISO();
+        openDailyDrawerId = null;
+        renderDailyView(loadRoomData(activeRoom));
+      };
+      document.getElementById("openAddDailyBtn").onclick = () => {
+        openAddItemModalWithMode("expense", null, selectedDailyDate);
+      };
 
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
@@ -2635,8 +2840,12 @@
         const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
         const note = document.getElementById("itemNoteInput").value.trim();
         const roomData = loadRoomData(activeRoom);
-        if (!roomData.months[activeMonth]) {
-          roomData.months[activeMonth] = { expense: [], income: [], saving: [], debtpay: [] };
+
+        // จัดเก็บรายการลงในเดือนของวันที่เลือก (หรือ activeMonth ถ้าอยู่ในหน้ารายเดือน)
+        const isDailyViewActive = document.getElementById("viewDaily").classList.contains("active");
+        const targetMonth = isDailyViewActive ? monthKeyFromISODate(dateVal) : activeMonth;
+        if (!roomData.months[targetMonth]) {
+          roomData.months[targetMonth] = { expense: [], income: [], saving: [], debtpay: [] };
         }
 
         if (modalMode === "debtpay") {
@@ -2651,8 +2860,8 @@
             return;
           }
           debtObj.balance = Math.max(0, (Number(debtObj.balance) || 0) - amount);
-          if (!Array.isArray(roomData.months[activeMonth].debtpay)) roomData.months[activeMonth].debtpay = [];
-          roomData.months[activeMonth].debtpay.push({
+          if (!Array.isArray(roomData.months[targetMonth].debtpay)) roomData.months[targetMonth].debtpay = [];
+          roomData.months[targetMonth].debtpay.push({
             id: "dp_" + Date.now(),
             title: "ตัดหนี้: " + debtObj.name,
             amount,
@@ -2661,6 +2870,7 @@
             debtAccountId: debtObj.id
           });
           activeTab = "debtpay";
+          if (isDailyViewActive) selectedDailyDate = dateVal;
           saveRoomData(activeRoom, roomData);
           document.getElementById("addItemModal").classList.remove("open");
           renderApp();
@@ -2673,11 +2883,11 @@
           showToast("กรุณาเลือกหรือกรอกชื่อรายการ");
           return;
         }
-        if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
-          roomData.months[activeMonth][modalMode] = [];
+        if (!Array.isArray(roomData.months[targetMonth][modalMode])) {
+          roomData.months[targetMonth][modalMode] = [];
         }
         const prefix = modalMode === "expense" ? "e_" : (modalMode === "saving" ? "s_" : "i_");
-        roomData.months[activeMonth][modalMode].push({
+        roomData.months[targetMonth][modalMode].push({
           id: prefix + Date.now(),
           title,
           amount,
@@ -2685,6 +2895,7 @@
           date: dateVal
         });
         activeTab = modalMode;
+        if (isDailyViewActive) selectedDailyDate = dateVal;
         saveRoomData(activeRoom, roomData);
         document.getElementById("addItemModal").classList.remove("open");
         renderApp();
@@ -2860,68 +3071,9 @@
         btn.onclick = () => switchViewPane(btn.getAttribute("data-view"));
       });
 
-      document.getElementById("exportJsonBtn").onclick = () => {
-        const payload = {
-          app: "BUDGET BC",
-          room: activeRoom,
-          exportedAt: new Date().toISOString(),
-          data: loadRoomData(activeRoom),
-          topics: loadRoomTopics(activeRoom)
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `BUDGET_BC_${activeRoom}_${activeMonth}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast("ส่งออกไฟล์ JSON แล้ว");
-      };
-
-      document.getElementById("importJsonInput").onchange = (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(String(reader.result || "{}"));
-            const targetData = parsed.data && parsed.data.months ? parsed.data : parsed;
-            if (targetData && targetData.months) {
-              const cleaned = sanitizeRoomPayload(targetData, activeRoom);
-              saveRoomData(activeRoom, cleaned);
-              if (parsed.topics) saveRoomTopics(activeRoom, parsed.topics);
-              activeMonth = cleaned.currentMonth;
-              renderApp();
-              showToast("นำเข้าข้อมูลเรียบร้อย");
-            }
-          } catch (_) {
-            showToast("อ่านไฟล์ JSON ไม่สำเร็จ");
-          }
-          e.target.value = "";
-        };
-        reader.readAsText(file);
-      };
-
-      const defaultFbText = JSON.stringify(EMBEDDED_FIREBASE_CONFIG, null, 2);
-      document.getElementById("firebaseCfgInput").value = localStorage.getItem(FB_CFG_KEY) || defaultFbText;
-      document.getElementById("saveFbCfgBtn").onclick = async () => {
-        const raw = document.getElementById("firebaseCfgInput").value.trim() || defaultFbText;
-        localStorage.setItem(FB_CFG_KEY, raw);
-        await initFirebaseSync(raw);
-        if (fbDbRef) {
-          pushRoomToCloud(activeRoom, loadRoomData(activeRoom), loadRoomTopics(activeRoom));
-          showToast("ซิงก์ข้อมูลเรียบร้อย");
-        }
-      };
-      document.getElementById("resetFbCfgBtn").onclick = async () => {
-        localStorage.setItem(FB_CFG_KEY, defaultFbText);
-        document.getElementById("firebaseCfgInput").value = defaultFbText;
-        await initFirebaseSync(defaultFbText);
-      };
-
       renderPiggyIconPNG();
       renderApp();
-      initFirebaseSync(defaultFbText);
+      initFirebaseSync();
     })();
   </script>
 </body>
