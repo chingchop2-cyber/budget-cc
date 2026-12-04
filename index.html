@@ -480,11 +480,15 @@
       background: var(--bg-elevated); border: 1px solid var(--border-subtle);
       border-radius: 13px; padding: 11px 12px;
     }
-    .debt-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .debt-actions-row {
+    .debt-row-single {
       display: flex; justify-content: space-between; align-items: center;
-      gap: 6px; margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border-subtle);
+      gap: 10px; cursor: pointer;
     }
+    .debt-actions-drawer {
+      display: none; justify-content: space-between; align-items: center;
+      gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--border-subtle);
+    }
+    .debt-actions-drawer.open { display: flex; }
     .debt-actions-right { display: flex; gap: 6px; }
 
     .year-summary-box {
@@ -703,7 +707,7 @@
         <div class="debt-hero">
           <div>
             <div style="font-size:12px;color:var(--text-secondary);">หนี้คงเหลือรวมทุกก้อน</div>
-            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">โอนตัดยอดแล้วเงินต้นลดทันที ดอกเบี้ยรวมในกองใช้จ่าย</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;">แตะก้อนหนี้เพื่อจัดการ • ดอกเบี้ยรวมในกองใช้จ่าย</div>
           </div>
           <div class="mono val-debt" id="totalDebtBalance" style="font-size:20px;font-weight:800;">฿0</div>
         </div>
@@ -1086,6 +1090,7 @@
       let incomeSourceType = "normal";
       let activeMonth = DEFAULT_MONTH;
       let openDrawerId = null;
+      let openDebtDrawerId = null;
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
 
@@ -1780,6 +1785,7 @@
           selBtn.onclick = () => {
             activeMonth = mKey;
             openDrawerId = null;
+            openDebtDrawerId = null;
             selectedDonutTitle = null;
             renderApp();
           };
@@ -2234,33 +2240,39 @@
         }
 
         debts.forEach((d) => {
+          const isOpen = openDebtDrawerId === d.id;
           const card = document.createElement("div");
           card.className = "debt-row-card";
           card.innerHTML = `
-            <div class="debt-row-top">
-              <div>
-                <div class="item-name">${escapeHtml(d.name)}</div>
-                ${d.note ? `<div class="item-note">${escapeHtml(d.note)}</div>` : ""}
-              </div>
+            <div class="debt-row-single">
+              <div class="item-name" style="font-size:15px;">${escapeHtml(d.name)}</div>
               <div class="item-amt val-debt" style="font-size:16px;">${formatBaht(d.balance)}</div>
             </div>
-            <div class="debt-actions-row">
-              <button type="button" class="btn-danger-soft del-debt-acc-btn" style="padding:5px 9px;font-size:11px;">ลบ</button>
+            <div class="debt-actions-drawer ${isOpen ? "open" : ""}">
+              <button type="button" class="btn-danger-soft del-debt-acc-btn" style="padding:6px 10px;font-size:12px;">ลบ</button>
               <div class="debt-actions-right">
-                <button type="button" class="btn-ghost edit-debt-btn" style="padding:5px 9px;font-size:11px;">แก้ไขยอด</button>
-                <button type="button" class="btn-debt pay-this-debt-btn" style="padding:5px 10px;font-size:11px;">โอนตัดยอดนี้</button>
+                <button type="button" class="btn-ghost edit-debt-btn" style="padding:6px 10px;font-size:12px;">แก้ไขยอด</button>
+                <button type="button" class="btn-debt pay-this-debt-btn" style="padding:6px 11px;font-size:12px;">โอนตัดยอดนี้</button>
               </div>
             </div>
           `;
 
-          card.querySelector(".del-debt-acc-btn").onclick = () => {
+          card.querySelector(".debt-row-single").onclick = () => {
+            openDebtDrawerId = openDebtDrawerId === d.id ? null : d.id;
+            renderDebtAccounts(roomData);
+          };
+
+          card.querySelector(".del-debt-acc-btn").onclick = (e) => {
+            e.stopPropagation();
+            if (openDebtDrawerId === d.id) openDebtDrawerId = null;
             roomData.debtAccounts = (roomData.debtAccounts || []).filter((item) => item.id !== d.id);
             saveRoomData(activeRoom, roomData);
             renderApp();
             showToast("ลบรายการ " + d.name + " แล้ว");
           };
 
-          card.querySelector(".edit-debt-btn").onclick = () => {
+          card.querySelector(".edit-debt-btn").onclick = (e) => {
+            e.stopPropagation();
             document.getElementById("debtAccModalTitle").textContent = "แก้ไขรายการหนี้สิน";
             document.getElementById("editDebtAccId").value = d.id;
             document.getElementById("debtAccNameInput").value = d.name;
@@ -2269,7 +2281,8 @@
             document.getElementById("debtAccountModal").classList.add("open");
           };
 
-          card.querySelector(".pay-this-debt-btn").onclick = () => {
+          card.querySelector(".pay-this-debt-btn").onclick = (e) => {
+            e.stopPropagation();
             openAddItemModalWithMode("debtpay", d.id);
           };
 
