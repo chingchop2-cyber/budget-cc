@@ -1101,14 +1101,15 @@
         </div>
       </section>
 
+      <!-- กรอบงบ: กำหนดกองเองได้อิสระ + ตั้งยอดและกรอกยอดใช้ไปตอนปลายเดือนได้ -->
       <section class="card" id="budgetBarsCard">
         <div class="budget-header-row">
           <div>
-            <div class="budget-rem-lbl">กรอบงบคงเหลือรายหมวด (<span id="budgetMonthTag">Dec26</span>)</div>
+            <div class="budget-rem-lbl">กรอบงบคงเหลือรวม (<span id="budgetMonthTag">Dec26</span>)</div>
             <div class="budget-rem-big val-net" id="budgetTotalRemaining">฿0</div>
           </div>
           <button type="button" class="btn-ghost" id="openBudgetLimitModalBtn" style="padding:7px 11px;font-size:12px;">
-            ตั้งกรอบงบ ›
+            ตั้งกรอบ / สรุปปลายเดือน ›
           </button>
         </div>
         <div class="budget-prog-list" id="budgetProgressList"></div>
@@ -1182,24 +1183,30 @@
       </div>
     </section>
 
-    <!-- หน้า 3: สรุปปี -->
+    <!-- หน้า 3: สรุปปี (แยก "ตัดหนี้" กับ "เงินเก็บ" ชัดเจน) -->
     <section id="viewOverview" class="view-pane">
       <div id="overviewList"></div>
     </section>
   </div>
 
-  <!-- Modal ตั้งกรอบงบประมาณรายเดือน -->
+  <!-- Modal ตั้งกรอบงบ & กรอกยอดใช้ไปปลายเดือน (กำหนดกองเองได้อิสระ) -->
   <div class="modal-backdrop" id="budgetLimitModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title">ตั้งกรอบงบรายเดือน</span>
+        <span class="sec-title">ตั้งกรอบงบ & ยอดใช้ไป (<span id="modalBudgetMonthLabel">Dec26</span>)</span>
         <button type="button" class="btn-ghost" id="closeBudgetLimitModalBtn" style="padding:4px 10px;">✕</button>
       </div>
-      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
-        กำหนดกรอบงบของแต่ละกองต่อเดือน (ใส่ 0 หากไม่แสดงหลอดของกองนั้น)
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:10px;">
+        เพิ่มชื่อกองเองได้เลย และกรอก <strong>กรอบที่ตั้ง</strong> คู่กับ <strong>ใช้ไปจริง</strong> ตอนปลายเดือน
       </p>
-      <div id="budgetLimitsFormList" style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px;"></div>
-      <button type="button" class="btn-sage" id="saveBudgetLimitsBtn" style="width:100%;">บันทึกกรอบงบ</button>
+
+      <div style="display:flex;gap:6px;margin-bottom:12px;">
+        <input type="text" id="newCustomBudgetCatInput" class="input-box" placeholder="ชื่อกองใหม่ (เช่น กิน, น้ำมัน, เที่ยว...)" style="padding:8px 10px;font-size:14px;" />
+        <button type="button" class="btn-sage" id="addCustomBudgetCatBtn" style="flex-shrink:0;">+ เพิ่มกอง</button>
+      </div>
+
+      <div id="budgetLimitsFormList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <button type="button" class="btn-sage" id="saveBudgetLimitsBtn" style="width:100%;">บันทึกกรอบงบและยอดใช้ไป</button>
     </div>
   </div>
 
@@ -1478,14 +1485,6 @@
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
       const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
-      const DEFAULT_BUDGET_LIMITS = {
-        "กิน": 6000,
-        "น้ำมัน": 6000,
-        "ถอนไปใช้": 6000,
-        "ค่าใช้จ่ายในบ้าน": 2000,
-        "โรงแรม": 2000
-      };
-
       let activeRoom = normalizeRoom(localStorage.getItem(ROOM_ACTIVE_KEY) || DEFAULT_ROOM);
       let isRoomNameRevealed = false;
       let activeTab = "expense";
@@ -1494,6 +1493,9 @@
       let openDrawerId = null;
       let pendingDeleteMonth = null;
       let selectedDonutTitle = null;
+
+      // เก็บรายการกรอบงบแบบกำหนดเองต่อเดือน: { [monthKey]: [ { id, name, budget, actual } ] }
+      let draftBudgetRows = [];
 
       let fbDbRef = null;
       let fbLegacyDbRef = null;
@@ -1533,11 +1535,11 @@
         };
       }
 
+      // เริ่มต้นกรอบงบเป็นอาร์เรย์ว่าง เพื่อให้กำหนดเองได้ว่ากองอะไร
       function getDefaultRoomPayload(roomCode) {
-        const code = normalizeRoom(roomCode);
         return {
           currentMonth: DEFAULT_MONTH,
-          budgetLimits: code === PARTNER_ROOM ? {} : { ...DEFAULT_BUDGET_LIMITS },
+          customBudgets: {},
           debtAccounts: [],
           months: {
             [DEFAULT_MONTH]: { expense: [], income: [], saving: [], debtpay: [] }
@@ -1555,6 +1557,38 @@
           date: String((it && it.date) || ""),
           debtAccountId: String((it && it.debtAccountId) || "")
         }));
+      }
+
+      function sanitizeCustomBudgets(rawObj, fallbackMonths) {
+        const out = {};
+        if (rawObj && typeof rawObj === "object") {
+          Object.entries(rawObj).forEach(([mKey, list]) => {
+            const normM = normalizeMonthKey(mKey);
+            if (!Array.isArray(list)) return;
+            out[normM] = list.map((row, idx) => ({
+              id: String((row && row.id) || ("cb_" + normM + "_" + idx)),
+              name: String((row && row.name) || "กองใหม่"),
+              budget: Math.max(0, Number(row && row.budget) || 0),
+              actual: Math.max(0, Number(row && row.actual) || 0)
+            }));
+          });
+        }
+        // ถ้ามีโครงสร้างเก่า budgetLimits และยังไม่มี customBudgets ให้แปลงเป็นแถวที่ปรับแก้ได้
+        if (Object.keys(out).length === 0 && rawObj && rawObj.__legacyLimits && typeof rawObj.__legacyLimits === "object") {
+          const mKeys = Object.keys(fallbackMonths || { [DEFAULT_MONTH]: 1 });
+          mKeys.forEach((mk) => {
+            const normM = normalizeMonthKey(mk);
+            out[normM] = Object.entries(rawObj.__legacyLimits)
+              .filter(([, v]) => Number(v) > 0)
+              .map(([cat, v], i) => ({
+                id: "cb_" + normM + "_" + i,
+                name: String(cat),
+                budget: Number(v) || 0,
+                actual: 0
+              }));
+          });
+        }
+        return out;
       }
 
       function sanitizeRoomPayload(rawObj, fallbackRoom) {
@@ -1596,15 +1630,10 @@
           ? normCurrent
           : sortedFinalKeys[sortedFinalKeys.length - 1];
 
-        const cleanLimits = {};
-        if (rawObj.budgetLimits && typeof rawObj.budgetLimits === "object") {
-          Object.entries(rawObj.budgetLimits).forEach(([k, v]) => {
-            const num = Math.max(0, Number(v) || 0);
-            if (num > 0) cleanLimits[String(k)] = num;
-          });
-        } else if (normalizeRoom(fallbackRoom) !== PARTNER_ROOM) {
-          Object.assign(cleanLimits, DEFAULT_BUDGET_LIMITS);
-        }
+        const budSrc = rawObj.customBudgets && typeof rawObj.customBudgets === "object"
+          ? rawObj.customBudgets
+          : (rawObj.budgetLimits && typeof rawObj.budgetLimits === "object" ? { __legacyLimits: rawObj.budgetLimits } : {});
+        const cleanCustomBudgets = sanitizeCustomBudgets(budSrc, orderedMonths);
 
         let cleanDebts = [];
         if (Array.isArray(rawObj.debtAccounts)) {
@@ -1618,7 +1647,7 @@
 
         return {
           currentMonth: cur,
-          budgetLimits: cleanLimits,
+          customBudgets: cleanCustomBudgets,
           debtAccounts: cleanDebts,
           months: orderedMonths,
           room: normalizeRoom(fallbackRoom || DEFAULT_ROOM)
@@ -1636,7 +1665,8 @@
         const hasMoreThanDefaultMonth = Object.keys(payload.months).length > 1 ||
           (Object.keys(payload.months).length === 1 && !payload.months[DEFAULT_MONTH]);
         const hasDebts = Array.isArray(payload.debtAccounts) && payload.debtAccounts.length > 0;
-        return hasMonthItems || hasMoreThanDefaultMonth || hasDebts;
+        const hasCustomBuds = payload.customBudgets && Object.values(payload.customBudgets).some((arr) => Array.isArray(arr) && arr.length > 0);
+        return hasMonthItems || hasMoreThanDefaultMonth || hasDebts || hasCustomBuds;
       }
 
       function recoverFromStorage(roomCode) {
@@ -1692,6 +1722,7 @@
         const code = normalizeRoom(roomCode);
         const cloudPayload = {
           ...dataObj,
+          customBudgets: dataObj.customBudgets && typeof dataObj.customBudgets === "object" ? dataObj.customBudgets : {},
           debtAccounts: Array.isArray(dataObj.debtAccounts) ? dataObj.debtAccounts : []
         };
         const record = {
@@ -1945,43 +1976,42 @@
         return "แหล่งเงิน";
       }
 
-      function renderBudgetProgressBars(roomData, expList) {
+      // แสดงกรอบงบที่ผู้ใช้กำหนดเอง + ยอดใช้ไปตอนปลายเดือน
+      function renderBudgetProgressBars(roomData) {
         document.getElementById("budgetMonthTag").textContent = activeMonth;
-        const limits = roomData.budgetLimits || {};
         const listEl = document.getElementById("budgetProgressList");
         listEl.innerHTML = "";
 
-        const spentByCat = {};
-        expList.forEach((it) => {
-          const k = String(it.title || "อื่นๆ").trim();
-          spentByCat[k] = (spentByCat[k] || 0) + (Number(it.amount) || 0);
-        });
+        const rows = (roomData.customBudgets && Array.isArray(roomData.customBudgets[activeMonth]))
+          ? roomData.customBudgets[activeMonth]
+          : [];
 
-        const limitEntries = Object.entries(limits).filter(([, limitVal]) => Number(limitVal) > 0);
-        if (limitEntries.length === 0) {
+        if (rows.length === 0) {
           document.getElementById("budgetTotalRemaining").textContent = "฿0";
-          listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">กด "ตั้งกรอบงบ" ด้านบนเพื่อกำหนดเพดานแต่ละกอง</div>';
+          document.getElementById("budgetTotalRemaining").className = "budget-rem-big val-net";
+          listEl.innerHTML = '<div class="empty-msg" style="padding:10px 0;">ยังไม่ได้ตั้งกรอบงบเดือนนี้ กด "ตั้งกรอบ / สรุปปลายเดือน" เพื่อเพิ่มกองเองได้เลยครับ</div>';
           return;
         }
 
-        let totalLimitSum = 0;
-        let totalSpentInLimited = 0;
+        let totalBudgetSum = 0;
+        let totalActualSum = 0;
 
-        limitEntries.forEach(([catName, limitRaw]) => {
-          const limit = Number(limitRaw) || 0;
-          const spent = spentByCat[catName] || 0;
-          const rem = limit - spent;
-          totalLimitSum += limit;
-          totalSpentInLimited += spent;
+        rows.forEach((r) => {
+          const catName = String(r.name || "กองใหม่").trim();
+          const bgt = Math.max(0, Number(r.budget) || 0);
+          const act = Math.max(0, Number(r.actual) || 0);
+          const rem = bgt - act;
+          totalBudgetSum += bgt;
+          totalActualSum += act;
 
-          const rawPct = limit > 0 ? Math.round((spent / limit) * 100) : 0;
+          const rawPct = bgt > 0 ? Math.round((act / bgt) * 100) : (act > 0 ? 100 : 0);
           const barWidth = Math.min(100, Math.max(0, rawPct));
-          const isOver = spent > limit;
+          const isOver = bgt > 0 ? act > bgt : act > 0;
           const isWarn = !isOver && rawPct >= 80;
 
-          const row = document.createElement("div");
-          row.className = "b-prog-item";
-          row.innerHTML = `
+          const itemEl = document.createElement("div");
+          itemEl.className = "b-prog-item";
+          itemEl.innerHTML = `
             <div class="b-prog-top">
               <span class="b-prog-name">
                 <span style="width:9px;height:9px;border-radius:3px;background:${getFixedColorForTitle(catName)};display:inline-block;"></span>
@@ -1995,16 +2025,16 @@
               <div class="b-fill ${isOver ? "over" : (isWarn ? "warn" : "")}" style="width:${barWidth}%;"></div>
             </div>
             <div class="b-prog-bottom">
-              <span>กรอบ ${formatBaht(limit)} • จัดสรร <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(spent)}</strong></span>
+              <span>กรอบ ${formatBaht(bgt)} • ใช้ไป <strong style="color:${isOver ? "var(--danger-accent)" : "#7cc6fe"};">${formatBaht(act)}</strong></span>
               <span style="color:${rem < 0 ? "var(--danger-accent)" : "var(--text-primary)"};font-weight:700;">
                 ${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}
               </span>
             </div>
           `;
-          listEl.appendChild(row);
+          listEl.appendChild(itemEl);
         });
 
-        const totalRem = totalLimitSum - totalSpentInLimited;
+        const totalRem = totalBudgetSum - totalActualSum;
         const bigEl = document.getElementById("budgetTotalRemaining");
         bigEl.textContent = formatBaht(totalRem);
         bigEl.className = "budget-rem-big " + (totalRem < 0 ? "val-neg" : "val-net");
@@ -2094,7 +2124,7 @@
         netEl.textContent = formatBaht(net);
         netEl.className = "sum-val " + (net < 0 ? "val-neg" : "val-net");
 
-        renderBudgetProgressBars(roomData, expList);
+        renderBudgetProgressBars(roomData);
 
         document.getElementById("tabExpTitle").textContent = `กองใช้จ่าย (${expList.length})`;
         document.getElementById("tabExpSub").textContent = formatBaht(totalExp);
@@ -2408,6 +2438,7 @@
         });
       }
 
+      // หน้ารสรุปปี: แยก "ตัดหนี้" กับ "เงินเก็บ" ออกจากกันชัดเจน
       function renderOverview(roomData) {
         const wrap = document.getElementById("overviewList");
         wrap.innerHTML = "";
@@ -2460,13 +2491,17 @@
                   <div class="year-stat-num val-exp">${formatBaht(yg.totalExp)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">ตัดหนี้ & เงินเก็บ</div>
-                  <div class="year-stat-num val-debt">${formatBaht(yg.totalDebt + yg.totalSav)}</div>
+                  <div class="year-stat-lbl">ตัดหนี้ทั้งปี</div>
+                  <div class="year-stat-num val-debt">${formatBaht(yg.totalDebt)}</div>
                 </div>
                 <div class="year-stat-cell">
-                  <div class="year-stat-lbl">คงเหลือรอจัดสรร</div>
-                  <div class="year-stat-num ${yearNet < 0 ? "val-neg" : "val-net"}">${formatBaht(yearNet)}</div>
+                  <div class="year-stat-lbl">เงินเก็บทั้งปี</div>
+                  <div class="year-stat-num val-sav">${formatBaht(yg.totalSav)}</div>
                 </div>
+              </div>
+              <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border-subtle);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <span style="color:var(--text-secondary);">คงเหลือรอจัดสรรทั้งปี</span>
+                <strong class="mono ${yearNet < 0 ? "val-neg" : "val-net"}" style="font-size:14px;">${formatBaht(yearNet)}</strong>
               </div>
             </div>
             <div class="item-list year-months-list"></div>
@@ -2478,15 +2513,15 @@
             row.className = "item-card";
             row.style.cursor = "pointer";
             row.innerHTML = `
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
                 <strong class="mono" style="font-size:14px;">${escapeHtml(item.mKey)}</strong>
                 <span class="mono" style="font-weight:700;color:${item.net < 0 ? "var(--danger-accent)" : "var(--sage-main)"};">${formatBaht(item.net)}</span>
               </div>
-              <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--text-secondary);">
-                <span>เข้า: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></span>
-                <span>ใช้: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></span>
-                <span>หนี้: <strong class="mono val-debt">${formatBaht(item.debt)}</strong></span>
-                <span>เก็บ: <strong class="mono val-sav">${formatBaht(item.sav)}</strong></span>
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:11px;color:var(--text-secondary);">
+                <div>เข้า: <strong class="mono val-inc">${formatBaht(item.inc)}</strong></div>
+                <div>ใช้: <strong class="mono val-exp">${formatBaht(item.exp)}</strong></div>
+                <div>ตัดหนี้: <strong class="mono val-debt">${formatBaht(item.debt)}</strong></div>
+                <div>เงินเก็บ: <strong class="mono val-sav">${formatBaht(item.sav)}</strong></div>
               </div>
             `;
             row.onclick = () => {
@@ -2609,6 +2644,66 @@
       }
       function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
 
+      // ดึงค่าปัจจุบันจากฟอร์มก่อนรีเรนเดอร์ เพื่อไม่ให้ตัวเลขที่พิมพ์หาย
+      function syncDraftFromDOM() {
+        const rowsEls = document.querySelectorAll(".draft-budget-row");
+        if (!rowsEls.length) return;
+        const nextDraft = [];
+        rowsEls.forEach((el) => {
+          const id = el.getAttribute("data-row-id");
+          const name = el.querySelector(".draft-name-inp").value;
+          const budget = Math.max(0, Number(el.querySelector(".draft-bgt-inp").value) || 0);
+          const actual = Math.max(0, Number(el.querySelector(".draft-act-inp").value) || 0);
+          nextDraft.push({ id, name, budget, actual });
+        });
+        draftBudgetRows = nextDraft;
+      }
+
+      function renderBudgetModalRows() {
+        const formList = document.getElementById("budgetLimitsFormList");
+        formList.innerHTML = "";
+        if (!draftBudgetRows.length) {
+          formList.innerHTML = '<div class="empty-msg">ยังไม่มีกองงบ พิมพ์ชื่อกองด้านบนแล้วกด "+ เพิ่มกอง" ได้เลยครับ</div>';
+          return;
+        }
+
+        draftBudgetRows.forEach((row) => {
+          const rem = (Number(row.budget) || 0) - (Number(row.actual) || 0);
+          const card = document.createElement("div");
+          card.className = "draft-budget-row";
+          card.setAttribute("data-row-id", row.id);
+          card.style.cssText = "background:var(--bg-elevated);padding:10px;border-radius:12px;border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;";
+          card.innerHTML = `
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="text" class="input-box draft-name-inp" value="${escapeAttr(row.name)}" placeholder="ชื่อกอง" style="padding:7px 9px;font-size:14px;font-weight:600;flex:1;" />
+              <button type="button" class="btn-danger-soft draft-del-btn" style="padding:6px 9px;">ลบ</button>
+            </div>
+            <div class="row-2">
+              <div>
+                <label class="field-label">กรอบที่ตั้ง</label>
+                <input type="number" inputmode="decimal" class="input-box mono draft-bgt-inp" value="${Number(row.budget) || 0}" style="padding:7px 9px;font-size:14px;" />
+              </div>
+              <div>
+                <label class="field-label">ใช้ไปจริง</label>
+                <input type="number" inputmode="decimal" class="input-box mono draft-act-inp" value="${Number(row.actual) || 0}" style="padding:7px 9px;font-size:14px;" />
+              </div>
+            </div>
+            <div style="font-size:11px;color:${rem < 0 ? "var(--danger-accent)" : "var(--text-secondary)"};display:flex;justify-content:space-between;">
+              <span>ส่วนต่างกองนี้:</span>
+              <strong class="mono">${rem < 0 ? "เกิน " + formatBaht(Math.abs(rem)) : "เหลือ " + formatBaht(rem)}</strong>
+            </div>
+          `;
+
+          card.querySelector(".draft-del-btn").onclick = () => {
+            syncDraftFromDOM();
+            draftBudgetRows = draftBudgetRows.filter((x) => x.id !== row.id);
+            renderBudgetModalRows();
+          };
+
+          formList.appendChild(card);
+        });
+      }
+
       document.getElementById("peekRoomBadgeBtn").onclick = () => {
         isRoomNameRevealed = !isRoomNameRevealed;
         updateRoomBadgeText();
@@ -2618,6 +2713,65 @@
       document.getElementById("tabIncomeBtn").onclick = () => { activeTab = "income"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabSavingBtn").onclick = () => { activeTab = "saving"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
       document.getElementById("tabDebtpayBtn").onclick = () => { activeTab = "debtpay"; openDrawerId = null; selectedDonutTitle = null; renderApp(); };
+
+      document.getElementById("openBudgetLimitModalBtn").onclick = () => {
+        const roomData = loadRoomData(activeRoom);
+        document.getElementById("modalBudgetMonthLabel").textContent = activeMonth;
+        document.getElementById("newCustomBudgetCatInput").value = "";
+        const existing = (roomData.customBudgets && Array.isArray(roomData.customBudgets[activeMonth]))
+          ? roomData.customBudgets[activeMonth]
+          : [];
+        draftBudgetRows = existing.map((x, idx) => ({
+          id: String(x.id || ("cb_" + idx)),
+          name: String(x.name || ""),
+          budget: Number(x.budget) || 0,
+          actual: Number(x.actual) || 0
+        }));
+        renderBudgetModalRows();
+        document.getElementById("budgetLimitModal").classList.add("open");
+      };
+
+      document.getElementById("addCustomBudgetCatBtn").onclick = () => {
+        const inp = document.getElementById("newCustomBudgetCatInput");
+        const catName = inp.value.trim();
+        if (!catName) {
+          showToast("พิมพ์ชื่อกองก่อนนะครับ");
+          return;
+        }
+        syncDraftFromDOM();
+        draftBudgetRows.push({
+          id: "cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name: catName,
+          budget: 0,
+          actual: 0
+        });
+        inp.value = "";
+        renderBudgetModalRows();
+      };
+
+      document.getElementById("closeBudgetLimitModalBtn").onclick = () => {
+        document.getElementById("budgetLimitModal").classList.remove("open");
+      };
+
+      document.getElementById("saveBudgetLimitsBtn").onclick = () => {
+        syncDraftFromDOM();
+        const roomData = loadRoomData(activeRoom);
+        if (!roomData.customBudgets || typeof roomData.customBudgets !== "object") {
+          roomData.customBudgets = {};
+        }
+        roomData.customBudgets[activeMonth] = draftBudgetRows
+          .map((r, idx) => ({
+            id: r.id || ("cb_" + idx),
+            name: String(r.name || "").trim() || ("กอง " + (idx + 1)),
+            budget: Math.max(0, Number(r.budget) || 0),
+            actual: Math.max(0, Number(r.actual) || 0)
+          }));
+
+        saveRoomData(activeRoom, roomData);
+        document.getElementById("budgetLimitModal").classList.remove("open");
+        renderApp();
+        showToast("บันทึกกรอบงบและยอดใช้ไปของ " + activeMonth + " แล้ว");
+      };
 
       document.getElementById("openAddDrawerBtn").onclick = () => openAddItemModalWithMode(activeTab);
       document.getElementById("quickTransferDebtBtn").onclick = () => openAddItemModalWithMode("debtpay");
@@ -2705,45 +2859,6 @@
         showToast("บันทึกการจัดสรรแล้ว");
       };
 
-      document.getElementById("openBudgetLimitModalBtn").onclick = () => {
-        const roomData = loadRoomData(activeRoom);
-        const topics = loadRoomTopics(activeRoom).expense || DEFAULT_EXPENSE_TOPICS;
-        const limits = roomData.budgetLimits || {};
-        const allCats = Array.from(new Set([...Object.keys(limits), ...topics]));
-
-        const formList = document.getElementById("budgetLimitsFormList");
-        formList.innerHTML = "";
-        allCats.forEach((cat) => {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg-elevated);padding:8px 10px;border-radius:11px;border:1px solid var(--border-subtle);";
-          row.innerHTML = `
-            <span style="font-size:13px;font-weight:600;">${escapeHtml(cat)}</span>
-            <input type="number" inputmode="decimal" class="input-box mono budget-limit-inp" data-cat="${escapeAttr(cat)}" value="${Number(limits[cat]) || 0}" style="width:130px;padding:7px 10px;font-size:14px;text-align:right;" />
-          `;
-          formList.appendChild(row);
-        });
-        document.getElementById("budgetLimitModal").classList.add("open");
-      };
-
-      document.getElementById("closeBudgetLimitModalBtn").onclick = () => {
-        document.getElementById("budgetLimitModal").classList.remove("open");
-      };
-
-      document.getElementById("saveBudgetLimitsBtn").onclick = () => {
-        const roomData = loadRoomData(activeRoom);
-        const newLimits = {};
-        document.querySelectorAll(".budget-limit-inp").forEach((inp) => {
-          const cat = inp.getAttribute("data-cat");
-          const val = Math.max(0, Number(inp.value) || 0);
-          if (val > 0) newLimits[cat] = val;
-        });
-        roomData.budgetLimits = newLimits;
-        saveRoomData(activeRoom, roomData);
-        document.getElementById("budgetLimitModal").classList.remove("open");
-        renderApp();
-        showToast("บันทึกกรอบงบรายเดือนแล้ว");
-      };
-
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
         document.getElementById("debtAccModalTitle").textContent = "เพิ่มรายการหนี้สิน";
         document.getElementById("editDebtAccId").value = "";
@@ -2809,6 +2924,13 @@
               saving: (src.saving || []).map((x, i) => ({ ...x, id: "s_" + Date.now() + "_" + i })),
               debtpay: []
             };
+            if (roomData.customBudgets && Array.isArray(roomData.customBudgets[cloneFrom])) {
+              roomData.customBudgets[name] = roomData.customBudgets[cloneFrom].map((r, i) => ({
+                ...r,
+                id: "cb_" + name + "_" + i,
+                actual: 0
+              }));
+            }
           } else {
             roomData.months[name] = { expense: [], income: [], saving: [], debtpay: [] };
           }
@@ -2825,6 +2947,7 @@
         if (!pendingDeleteMonth) return;
         const roomData = loadRoomData(activeRoom);
         delete roomData.months[pendingDeleteMonth];
+        if (roomData.customBudgets) delete roomData.customBudgets[pendingDeleteMonth];
         const remKeys = sortMonthKeys(Object.keys(roomData.months));
         if (remKeys.length === 0) {
           roomData.months[DEFAULT_MONTH] = { expense: [], income: [], saving: [], debtpay: [] };
