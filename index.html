@@ -460,9 +460,7 @@
       margin-top: 3px;
       line-height: 1.4;
     }
-    .debt-progress-wrap {
-      margin-top: 9px;
-    }
+    .debt-progress-wrap { margin-top: 9px; }
     .debt-progress-top {
       display: flex;
       justify-content: space-between;
@@ -485,9 +483,7 @@
       background: linear-gradient(90deg, var(--debt-accent), var(--sage-main));
       transition: width 0.25s ease;
     }
-    .debt-fill.done {
-      background: var(--sage-main);
-    }
+    .debt-fill.done { background: var(--sage-main); }
     .debt-forecast-badge {
       display: inline-block;
       margin-top: 7px;
@@ -598,7 +594,7 @@
           <strong class="mono" id="currentRoomBadge">••••••••</strong>
           <button type="button" class="mini-pill-btn" id="peekRoomBadgeBtn" style="padding:2px 7px;font-size:10px;">ดู</button>
         </div>
-        <button type="button" class="mini-pill-btn" id="openRoomBtn">เปลี่ยนห้อง</button>
+        <button type="button" class="mini-pill-btn" id="openRoomBtn">เปลี่ยนห้อง / Pass</button>
       </div>
     </header>
 
@@ -879,20 +875,27 @@
   <div class="modal-backdrop" id="roomModal">
     <div class="modal-sheet">
       <div class="sec-head">
-        <span class="sec-title">กรอกรหัสห้อง</span>
+        <span class="sec-title">เปลี่ยนห้อง / ตั้ง Pass</span>
         <button type="button" class="btn-ghost" id="closeRoomModalBtn" style="padding:4px 10px;">✕</button>
       </div>
       <p style="font-size:12px;color:var(--text-secondary);margin-top:0;margin-bottom:12px;">
-        พิมพ์รหัสห้องของคุณเพื่อเข้าใช้งานและซิงก์ข้อมูลเฉพาะห้องนั้นอัตโนมัติ
+        กรอกรหัสห้องและ Pass (หากห้องนั้นตั้ง Pass ไว้) หรือกด "บันทึก Pass ห้องนี้" เพื่อตั้ง/เปลี่ยน Pass ของห้องปัจจุบัน
       </p>
-      <div style="margin-bottom:14px;">
+      <div style="margin-bottom:10px;">
         <label class="field-label" for="roomCodeInput">รหัสห้อง</label>
+        <input type="text" id="roomCodeInput" class="input-box mono" placeholder="เช่น CHINGCHOP1 หรือ BELL23" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+      </div>
+      <div style="margin-bottom:14px;">
+        <label class="field-label" for="roomPassInput">Pass ประจำห้อง (เว้นว่างได้หากไม่ใช้ Pass)</label>
         <div class="secret-input-wrap">
-          <input type="password" id="roomCodeInput" class="input-box mono" placeholder="••••••••" autocomplete="off" autocapitalize="characters" spellcheck="false" />
-          <button type="button" class="toggle-eye-btn" id="toggleRoomSecretBtn">ดู</button>
+          <input type="password" id="roomPassInput" class="input-box mono" placeholder="กรอก Pass ของห้องนี้" autocomplete="off" spellcheck="false" />
+          <button type="button" class="toggle-eye-btn" id="toggleRoomPassBtn">ดู</button>
         </div>
       </div>
-      <button type="button" class="btn-sage" id="saveRoomCodeBtn" style="width:100%;">เข้าสู่ห้อง</button>
+      <div class="row-2">
+        <button type="button" class="btn-ghost" id="saveCurrentRoomPassBtn">บันทึก Pass ห้องนี้</button>
+        <button type="button" class="btn-sage" id="saveRoomCodeBtn">เข้าสู่ห้อง</button>
+      </div>
     </div>
   </div>
 
@@ -920,12 +923,14 @@
       };
 
       const ROOM_ACTIVE_KEY = "budget_cc_active_room_v1";
+      const ROOM_PASS_PREFIX = "budget_cc_room_pass_v1_";
       const ROOM_DATA_PREFIX = "budget_cc_room_data_live_";
       const ROOM_TOPICS_PREFIX = "budget_cc_room_topics_live_";
       const ROOM_COLORS_PREFIX = "budget_cc_room_colors_live_";
       const FB_COMPAT_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js";
       const FB_DB_SDK_URL = "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js";
 
+      const RESET_ALL_ROOMS_ON_BOOT = true;
       const DEFAULT_ROOM = "CHINGCHOP1";
       const PARTNER_ROOM = "BELL23";
       const DEFAULT_MONTH = "Dec26";
@@ -958,6 +963,26 @@
         } catch (_) {
           return DEFAULT_ROOM;
         }
+      }
+
+      function getSavedRoomPass(roomCode) {
+        const code = normalizeRoom(roomCode);
+        try {
+          return String(localStorage.getItem(ROOM_PASS_PREFIX + code) || "");
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function saveLocalRoomPass(roomCode, passStr) {
+        const code = normalizeRoom(roomCode);
+        try {
+          if (passStr) {
+            localStorage.setItem(ROOM_PASS_PREFIX + code, String(passStr));
+          } else {
+            localStorage.removeItem(ROOM_PASS_PREFIX + code);
+          }
+        } catch (_) {}
       }
 
       function formatTimeClock(ts) {
@@ -1101,13 +1126,13 @@
       const BELL23_INCOME_TOPICS = ["เงินเดือน", "Job"];
       const DEFAULT_SAVING_TOPICS = ["สำรองฉุกเฉิน", "ลงทุน", "บ้าน/ที่ดิน", "เที่ยว/เป้าหมาย", "อื่นๆ"];
 
-      let activeRoom = getInitialActiveRoom();
+      let activeRoom = DEFAULT_ROOM;
       let isRoomNameRevealed = false;
       let activeTab = "expense";
       let modalMode = "expense";
       let incomeSourceType = "normal";
       let activeMonth = DEFAULT_MONTH;
-      let lockedMonthKey = null;
+      let lockedMonthKey = DEFAULT_MONTH;
       let localMutationUntil = 0;
       let openDrawerId = null;
       let openDebtDrawerId = null;
@@ -1120,8 +1145,54 @@
       let fbDbRef = null;
       let fbCurrentRoomPath = "";
       let isApplyingRemoteUpdate = false;
-      let lastAppliedTs = 0;
+      let lastAppliedTs = Date.now();
       let bootTimestamp = Date.now();
+
+      function clearAllLocalKeys() {
+        try {
+          const keysToRemove = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("budget_cc_")) {
+              keysToRemove.push(k);
+            }
+          }
+          keysToRemove.forEach((k) => localStorage.removeItem(k));
+        } catch (_) {}
+      }
+
+      function prepareFreshBootState() {
+        clearAllLocalKeys();
+        activeRoom = DEFAULT_ROOM;
+        activeMonth = DEFAULT_MONTH;
+        lockedMonthKey = DEFAULT_MONTH;
+        isRoomNameRevealed = false;
+        openDrawerId = null;
+        openDebtDrawerId = null;
+        pendingDeleteMonth = null;
+        selectedDonutTitle = null;
+        draftBudgetRows = [];
+        pendingRemoteSnapshot = null;
+        const nowTs = Date.now();
+        lastAppliedTs = nowTs;
+        bootTimestamp = nowTs;
+        localMutationUntil = nowTs + 12000;
+
+        const freshData = getDefaultRoomPayload();
+        freshData.updatedAt = nowTs;
+        const freshTopics = getDefaultTopics(DEFAULT_ROOM);
+        try {
+          localStorage.setItem(ROOM_ACTIVE_KEY, DEFAULT_ROOM);
+          localStorage.setItem(ROOM_DATA_PREFIX + DEFAULT_ROOM, JSON.stringify(freshData));
+          localStorage.setItem(ROOM_TOPICS_PREFIX + DEFAULT_ROOM, JSON.stringify(freshTopics));
+        } catch (_) {}
+      }
+
+      if (RESET_ALL_ROOMS_ON_BOOT) {
+        prepareFreshBootState();
+      } else {
+        activeRoom = getInitialActiveRoom();
+      }
 
       function isUserInteractingWithForm() {
         const activeTag = document.activeElement && document.activeElement.tagName;
@@ -1166,11 +1237,13 @@
       function updateRoomBadgeText() {
         const badge = document.getElementById("currentRoomBadge");
         const peekBtn = document.getElementById("peekRoomBadgeBtn");
+        const hasPass = Boolean(getSavedRoomPass(activeRoom));
+        const lockTag = hasPass ? " 🔒" : "";
         if (isRoomNameRevealed) {
-          badge.textContent = activeRoom;
+          badge.textContent = activeRoom + lockTag;
           peekBtn.textContent = "ซ่อน";
         } else {
-          badge.textContent = "•".repeat(Math.max(4, Math.min(8, activeRoom.length)));
+          badge.textContent = "•".repeat(Math.max(4, Math.min(8, activeRoom.length))) + lockTag;
           peekBtn.textContent = "ดู";
         }
       }
@@ -1405,9 +1478,18 @@
 
         setSyncStatus("syncing", "ส่ง...");
         try {
+          const snap = await fbDbRef.child("rooms/" + code).once("value");
+          const existingVal = snap.val();
+          const existingPass = existingVal && typeof existingVal.pass === "string" ? existingVal.pass : "";
+          const localPass = getSavedRoomPass(code);
+
+          if (existingPass && existingPass !== localPass) {
+            setSyncStatus("offline", "ติด Pass");
+            showToast("Pass ห้องไม่ตรง กรุณากด เปลี่ยนห้อง / Pass");
+            return;
+          }
+
           if (!hasAnyRoomEntries(cleanData) && !forceOverwriteEmpty) {
-            const snap = await fbDbRef.child("rooms/" + code).once("value");
-            const existingVal = snap.val();
             const existingClean = existingVal && sanitizeRoomPayload(existingVal.data, code);
             if (existingClean && hasAnyRoomEntries(existingClean)) {
               applyCloudSnapshot(existingVal, code, false, true);
@@ -1416,6 +1498,7 @@
           }
 
           const record = {
+            pass: localPass || existingPass || "",
             data: cleanData,
             topics: topicsObj || loadRoomTopics(code),
             colors: colorsObj || loadColorRegistry(code),
@@ -1484,8 +1567,31 @@
         });
       }
 
+      function promptPassForLockedRoom(code) {
+        const roomInp = document.getElementById("roomCodeInput");
+        const passInp = document.getElementById("roomPassInput");
+        roomInp.value = code;
+        passInp.value = "";
+        passInp.type = "password";
+        document.getElementById("toggleRoomPassBtn").textContent = "ดู";
+        document.getElementById("roomModal").classList.add("open");
+        setTimeout(() => passInp.focus({ preventScroll: true }), 60);
+      }
+
       function applyCloudSnapshot(val, code, notifyLive, forceRender) {
         if (!val || typeof val !== "object") return false;
+
+        const remotePass = typeof val.pass === "string" ? val.pass : "";
+        const localPass = getSavedRoomPass(code);
+        if (remotePass && remotePass !== localPass) {
+          if (code === activeRoom) {
+            setSyncStatus("offline", "ติด Pass");
+            showToast("ห้องนี้ตั้ง Pass ไว้ กรุณากรอก Pass");
+            promptPassForLockedRoom(code);
+          }
+          return false;
+        }
+
         const cleanRemote = sanitizeRoomPayload(val.data, code);
         if (!cleanRemote) return false;
 
@@ -1585,8 +1691,8 @@
             applyCloudSnapshot(val, code, firstSnapshotDone, !firstSnapshotDone);
           } else if (!firstSnapshotDone) {
             const localData = loadRoomData(code);
-            if (hasAnyRoomEntries(localData)) {
-              pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code));
+            if (hasAnyRoomEntries(localData) || getSavedRoomPass(code)) {
+              pushRoomToCloud(code, localData, loadRoomTopics(code), loadColorRegistry(code), true);
             } else {
               setSyncStatus("online", "ห้องว่าง");
             }
@@ -1612,12 +1718,12 @@
           const snap = await fbDbRef.child("rooms/" + activeRoom).once("value");
           const val = snap.val();
           if (val && typeof val === "object") {
-            applyCloudSnapshot(val, activeRoom, false, true);
-            if (!silent) showToast("ซิงก์ข้อมูลล่าสุดแล้ว");
+            const ok = applyCloudSnapshot(val, activeRoom, false, true);
+            if (ok && !silent) showToast("ซิงก์ข้อมูลล่าสุดแล้ว");
           } else {
             const localData = loadRoomData(activeRoom);
-            if (hasAnyRoomEntries(localData)) {
-              await pushRoomToCloud(activeRoom, localData, loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
+            if (hasAnyRoomEntries(localData) || getSavedRoomPass(activeRoom)) {
+              await pushRoomToCloud(activeRoom, localData, loadRoomTopics(activeRoom), loadColorRegistry(activeRoom), true);
               if (!silent) showToast("ส่งข้อมูลขึ้นคลาวด์แล้ว");
             } else {
               setSyncStatus("online", "ห้องว่าง");
@@ -1640,6 +1746,15 @@
           }
           const db = window.firebase.database();
           fbDbRef = db.ref("budget_cc_live_v1");
+
+          if (RESET_ALL_ROOMS_ON_BOOT) {
+            try {
+              await fbDbRef.child("rooms").remove();
+            } catch (_) {}
+            await pushRoomToCloud(DEFAULT_ROOM, loadRoomData(DEFAULT_ROOM), loadRoomTopics(DEFAULT_ROOM), {}, true);
+            showToast("รีเซ็ตค่าทุกห้องใหม่เรียบร้อยแล้ว");
+          }
+
           bindFirebaseRoomListener(activeRoom);
         } catch (_) {
           fbDbRef = null;
@@ -1653,7 +1768,7 @@
         el.textContent = msg;
         el.style.display = "block";
         clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 1800);
+        window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 2000);
       }
 
       function formatBaht(num) {
@@ -3162,26 +3277,22 @@
           const debts = roomData.debtAccounts || [];
           const targetDebt = debts.find((d) => d.id === debtId);
           if (!targetDebt) return showToast("เลือกก้อนหนี้ก่อนครับ");
-          if (principalOrAmount <= 0 && interestAmt <= 0) return showToast("กรอกยอดตัดเงินต้นหรือดอกเบี้ยก่อนครับ");
+          if (principalOrAmount <= 0 && interestAmt <= 0) return showToast("กรอกยอดตัดต้นหรือดอกเบี้ยก่อนครับ");
 
-          const totalPay = principalOrAmount + interestAmt;
+          const totalPaid = principalOrAmount + interestAmt;
           targetDebt.balance = Math.max(0, (Number(targetDebt.balance) || 0) - principalOrAmount);
-          const currentInit = Number(targetDebt.initialBalance) || 0;
-          if (currentInit < targetDebt.balance + principalOrAmount) {
-            targetDebt.initialBalance = targetDebt.balance + principalOrAmount;
-          }
 
           const dpId = "dp_" + Date.now();
           const expId = "e_dp_" + Date.now();
-          const dpTitle = "ตัดหนี้: " + targetDebt.name;
+          const titleStr = `ตัดหนี้: ${targetDebt.name}`;
 
           if (!Array.isArray(roomData.months[activeMonth].debtpay)) {
             roomData.months[activeMonth].debtpay = [];
           }
           roomData.months[activeMonth].debtpay.push({
             id: dpId,
-            title: dpTitle,
-            amount: totalPay,
+            title: titleStr,
+            amount: totalPaid,
             principal: principalOrAmount,
             interest: interestAmt,
             note,
@@ -3193,62 +3304,59 @@
           }
           roomData.months[activeMonth].expense.push({
             id: expId,
-            title: dpTitle,
-            amount: totalPay,
+            title: titleStr,
+            amount: totalPaid,
             principal: principalOrAmount,
             interest: interestAmt,
             note,
             debtAccountId: targetDebt.id,
             linkedDebtPayId: dpId
           });
+          targetBucketAfterSave = "debtpay";
         } else {
           if (principalOrAmount <= 0) return showToast("กรอกยอดเงินก่อนครับ");
           let title = document.getElementById("itemTitleInput").value.trim();
-          let sourceDebtId = "";
+          let srcDebtId = "";
 
           if (modalMode === "income" && incomeSourceType === "from_debt") {
-            const srcDebtId = document.getElementById("incomeSourceDebtSelect").value;
+            const debtId = document.getElementById("incomeSourceDebtSelect").value;
             const debts = roomData.debtAccounts || [];
-            const srcDebt = debts.find((d) => d.id === srcDebtId);
-            if (!srcDebt) return showToast("เลือกก้อนหนี้สินที่จะรับเงินเข้ามาก่อนครับ");
+            const srcDebt = debts.find((d) => d.id === debtId);
+            if (!srcDebt) return showToast("เลือกก้อนหนี้สินก่อนครับ");
             srcDebt.balance = Math.max(0, (Number(srcDebt.balance) || 0) + principalOrAmount);
-            srcDebt.initialBalance = Math.max(Number(srcDebt.initialBalance) || 0, srcDebt.balance);
-            sourceDebtId = srcDebt.id;
+            srcDebtId = srcDebt.id;
             if (!title) title = "รับจาก: " + srcDebt.name;
-          } else {
-            if (!title) title = getTabThaiName(modalMode);
           }
+
+          const defaultFallback = modalMode === "income" ? "เงินเดือน" : (modalMode === "saving" ? "สำรองฉุกเฉิน" : "อื่นๆ");
+          const finalTitle = title || defaultFallback;
 
           if (!Array.isArray(roomData.months[activeMonth][modalMode])) {
             roomData.months[activeMonth][modalMode] = [];
           }
           roomData.months[activeMonth][modalMode].push({
             id: "it_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-            title,
+            title: finalTitle,
             amount: principalOrAmount,
             principal: principalOrAmount,
             interest: 0,
             note,
-            sourceDebtAccountId: sourceDebtId
+            sourceDebtAccountId: srcDebtId
           });
-
-          if (modalMode === "expense") {
-            syncMonthExpenseBackToBudgetRows(roomData, activeMonth);
-          }
+          targetBucketAfterSave = modalMode;
         }
 
         if (document.activeElement) document.activeElement.blur();
         activeTab = targetBucketAfterSave;
         openDrawerId = null;
         selectedDonutTitle = null;
-        document.getElementById("addItemModal").classList.remove("open");
-
         localMutationUntil = Date.now() + 8000;
         try { localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(roomData)); } catch (_) {}
+        document.getElementById("addItemModal").classList.remove("open");
         renderAppPreserveScroll(false);
         saveRoomData(activeRoom, roomData, false, true);
         flushPendingRemoteSnapshot();
-        showToast("เพิ่มรายการและอัปเดตทันทีแล้ว");
+        showToast("บันทึกรายการแล้ว");
       };
 
       document.getElementById("openAddDebtAccountBtn").onclick = () => {
@@ -3260,6 +3368,7 @@
         document.getElementById("debtAccNoteInput").value = "";
         document.getElementById("debtAccountModal").classList.add("open");
       };
+
       document.getElementById("closeDebtAccModalBtn").onclick = () => {
         document.getElementById("debtAccountModal").classList.remove("open");
         flushPendingRemoteSnapshot();
@@ -3269,10 +3378,9 @@
         const name = document.getElementById("debtAccNameInput").value.trim();
         const balance = Math.max(0, Number(document.getElementById("debtAccBalanceInput").value) || 0);
         const rawInitial = Number(document.getElementById("debtAccInitialInput").value) || 0;
-        const initialBalance = rawInitial > 0 ? Math.max(balance, rawInitial) : balance;
         const note = document.getElementById("debtAccNoteInput").value.trim();
         const editId = document.getElementById("editDebtAccId").value;
-        if (!name) return showToast("กรอกชื่อเจ้าหนี้ / บัญชีกู้ก่อนครับ");
+        if (!name) return showToast("กรอกชื่อเจ้าหนี้หรือบัญชีกู้ก่อนครับ");
 
         const roomData = loadRoomData(activeRoom);
         if (!Array.isArray(roomData.debtAccounts)) roomData.debtAccounts = [];
@@ -3280,113 +3388,142 @@
         if (editId) {
           const found = roomData.debtAccounts.find((d) => d.id === editId);
           if (found) {
+            const st = computeDebtAnalytics(found, roomData);
+            const finalInitial = rawInitial > 0
+              ? Math.max(balance, rawInitial)
+              : Math.max(balance, st.initialBalance);
             found.name = name;
             found.balance = balance;
-            found.initialBalance = initialBalance;
+            found.initialBalance = finalInitial;
             found.note = note;
           }
         } else {
+          const finalInitial = rawInitial > 0 ? Math.max(balance, rawInitial) : balance;
           roomData.debtAccounts.push({
-            id: "debt_" + Date.now(),
+            id: "debt_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
             name,
             balance,
-            initialBalance,
+            initialBalance: finalInitial,
             note
           });
         }
 
         if (document.activeElement) document.activeElement.blur();
         openDebtDrawerId = null;
-        document.getElementById("debtAccountModal").classList.remove("open");
-
         localMutationUntil = Date.now() + 8000;
         try { localStorage.setItem(ROOM_DATA_PREFIX + activeRoom, JSON.stringify(roomData)); } catch (_) {}
+        document.getElementById("debtAccountModal").classList.remove("open");
         renderAppPreserveScroll(false);
         saveRoomData(activeRoom, roomData, false, true);
         flushPendingRemoteSnapshot();
-        showToast("บันทึกข้อมูลหนี้สินทันทีแล้ว");
+        showToast("บันทึกข้อมูลหนี้สินแล้ว");
       };
-
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.onclick = () => {
-          switchViewPane(btn.getAttribute("data-view"));
-          renderApp(false);
-        };
-      });
 
       document.getElementById("openRoomBtn").onclick = () => {
-        const inp = document.getElementById("roomCodeInput");
-        inp.value = "";
-        inp.type = "password";
-        document.getElementById("toggleRoomSecretBtn").textContent = "ดู";
+        const roomInp = document.getElementById("roomCodeInput");
+        const passInp = document.getElementById("roomPassInput");
+        roomInp.value = activeRoom;
+        passInp.value = getSavedRoomPass(activeRoom);
+        passInp.type = "password";
+        document.getElementById("toggleRoomPassBtn").textContent = "ดู";
         document.getElementById("roomModal").classList.add("open");
-        setTimeout(() => inp.focus({ preventScroll: true }), 60);
+        setTimeout(() => roomInp.focus({ preventScroll: true }), 60);
       };
+
+      document.getElementById("toggleRoomPassBtn").onclick = () => {
+        const passInp = document.getElementById("roomPassInput");
+        const btn = document.getElementById("toggleRoomPassBtn");
+        if (passInp.type === "password") {
+          passInp.type = "text";
+          btn.textContent = "ซ่อน";
+        } else {
+          passInp.type = "password";
+          btn.textContent = "ดู";
+        }
+      };
+
       document.getElementById("closeRoomModalBtn").onclick = () => {
         document.getElementById("roomModal").classList.remove("open");
         flushPendingRemoteSnapshot();
       };
 
-      document.getElementById("toggleRoomSecretBtn").onclick = () => {
-        const inp = document.getElementById("roomCodeInput");
-        const btn = document.getElementById("toggleRoomSecretBtn");
-        if (inp.type === "password") {
-          inp.type = "text";
-          btn.textContent = "ซ่อน";
-        } else {
-          inp.type = "password";
-          btn.textContent = "ดู";
-        }
-      };
-
-      document.getElementById("saveRoomCodeBtn").onclick = async () => {
-        const raw = document.getElementById("roomCodeInput").value.trim();
-        if (!raw) return showToast("กรอกรหัสห้องก่อนครับ");
-        const nextRoom = normalizeRoom(raw);
-
-        activeRoom = nextRoom;
-        isRoomNameRevealed = false;
-        lockedMonthKey = null;
-        lastAppliedTs = 0;
-        try { localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom); } catch (_) {}
-
-        const localData = loadRoomData(activeRoom);
-        const mKeys = sortMonthKeys(Object.keys(localData.months));
-        activeMonth = localData.currentMonth && localData.months[localData.currentMonth]
-          ? localData.currentMonth
-          : mKeys[mKeys.length - 1];
-        openDrawerId = null;
-        openDebtDrawerId = null;
-        selectedDonutTitle = null;
-        document.getElementById("roomModal").classList.remove("open");
-        renderApp(true);
+      document.getElementById("saveCurrentRoomPassBtn").onclick = async () => {
+        const targetCode = normalizeRoom(document.getElementById("roomCodeInput").value || activeRoom);
+        const newPass = String(document.getElementById("roomPassInput").value || "").trim();
+        saveLocalRoomPass(targetCode, newPass);
+        updateRoomBadgeText();
 
         if (fbDbRef) {
-          bindFirebaseRoomListener(activeRoom);
-          setSyncStatus("syncing", "กำลังดึง...");
+          setSyncStatus("syncing", "บันทึก Pass...");
           try {
-            const snap = await fbDbRef.child("rooms/" + activeRoom).once("value");
-            const val = snap.val();
-            if (val && typeof val === "object") {
-              applyCloudSnapshot(val, activeRoom, false, true);
-            } else if (hasAnyRoomEntries(localData)) {
-              await pushRoomToCloud(activeRoom, localData, loadRoomTopics(activeRoom), loadColorRegistry(activeRoom));
+            const snap = await fbDbRef.child("rooms/" + targetCode).once("value");
+            const existingVal = snap.val();
+            if (existingVal && typeof existingVal === "object") {
+              await fbDbRef.child("rooms/" + targetCode).child("pass").set(newPass);
             } else {
-              setSyncStatus("online", "ห้องว่าง");
+              await pushRoomToCloud(targetCode, loadRoomData(targetCode), loadRoomTopics(targetCode), loadColorRegistry(targetCode), true);
             }
+            setSyncStatus("online", formatTimeClock(Date.now()));
           } catch (_) {
             setSyncStatus("offline", "เช็ก Rules");
           }
         }
-        showToast("เข้าสู่ห้องสำเร็จ");
+        showToast(newPass ? `บันทึก Pass ห้อง ${targetCode} แล้ว` : `ล้าง Pass ห้อง ${targetCode} แล้ว`);
       };
 
-      const bootRoomData = loadRoomData(activeRoom);
-      const bootKeys = sortMonthKeys(Object.keys(bootRoomData.months));
-      activeMonth = bootRoomData.currentMonth && bootRoomData.months[bootRoomData.currentMonth]
-        ? bootRoomData.currentMonth
-        : bootKeys[bootKeys.length - 1];
-      lockedMonthKey = activeMonth;
+      document.getElementById("saveRoomCodeBtn").onclick = async () => {
+        const rawCode = document.getElementById("roomCodeInput").value;
+        const enteredPass = String(document.getElementById("roomPassInput").value || "").trim();
+        const nextRoom = normalizeRoom(rawCode);
+        if (!nextRoom) return showToast("กรอกรหัสห้องก่อนครับ");
+
+        if (fbDbRef) {
+          try {
+            const snap = await fbDbRef.child("rooms/" + nextRoom).once("value");
+            const cloudVal = snap.val();
+            const requiredPass = cloudVal && typeof cloudVal.pass === "string" ? cloudVal.pass : "";
+            if (requiredPass && requiredPass !== enteredPass) {
+              showToast("Pass ห้องนี้ไม่ถูกต้อง");
+              return;
+            }
+            saveLocalRoomPass(nextRoom, enteredPass);
+          } catch (_) {
+            saveLocalRoomPass(nextRoom, enteredPass);
+          }
+        } else {
+          saveLocalRoomPass(nextRoom, enteredPass);
+        }
+
+        if (document.activeElement) document.activeElement.blur();
+        activeRoom = nextRoom;
+        isRoomNameRevealed = false;
+        openDrawerId = null;
+        openDebtDrawerId = null;
+        selectedDonutTitle = null;
+        pendingRemoteSnapshot = null;
+
+        const nextData = loadRoomData(activeRoom);
+        const mKeys = sortMonthKeys(Object.keys(nextData.months));
+        activeMonth = mKeys[mKeys.length - 1] || DEFAULT_MONTH;
+        lockedMonthKey = activeMonth;
+        try { localStorage.setItem(ROOM_ACTIVE_KEY, activeRoom); } catch (_) {}
+
+        document.getElementById("roomModal").classList.remove("open");
+        renderAppPreserveScroll(true);
+        bindFirebaseRoomListener(activeRoom);
+        showToast("เข้าสู่ห้องเรียบร้อยแล้ว");
+      };
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const target = btn.getAttribute("data-view");
+          openDrawerId = null;
+          openDebtDrawerId = null;
+          switchViewPane(target);
+          renderAppPreserveScroll(false);
+          flushPendingRemoteSnapshot();
+        };
+      });
 
       renderPiggyIconPNG();
       renderApp(true);
