@@ -352,14 +352,13 @@
     }
     .item-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .item-icon {
-      width: 32px; height: 32px; border-radius: 10px;
+      width: 34px; height: 34px; border-radius: 10px;
       background: var(--bg-surface); border: 1px solid var(--border-subtle);
       display: flex; align-items: center; justify-content: center;
       color: var(--sage-main); flex-shrink: 0;
     }
     .item-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item-note { font-size: 11px; color: var(--text-secondary); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .date-tag { color: var(--sage-main); font-weight: 600; margin-right: 5px; }
     .item-amt { font-size: 15px; font-weight: 700; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
     .item-drawer {
@@ -764,21 +763,10 @@
           <label class="field-label" for="debtInterestInput" style="color:var(--debt-accent);">ดอกเบี้ย (บาท)</label>
           <input type="number" inputmode="decimal" id="debtInterestInput" class="input-box mono" placeholder="0" />
         </div>
-        <div id="normalDateFieldBox">
-          <label class="field-label" for="itemDateInput">วันที่อ้างอิง</label>
-          <input type="date" id="itemDateInput" class="input-box mono" style="font-size:16px;" />
-        </div>
-      </div>
-
-      <div id="debtDateAndTotalRow" style="display:none;margin-bottom:10px;">
-        <div class="row-2" style="align-items:end;">
-          <div>
-            <label class="field-label" for="debtDateInput">วันที่อ้างอิง</label>
-            <input type="date" id="debtDateInput" class="input-box mono" style="font-size:16px;" />
-          </div>
-          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:11px;padding:8px 10px;">
-            <div style="font-size:11px;color:var(--text-secondary);">ยอดจ่ายรวม (ต้น+ดอก)</div>
-            <div class="mono" id="debtTotalPreview" style="font-size:15px;font-weight:700;color:var(--debt-accent);">฿0</div>
+        <div id="debtTotalPreviewBox" style="display:none;">
+          <label class="field-label">ยอดจ่ายรวม (ต้น+ดอก)</label>
+          <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:11px;padding:9px 11px;">
+            <span class="mono" id="debtTotalPreview" style="font-size:16px;font-weight:700;color:var(--debt-accent);">฿0</span>
           </div>
         </div>
       </div>
@@ -908,20 +896,6 @@
       function getInitialActiveRoom() {
         const saved = localStorage.getItem(ROOM_ACTIVE_KEY);
         return normalizeRoom(saved || DEFAULT_ROOM);
-      }
-
-      function getTodayISO() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-      }
-
-      function formatShortDate(isoStr) {
-        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return "";
-        const parts = isoStr.split("-");
-        return `${parts[2]}/${parts[1]}`;
       }
 
       function formatTimeClock(ts) {
@@ -1173,7 +1147,6 @@
           principal: Math.max(0, Number(it && it.principal) || 0),
           interest: Math.max(0, Number(it && it.interest) || 0),
           note: String((it && it.note) || ""),
-          date: String((it && it.date) || ""),
           debtAccountId: String((it && it.debtAccountId) || ""),
           linkedDebtPayId: String((it && it.linkedDebtPayId) || ""),
           sourceDebtAccountId: String((it && it.sourceDebtAccountId) || ""),
@@ -1289,7 +1262,6 @@
               principal: 0,
               interest: 0,
               note: bgtVal > 0 ? `กรอบ ${formatBaht(bgtVal)}` : "",
-              date: getTodayISO(),
               debtAccountId: "",
               linkedDebtPayId: "",
               sourceDebtAccountId: "",
@@ -1596,20 +1568,72 @@
       }
 
       function getTopicSvg(label) {
-        const t = String(label || "");
-        if (t.includes("รถ") || t.includes("น้ำมัน") || t.includes("ทางด่วน")) {
-          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
+        const raw = String(label || "").trim();
+        const t = raw.toLowerCase();
+
+        // โรงแรม / ที่พัก
+        if (t.includes("โรงแรม") || t.includes("ที่พัก") || t.includes("รีสอร์ท") || t.includes("โฮสเทล") || t.includes("hotel")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v14"/><path d="M9 9h2M13 9h2M9 13h2M13 13h2M10 21v-4h4v4"/></svg>';
         }
-        if (t.includes("กิน") || t.includes("อาหาร") || t.includes("กาแฟ") || t.includes("ข้าว")) {
-          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
+        // เที่ยว / เดินทาง
+        if (t.includes("เที่ยว") || t.includes("ทริป") || t.includes("บิน") || t.includes("ตั๋ว") || t.includes("travel") || t.includes("flight")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>';
         }
-        if (t.includes("หนี้") || t.includes("กู้")) {
-          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>';
+        // น้ำมัน / ปั๊ม
+        if (t.includes("น้ำมัน") || t.includes("ปั๊ม") || t.includes("แก๊ส") || t.includes("fuel") || t.includes("gas")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 22h12"/><path d="M4 22V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M14 10h2a2 2 0 0 1 2 2v5a2 2 0 0 0 4 0V9l-3-3"/><path d="M7 8h4"/></svg>';
         }
-        if (t.includes("เงิน") || t.includes("เบี้ย") || t.includes("Job") || t.includes("โบนัส")) {
-          return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>';
+        // รถ / ขนส่ง
+        if (t.includes("รถ") || t.includes("ยาง") || t.includes("ซ่อม") || t.includes("ทางด่วน") || t.includes("grab") || t.includes("bts") || t.includes("mrt") || t.includes("car")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 17h14v-5l-2-5H7L5 12v5z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>';
         }
-        return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>';
+        // เครื่องดื่ม / กาแฟ / มัทฉะ
+        if (t.includes("กาแฟ") || t.includes("มัทฉะ") || t.includes("ชา") || t.includes("นม") || t.includes("น้ำ") || t.includes("coffee") || t.includes("matcha") || t.includes("drink")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>';
+        }
+        // กิน / อาหาร
+        if (t.includes("กิน") || t.includes("อาหาร") || t.includes("ข้าว") || t.includes("กะเพรา") || t.includes("ไข่") || t.includes("ไก่") || t.includes("หมู") || t.includes("ขนม") || t.includes("food") || t.includes("meal")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3zm0 0v7"/></svg>';
+        }
+        // บ้าน / ที่ดิน / สาธารณูปโภค
+        if (t.includes("บ้าน") || t.includes("ที่ดิน") || t.includes("ถม") || t.includes("สร้าง") || t.includes("ค่าไฟ") || t.includes("ค่าน้ำ") || t.includes("home") || t.includes("house")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-6h4v6"/></svg>';
+        }
+        // สุขภาพ / ฟิตเนส / วิ่ง / แบด
+        if (t.includes("วิ่ง") || t.includes("แบด") || t.includes("ฟิตเนส") || t.includes("ออกกำลัง") || t.includes("กีฬา") || t.includes("สุขภาพ") || t.includes("หมอ") || t.includes("ยา") || t.includes("gym") || t.includes("run")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+        }
+        // หนี้ / บัตร / ดอกเบี้ย
+        if (t.includes("หนี้") || t.includes("กู้") || t.includes("บัตร") || t.includes("ผ่อน") || t.includes("ดอก") || t.includes("debt") || t.includes("loan")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>';
+        }
+        // ลงทุน / ออม / Fx
+        if (t.includes("fx") || t.includes("ทอง") || t.includes("หุ้น") || t.includes("ลงทุน") || t.includes("ออม") || t.includes("เก็บ") || t.includes("สำรอง") || t.includes("invest") || t.includes("gold")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>';
+        }
+        // รายรับ / เงินเดือน
+        if (t.includes("เงิน") || t.includes("เบี้ย") || t.includes("โบนัส") || t.includes("job") || t.includes("ฟรีแลนซ์") || t.includes("ขาย") || t.includes("salary") || t.includes("income")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.2"/><path d="M6 12h.01M18 12h.01"/></svg>';
+        }
+        // ช้อปปิ้ง / ของใช้
+        if (t.includes("ช้อป") || t.includes("เสื้อ") || t.includes("รองเท้า") || t.includes("ของใช้") || t.includes("ถอน") || t.includes("shop") || t.includes("buy")) {
+          return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>';
+        }
+
+        // ไอคอนเฉพาะตามชื่อสำหรับรายการที่เพิ่มใหม่ทีหลัง
+        let hash = 0;
+        for (let i = 0; i < raw.length; i++) {
+          hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+          hash |= 0;
+        }
+        const fallbackIcons = [
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>',
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>',
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>'
+        ];
+        return fallbackIcons[Math.abs(hash) % fallbackIcons.length];
       }
 
       function renderPiggyIconPNG() {
@@ -2020,12 +2044,10 @@
           return;
         }
 
-        const sortedItems = [...list].sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
         const accentColor = getTabAccentColor(activeTab);
 
-        sortedItems.forEach((item) => {
+        list.forEach((item) => {
           const itemFixedColor = getStaticDisplayColor(item.title, colorRegistry);
-          const dateBadge = item.date ? `<span class="date-tag">${formatShortDate(item.date)}</span>` : "";
           const isLinkedDebtExpense = activeTab === "expense" && Boolean(item.linkedDebtPayId);
           const isIncomeFromDebt = activeTab === "income" && Boolean(item.sourceDebtAccountId);
 
@@ -2050,7 +2072,7 @@
               <div class="item-icon" style="color:${isIncomeFromDebt ? "var(--debt-accent)" : itemFixedColor};border-color:${isIncomeFromDebt ? "var(--debt-accent)66" : itemFixedColor + "66"};">${getTopicSvg(item.title)}</div>
               <div style="min-width:0;">
                 <div class="item-name">${escapeHtml(item.title)}</div>
-                <div class="item-note">${dateBadge}${escapeHtml(noteSuffix)}</div>
+                ${noteSuffix ? `<div class="item-note">${escapeHtml(noteSuffix)}</div>` : ""}
               </div>
             </div>
             <div class="item-amt" style="color:${isLinkedDebtExpense || isIncomeFromDebt ? "var(--debt-accent)" : accentColor};">${formatBaht(item.amount)}</div>
@@ -2075,15 +2097,9 @@
                 <input type="number" inputmode="decimal" class="input-box mono edit-amt" value="${Number(item.amount) || 0}" style="padding:8px 10px;font-size:16px;" />
               </div>
             </div>
-            <div class="row-2">
-              <div>
-                <label class="field-label">วันที่</label>
-                <input type="date" class="input-box mono edit-date" value="${escapeAttr(item.date || "")}" style="padding:8px 10px;font-size:16px;" />
-              </div>
-              <div>
-                <label class="field-label">โน้ต</label>
-                <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
-              </div>
+            <div>
+              <label class="field-label">โน้ต</label>
+              <input type="text" class="input-box edit-note" value="${escapeAttr(item.note || "")}" style="padding:8px 10px;font-size:16px;" />
             </div>
             <div style="display:flex;justify-content:space-between;gap:8px;">
               <button type="button" class="btn-danger-soft del-item-btn">ลบรายการ</button>
@@ -2102,7 +2118,6 @@
             const oldAmt = Number(targetItem.amount) || 0;
             const newAmt = Math.max(0, Number(drawer.querySelector(".edit-amt").value) || 0);
             const newTitle = drawer.querySelector(".edit-title").value.trim() || targetItem.title;
-            const newDate = drawer.querySelector(".edit-date").value;
             const newNote = drawer.querySelector(".edit-note").value.trim();
 
             const oldPrin = Number(targetItem.principal) > 0 ? Number(targetItem.principal) : oldAmt;
@@ -2113,7 +2128,6 @@
             targetItem.title = newTitle;
             targetItem.amount = newAmt;
             targetItem.principal = newPrin;
-            targetItem.date = newDate;
             targetItem.note = newNote;
 
             if (activeTab === "debtpay") {
@@ -2127,7 +2141,6 @@
                   linkedExp.title = newTitle;
                   linkedExp.amount = newAmt;
                   linkedExp.principal = newPrin;
-                  linkedExp.date = newDate;
                   linkedExp.note = newNote;
                 }
               }
@@ -2142,7 +2155,6 @@
                   linkedDp.title = newTitle;
                   linkedDp.amount = newAmt;
                   linkedDp.principal = newPrin;
-                  linkedDp.date = newDate;
                   linkedDp.note = newNote;
                 }
               }
@@ -2499,8 +2511,7 @@
         const incSwitchBox = document.getElementById("incomeSourceSwitchBox");
         const saveBtn = document.getElementById("saveNewItemBtn");
         const interestBox = document.getElementById("interestFieldBox");
-        const normalDateBox = document.getElementById("normalDateFieldBox");
-        const debtDateTotalRow = document.getElementById("debtDateAndTotalRow");
+        const debtTotalPreviewBox = document.getElementById("debtTotalPreviewBox");
         const amtLabel = document.getElementById("amountFieldLabel");
 
         if (modalMode === "debtpay") {
@@ -2509,13 +2520,11 @@
           debtSec.style.display = "block";
           incSwitchBox.style.display = "none";
           interestBox.style.display = "block";
-          normalDateBox.style.display = "none";
-          debtDateTotalRow.style.display = "block";
+          debtTotalPreviewBox.style.display = "block";
           amtLabel.textContent = "ยอดตัดเงินต้น (บาท)";
           saveBtn.className = "btn-debt";
           saveBtn.textContent = "ยืนยันโอนตัดหนี้";
 
-          document.getElementById("debtDateInput").value = document.getElementById("itemDateInput").value || getTodayISO();
           updateDebtTotalPreview();
 
           const roomData = loadRoomData(activeRoom);
@@ -2548,8 +2557,7 @@
           debtSec.style.display = "none";
           incSwitchBox.style.display = modalMode === "income" ? "block" : "none";
           interestBox.style.display = "none";
-          normalDateBox.style.display = "block";
-          debtDateTotalRow.style.display = "none";
+          debtTotalPreviewBox.style.display = "none";
           amtLabel.textContent = modalMode === "income" && incomeSourceType === "from_debt"
             ? "ยอดที่รับจากหนี้สิน (บาท)"
             : "ยอดจัดสรร (บาท)";
@@ -2563,13 +2571,10 @@
       function openAddItemModalWithMode(mode, preselectDebtId) {
         modalMode = mode || activeTab || "expense";
         incomeSourceType = "normal";
-        const today = getTodayISO();
         document.getElementById("itemTitleInput").value = "";
         document.getElementById("itemAmountInput").value = "";
         document.getElementById("debtInterestInput").value = "";
         document.getElementById("itemNoteInput").value = "";
-        document.getElementById("itemDateInput").value = today;
-        document.getElementById("debtDateInput").value = today;
         syncModalModeUI(preselectDebtId);
         document.getElementById("addItemModal").classList.add("open");
       }
@@ -2834,7 +2839,6 @@
           const interestAmt = Math.max(0, Number(document.getElementById("debtInterestInput").value) || 0);
           const totalPaid = principalAmt + interestAmt;
           const noteVal = document.getElementById("itemNoteInput").value.trim();
-          const dateVal = document.getElementById("debtDateInput").value || getTodayISO();
 
           if (!debtId) {
             showToast("กรุณาเลือกก้อนหนี้ก่อนนะครับ");
@@ -2868,7 +2872,6 @@
             principal: principalAmt,
             interest: interestAmt,
             note: fullNote,
-            date: dateVal,
             debtAccountId: debtId,
             linkedDebtPayId: expId
           });
@@ -2883,7 +2886,6 @@
             principal: principalAmt,
             interest: interestAmt,
             note: fullNote,
-            date: dateVal,
             debtAccountId: debtId,
             linkedDebtPayId: dpId
           });
@@ -2900,7 +2902,6 @@
 
         const amt = Math.max(0, Number(document.getElementById("itemAmountInput").value) || 0);
         const noteVal = document.getElementById("itemNoteInput").value.trim();
-        const dateVal = document.getElementById("itemDateInput").value || getTodayISO();
 
         if (modalMode === "income" && incomeSourceType === "from_debt") {
           const srcDebtId = document.getElementById("incomeSourceDebtSelect").value;
@@ -2926,7 +2927,6 @@
             principal: 0,
             interest: 0,
             note: noteVal,
-            date: dateVal,
             sourceDebtAccountId: srcDebtId
           });
 
@@ -2950,8 +2950,7 @@
           amount: amt,
           principal: 0,
           interest: 0,
-          note: noteVal,
-          date: dateVal
+          note: noteVal
         });
 
         if (document.activeElement) document.activeElement.blur();
