@@ -1123,13 +1123,10 @@
       let lastAppliedTs = 0;
       let bootTimestamp = Date.now();
 
-      function isUserInteractingWithForm() {
-        const activeTag = document.activeElement && document.activeElement.tagName;
-        const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
-        const hasOpenModal = Boolean(document.querySelector(".modal-backdrop.open"));
-        const hasOpenDrawer = openDrawerId !== null || openDebtDrawerId !== null;
-        return isTyping || hasOpenModal || hasOpenDrawer;
-      }
+     function isUserInteractingWithForm() {
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  return activeTag === "INPUT" || activeTag === "TEXTAREA";
+}
 
       function renderAppPreserveScroll(scrollMonthsBar) {
         const prevY = window.scrollY;
@@ -1419,10 +1416,12 @@
             data: cleanData,
             topics: topicsObj || loadRoomTopics(code),
             colors: colorsObj || loadColorRegistry(code),
-            updatedAt: ts
+            updatedAt: ts,
+            serverTs: window.firebase.database.ServerValue.TIMESTAMP
           };
 
           await fbDbRef.child("rooms/" + code).set(record);
+          lastAppliedTs = ts;
           setSyncStatus("online", formatTimeClock(ts));
         } catch (_) {
           setSyncStatus("offline", "เช็ก Rules");
@@ -1489,29 +1488,24 @@
         const cleanRemote = sanitizeRoomPayload(val.data, code);
         if (!cleanRemote) return false;
 
-        const remoteTs = Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
+      const remoteTs = Number(val.serverTs) || Number(val.updatedAt) || Number(cleanRemote.updatedAt) || 0;
         const localData = loadRoomData(code);
         const localMonths = Object.keys(localData.months || {});
         const remoteMonths = Object.keys(cleanRemote.months || {});
 
-        if (Date.now() < localMutationUntil && remoteTs <= lastAppliedTs) {
-          return false;
-        }
-        if (localMonths.length > remoteMonths.length && countRoomEntries(localData) >= countRoomEntries(cleanRemote)) {
-          return false;
-        }
-        if (hasAnyRoomEntries(localData) && !hasAnyRoomEntries(cleanRemote) && remoteTs < bootTimestamp) {
-          return false;
-        }
-
-        const shouldApply = forceRender || remoteTs !== lastAppliedTs || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
         const wasDifferent = remoteTs !== lastAppliedTs;
+        const shouldApply = forceRender || wasDifferent || (!hasAnyRoomEntries(localData) && hasAnyRoomEntries(cleanRemote));
 
-        if (code === activeRoom && shouldApply && isUserInteractingWithForm()) {
+        if (!shouldApply) {
+          return false;
+        }
+
+        if (code === activeRoom && isUserInteractingWithForm()) {
           pendingRemoteSnapshot = { val, code, notifyLive, forceRender };
           setSyncStatus("online", formatTimeClock(remoteTs || Date.now()));
           return true;
         }
+        
 
         lastAppliedTs = remoteTs || Date.now();
         isApplyingRemoteUpdate = true;
@@ -1594,12 +1588,9 @@
           firstSnapshotDone = true;
         };
 
-        roomNode.on("value", handleSnap, () => {
-          setSyncStatus("offline", "เช็ก Rules");
-        });
-        roomNode.on("child_changed", () => {
-          roomNode.once("value").then(handleSnap).catch(() => {});
-        });
+       roomNode.on("value", handleSnap, () => {
+  setSyncStatus("offline", "เช็ก Rules");
+});
       }
 
       async function forceManualSync(silent) {
